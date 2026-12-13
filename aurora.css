@@ -300,11 +300,26 @@ input[aria-invalid=true] { border-color:var(--red); }
 .wa-mark.wa-logo,.wa-plastic .wa-mark.wa-logo{position:relative;border-radius:50%}
 .wa-logo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:white}
 #modal-debt .msheet{
+  display:flex;flex-direction:column;padding:0;overflow:hidden;
   max-height:min(94dvh,calc(100dvh - var(--safe-t) - 8px));
-  overscroll-behavior:contain;scroll-padding-block:30px;
+  min-height:0;
 }
-#modal-debt .mhandle{margin:8px auto 12px}
-#modal-debt .mtitle{margin-bottom:14px}
+#modal-debt .mhandle{margin:7px auto 2px}
+#modal-debt .mtitle{margin:0;min-width:0;font-size:clamp(15px,4.5vw,18px);overflow-wrap:anywhere}
+.md-head,.md-foot{flex:none;min-width:0;padding-inline:clamp(14px,4vw,20px)}
+.md-head{border-bottom:1px solid var(--border)}
+.md-topbar{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;gap:4px;padding-bottom:5px}
+.md-close{display:grid;place-items:center;border:none;border-radius:50%;width:44px;height:44px;padding:0;cursor:pointer}
+.md-scroll{min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;touch-action:pan-y;
+  -webkit-overflow-scrolling:touch;padding:14px clamp(14px,4vw,20px) 6px;scroll-padding-block:10px}
+.md-foot{padding-block:9px calc(var(--safe-b) + 10px);border-top:1px solid var(--border)}
+#modal-debt .md-foot #md-card-plan{margin:0}
+#modal-debt .md-foot .card-plan-entry{color:var(--accent-ink,#111);background:var(--accent);border-color:transparent;
+  min-height:46px;padding:10px 14px;cursor:pointer}
+#md-save{white-space:nowrap;min-height:44px;width:100%}
+#md-head-action #md-save{border:0;background:transparent;color:var(--accent);padding:8px 2px}
+.md-stop{color:var(--red);background:none;border:none;padding:0;min-height:44px;font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.md-plan-hint{color:var(--sub);font-size:12px;margin:0 0 10px;line-height:1.45}
 #modal-debt .fg{margin-bottom:10px}
 #modal-debt .fg label{margin-bottom:5px;line-height:1.35}
 #modal-debt .fg input,#modal-debt .fg-sel{min-height:46px;padding:10px 12px;font-size:16px}
@@ -312,15 +327,6 @@ input[aria-invalid=true] { border-color:var(--red); }
 #md-bank-field .bank-choice{display:flex;gap:10px;align-items:center}
 #md-bank-field .fg-sel{flex:1;min-width:0}
 #md-bank-preview{display:flex}
-#modal-debt .mbtns{gap:8px;margin-top:14px}
-#modal-debt .mbtn{min-width:0;padding-inline:6px}
-#modal-debt .mbtn-del{flex:1.9;color:var(--bg)}
-[data-theme=light] #modal-debt .mbtn-del{color:white}
-#modal-debt .mbtn-save{flex:1.2}
-@media(max-width:360px){
- #modal-debt .msheet{padding-inline:14px}
- #modal-debt .mbtn{font-size:13px}
-}
 
 /* Pair related amounts inside the existing sheet without moving its actions. */
 #modal-debt .md-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -363,3 +369,22 @@ input[aria-invalid=true] { border-color:var(--red); }
 .md-check{display:flex;align-items:center;min-height:42px;gap:9px;font-size:13px;color:var(--sub);cursor:pointer}
 .md-check input{width:18px;height:18px;flex:none;accent-color:var(--accent)}
 #md-roll-amount-field[hidden]+.fg{grid-column:1/-1}
+
+#home-installment-overdue[hidden]{display:none}
+.remaining-row.overdue-row{color:var(--orange);min-height:44px;align-items:center;font-weight:650}
+#home-installment-overdue{border-top:1px solid var(--border);border-bottom:0;padding:9px 0;cursor:pointer}
+
+@media(prefers-reduced-motion:no-preference){
+  #modal-debt .md-foot .card-plan-entry,#modal-card-plan .cm-primary,#modal-card-plan .cm-scope button{
+    transition:transform .16s var(--spring),filter .16s var(--spring),color .16s,background-color .16s;
+  }
+  #modal-debt .md-foot .card-plan-entry:active,#modal-card-plan .cm-primary:active,#modal-card-plan .cm-scope button:active{
+    transform:scale(.983);filter:brightness(.94);
+  }
+}
+@media(hover:hover){
+  #modal-debt .md-foot .card-plan-entry:hover,#modal-card-plan .cm-primary:hover{filter:brightness(1.045)}
+}
+#modal-debt button:focus-visible,#modal-card-plan button:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;
+}

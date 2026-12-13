@@ -1,8 +1,8 @@
-import { cardMode, cardDisplayName, feeRate } from './bank-catalog.js?v=a68013afa82f';
-import { installmentRows } from './card-math.js?v=a68013afa82f';
-import { bankMark, renderWalletDeck, renderDebtCalendar } from './wallet-ui.js?v=a68013afa82f';
-import { renderBalanceBook } from './notebook-ui.js?v=a68013afa82f';
-import { filterTransactions, isDebtActive, dueDate, isRecurringPlan, monthlyEntries, planRemaining, monthSummary, paymentAmount, escapeHTML, balanceSummary, balanceEntries, recordedEntries, localDate } from './finance.js?v=a68013afa82f';
+import { cardMode, cardDisplayName, feeRate } from './bank-catalog.js?v=88fdfcb1bc07';
+import { installmentRows } from './card-math.js?v=88fdfcb1bc07';
+import { bankMark, renderWalletDeck, renderDebtCalendar } from './wallet-ui.js?v=88fdfcb1bc07';
+import { renderBalanceBook } from './notebook-ui.js?v=88fdfcb1bc07';
+import { filterTransactions, isDebtActive, dueDate, isRecurringPlan, monthlyEntries, planRemaining, monthSummary, paymentAmount, escapeHTML, balanceSummary, balanceEntries, recordedEntries, localDate } from './finance.js?v=88fdfcb1bc07';
 // ── render.js ─────────────────────────────────────────────────
 // Tất cả hàm render UI: home, paid, cards, txn, settings,
 // tools, report, charts
@@ -10,8 +10,8 @@ import { filterTransactions, isDebtActive, dueDate, isRecurringPlan, monthlyEntr
 // ─────────────────────────────────────────────────────────────
 
 import { fmt, fmtNoUnit, getML,
-         tcGetMonthly, tcGetDebt, tcCurrentPayment, tcTotalInterest } from "./calc.js?v=a68013afa82f";
-import { setInputFmt, showToast, setTheme } from "./ui-utils.js?v=a68013afa82f";
+         tcGetMonthly, tcGetDebt, tcCurrentPayment, tcTotalInterest } from "./calc.js?v=88fdfcb1bc07";
+import { setInputFmt, showToast, setTheme } from "./ui-utils.js?v=88fdfcb1bc07";
 
 // ── SECTION / CARD HELPERS ────────────────────────────────────
 function addSec(list,txt){
@@ -126,7 +126,8 @@ export function renderHome(state){
   set('sub-date',new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'numeric'}));
   set('month-label',getML(currentMonth));
   set('forecast-month',getML(currentMonth));
-  const future=currentMonth>localDate().slice(0,7);
+  const today=localDate(),actualMonth=today.slice(0,7);
+  const future=currentMonth>actualMonth;
   set('home-in-label',future?'Dự thu':'Ghi thu');
   set('home-out-label',future?'Dự chi':'Ghi chi');
   set('dashboard-month-label','Thu chi · '+getML(currentMonth));
@@ -145,6 +146,27 @@ export function renderHome(state){
   renderWalletDeck(state,summary);
   const hasOutside=(state.managedDebts||state.debts).some(d=>d.installment?.outsidePrincipal>0&&
     d.installment.createdDate.slice(0,7)<=currentMonth&&isDebtActive(d,currentMonth));
+  // Late installments already known to Ví are a separate callout, never added
+  // to this month's scheduled totals or re-recorded as expenses.
+  let overdueCount=0,overdueAmount=0;
+  if(currentMonth===actualMonth){
+    for(const d of state.managedDebts||state.debts){
+      if(!d.installment||!isDebtActive(d,currentMonth))continue;
+      for(const row of installmentRows(d.installment)){
+        if(row.date.slice(0,7)<currentMonth&&(!row.receipt||row.receipt.date>today)){
+          overdueCount++;overdueAmount+=row.amount;
+        }
+      }
+    }
+  }
+  const overdueLabel=overdueCount+' kỳ trả góp quá hạn';
+  const overdueValue=walletHidden?'••••••':fmt(overdueAmount);
+  const bannerButton=document.getElementById('home-installment-overdue');
+  if(bannerButton){
+    bannerButton.hidden=!overdueCount;
+    set('home-overdue-label',overdueCount?overdueLabel:'');
+    set('home-overdue-amount',overdueCount?overdueValue:'');
+  }
   const remainingList=document.getElementById('remaining-items');
   if(remainingList){
     remainingList.replaceChildren();
@@ -153,14 +175,20 @@ export function renderHome(state){
       ...state.debts.filter(d=>isDebtActive(d,currentMonth)&&!d.settled&&!state.ticks[currentMonth]?.[d.id]).map(d=>({name:cardDisplayName(d),amount:paymentAmount(d),page:'paid'}))
     ].filter(x=>x.amount>0);
     for(const item of rows){const b=document.createElement('button');b.className='remaining-row';b.onclick=()=>window.switchPage(item.page);const n=document.createElement('span'),a=document.createElement('strong');n.textContent=item.name;a.textContent=walletHidden?'••••••':fmt(item.amount);b.append(n,a);remainingList.appendChild(b);}
-    if(!rows.length)remainingList.textContent=hasOutside?'Không còn khoản theo lịch. Phần chưa chuyển chưa có số phải trả.':'Đã thanh toán đủ các khoản dự chi.';
+    if(overdueCount){
+      const b=document.createElement('button'),n=document.createElement('span'),a=document.createElement('strong');
+      b.type='button';b.className='remaining-row overdue-row';b.onclick=()=>window.switchPage('paid');
+      n.textContent=overdueLabel+' từ tháng trước';a.textContent=overdueValue;
+      b.append(n,a);remainingList.appendChild(b);
+    }
+    if(!rows.length&&!overdueCount)remainingList.textContent=hasOutside?'Không còn khoản theo lịch. Phần chưa chuyển chưa có số phải trả.':'Đã thanh toán đủ các khoản dự chi.';
   }
   set('hero-reserved',walletHidden?'••••••':fmt(summary.reserved));
   const status=!walletHidden&&summary.monthlyBudget<0?'Thu dự kiến chưa đủ cho chi phí tháng này.':
     hasOutside?'Đã tính các khoản có lịch.':'Thu dự kiến trừ toàn bộ chi phí của tháng.';
-  set('wallet-status',status+(hasOutside?' Dự kiến chưa gồm tiền trả phần dư nợ chưa chuyển.':''));
+  set('wallet-status',status+(overdueCount?' Chưa gồm trả góp quá hạn từ tháng trước.':'')+(hasOutside?' Dự kiến chưa gồm tiền trả phần dư nợ chưa chuyển.':''));
   document.getElementById('kpi-wallet').style.color=!walletHidden&&summary.monthlyBudget<0?'var(--red)':'';
-  set('hero-breakdown',walletHidden?'Xem các khoản còn phải chi':summary.reserved===0?(hasOutside?'Đã trả đủ các khoản có lịch':'Đã hoàn thành các khoản chi tháng này'):'Chưa trả: Nợ '+fmt(summary.unpaidDebt)+' · Chi khác '+fmt(summary.remainingExpense));
+  set('hero-breakdown',walletHidden?'Xem các khoản còn phải chi':summary.reserved===0?(overdueCount?'Không còn khoản theo lịch tháng này':hasOutside?'Đã trả đủ các khoản có lịch':'Đã hoàn thành các khoản chi tháng này'):'Chưa trả: Nợ '+fmt(summary.unpaidDebt)+' · Chi khác '+fmt(summary.remainingExpense));
   set('home-saving-notes',walletHidden?'••••••':fmt(summary.savingTotal));
   set('home-debt-left',walletHidden?'••••••':fmt(summary.debtLeft));set('home-unpaid',walletHidden?'••••••':fmt(summary.unpaidDebt));
   set('kpi-income-mini',walletHidden?'••••••':fmt(summary.totalIn));set('kpi-expense-mini',walletHidden?'••••••':fmt(summary.totalOut));

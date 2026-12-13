@@ -10,7 +10,7 @@ const assert=require('assert/strict');
  await p.goto('http://127.0.0.1:4173/');
  await p.waitForFunction(()=>document.querySelector('#hero-balance').textContent==='30.000.000đ');
  const manage=async()=>{await p.click('#nav-settings');await p.click('.management-link');};
- const toggle=async()=>{await p.locator('#list-td .s-info').click();await p.click('#md-del');await p.click('#ca-ok');await p.waitForSelector('#modal-debt',{state:'hidden'});};
+ const toggle=async()=>{await p.locator('#list-td .s-info').click();await p.click('#md-card-details summary');await p.click('#md-del');await p.click('#ca-ok');await p.waitForSelector('#modal-debt',{state:'hidden'});};
  await p.click('#nav-paid');await p.click('#cb-demo-card');await p.waitForFunction(()=>Object.values(window.__previewData().ticks).some(m=>m['demo-card']));
  const paid=await p.evaluate(()=>window.__previewData());
  await manage();await toggle();

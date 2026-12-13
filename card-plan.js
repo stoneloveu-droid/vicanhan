@@ -1,7 +1,7 @@
-import * as catalog from './bank-catalog.js?v=a68013afa82f';
-import { fmt } from './calc.js?v=a68013afa82f';
-import { fmtInput, parseDong, showToast } from './ui-utils.js?v=a68013afa82f';
-import { installmentRows, proposeCardPlan, canCancelCardPlan } from './card-math.js?v=a68013afa82f';
+import * as catalog from './bank-catalog.js?v=88fdfcb1bc07';
+import { fmt } from './calc.js?v=88fdfcb1bc07';
+import { fmtInput, parseDong, showToast } from './ui-utils.js?v=88fdfcb1bc07';
+import { installmentRows, proposeCardPlan, canCancelCardPlan } from './card-math.js?v=88fdfcb1bc07';
 
 const modal=document.getElementById('modal-card-plan');
 const el=id=>document.getElementById('cm-'+id);
@@ -63,6 +63,17 @@ function showOutside(amount){
 function draw(){
   if(!session)return;
   const {source,id,today,card,stage,months,planId,action}=session;
+  const step=action?.kind||stage;
+  if(session.visibleStep!==step){
+    session.stepMotion?.cancel();
+    if(modal.classList.contains('open')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const flow=modal.querySelector('.msheet > .cm-flow');
+      session.stepMotion=flow.animate?.([
+        {opacity:0.72,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}
+      ],{duration:185,easing:'cubic-bezier(.22,1,.36,1)'});
+    }
+    session.visibleStep=step;
+  }
   const editing=stage==='edit',saved=stage==='saved';
   message('');
   text('title',saved?'Lịch trả góp':editing?'Chuyển thành trả góp':'Kiểm tra lịch');

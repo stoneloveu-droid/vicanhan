@@ -1,8 +1,8 @@
-import { cardBankName, cardDisplayName, cardMode, feeRate } from './bank-catalog.js?v=cd2832ade418';
+import { cardBankName, cardDisplayName, cardMode, feeRate } from './bank-catalog.js?v=8eaf1041dfbf';
 // Presentation only. Values and due dates come from the shared ledger.
-import {fmt,getML} from './calc.js?v=cd2832ade418';
-import {dueDate,escapeHTML,isDebtActive,isPaymentMonth,localDate,paymentAmount} from './finance.js?v=cd2832ade418';
-import {showToast} from './ui-utils.js?v=cd2832ade418';
+import {fmt,getML} from './calc.js?v=8eaf1041dfbf';
+import {dueDate,escapeHTML,isDebtActive,isPaymentMonth,localDate,paymentAmount} from './finance.js?v=8eaf1041dfbf';
+import {showToast} from './ui-utils.js?v=8eaf1041dfbf';
 const brands={
  TPB:{name:'TPBank',word:'TP',color:'#5c2c9c',bg:'#f2ebff',shade:'#4a229f',light:'#a063dc',art:'<path d="M-1 37Q16 26 45 28V45H0Z" fill="#ff9b26"/><path d="M27 0h16v16z" fill="#8e5afb"/>'},
  VPB:{name:'VPBank',word:'VP',color:'#007950',bg:'#e7fff1',shade:'#00513e',light:'#24916d',art:'<path d="M0 29L16 36L42 29V42H0" fill="#1ebd77"/><circle cx="35" cy="8" r="3.3" fill="#f0574a"/>'},
@@ -103,6 +103,7 @@ function renderWalletDeck(state,summary){
  const current=localDate().slice(0,7);
  const cards=(state.managedDebts||state.debts).filter(d=>d.type==='td'&&isDebtActive(d,current)&&!d.settled);
  const old=rail.scrollLeft;
+ const holdings=rail.closest('.preview-holdings');if(holdings)holdings.hidden=!cards.length;
  rail.replaceChildren();
  for(const card of cards){
    const mode=cardMode(card);
@@ -125,11 +126,11 @@ function renderWalletDeck(state,summary){
  const dots=byId('wa-dots');dots.replaceChildren();
  for(let k=0;k<rail.children.length;k++)dots.appendChild(document.createElement('i'));
  function update(){
-  const step=rail.firstElementChild.offsetWidth+12;
+  const step=(rail.firstElementChild?.offsetWidth||0)+12;
   const index=rail.scrollWidth-rail.clientWidth-rail.scrollLeft<3?rail.children.length-1:Math.round(rail.scrollLeft/step);
   [...dots.children].forEach((dot,k)=>dot.classList.toggle('active',k===index));
  }
- rail.onscroll=update;rail.scrollLeft=old;update();
+ rail.onscroll=update;rail.scrollLeft=old;update();if(holdings)holdings.ontoggle=update;
  byId('wa-budget').textContent=display(summary.monthlyBudget);
  byId('wa-debt').textContent=display(cards.reduce((n,d)=>n+(Number(d.used)||0),0));
  byId('wa-card-total').hidden=!cards.length;
@@ -137,17 +138,7 @@ function renderWalletDeck(state,summary){
  const list=byId('wa-upcoming');list.replaceChildren();
  byId('wa-bills').hidden=due.length===0;
  due.slice(0,3).forEach(r=>list.appendChild(makeRow(state,r,true)));
- const history=byId('wa-recent');history.replaceChildren();
- const recent=summary.entries.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,3);
- byId('wa-history').hidden=!recent.length;
- for(const t of recent){
-   const row=document.createElement('div');row.className='wa-row';
-   const kind=t.type==='in'?'in':t.type==='transfer'?'transfer':'out';
-   const date=t.date?t.date.slice(8)+'/'+t.date.slice(5,7):getML(state.currentMonth);
-   const title=hidden?{in:'Khoản thu',out:'Khoản chi',transfer:'Chuyển tiền'}[kind]:t.name||'Giao dịch';
-   row.innerHTML=`<span class="wa-kind">${icon(kind)}</span><span class="wa-info"><strong>${escapeHTML(title)}</strong><small>${escapeHTML(date)}</small></span><strong class="wa-value ${kind==='in'?'is-paid':''}">${hidden?'••••••':(kind==='in'?'+':kind==='out'?'−':'')+fmt(t.amount)}</strong>`;
-   history.appendChild(row);
- }
+
 }
 function renderDebtCalendar(state){
  const root=byId('wa-calendar');if(!root)return;

@@ -18,7 +18,7 @@ const fs=require('fs'),assert=require('assert/strict');
  await p.locator('.notebook-add').click();await p.fill('#bn-amount','12000000');await save('#modal-balance-note');await text('hero-balance','12.000.000đ');
  await txn('out','Sau đối chiếu',100000);await text('hero-balance','11.900.000đ');
  await txn('in','Thu phát sinh',200000);await text('hero-balance','12.100.000đ');
- await p.locator('.reserved-button').click();assert(await p.locator('#remaining-details').evaluate(e=>e.open));assert((await p.locator('#remaining-items').textContent()).includes('Tiền nhà'));
+ await p.locator('#preview-expense-toggle').click();assert(await p.locator('#remaining-details').evaluate(e=>!e.hidden));assert((await p.locator('#remaining-items').textContent()).includes('Tiền nhà'));
  await p.click('#nav-txn');await p.click('.fin-fixed-btn');await p.locator('#monthly-expense .note-link').click();await save('#modal-txn');
  await p.click('#nav-home');await text('hero-reserved','0đ');await text('hero-balance','5.100.000đ');
  await p.click('#nav-txn');await p.click('.fin-fixed-btn');await p.locator('#monthly-expense .note-link').click();await p.waitForFunction(()=>!document.body.classList.contains('saving'));
@@ -26,7 +26,7 @@ const fs=require('fs'),assert=require('assert/strict');
  // Explicit start months work for both recurring income and expenses.
  const dates=await p.evaluate(()=>{const d=new Date();return {now:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),next:new Date(d.getFullYear(),d.getMonth()+1,1).getFullYear()+'-'+String(new Date(d.getFullYear(),d.getMonth()+1,1).getMonth()+1).padStart(2,'0')};});
  for(const [mode,name,amount,index] of [['income','Lương thêm',1000000,0],['expense','Internet',300000,1]]){
-  await manage();await p.locator('#page-finance .add-row').nth(index).click();await p.fill('#mf-name',name);await p.fill('#mf-amount',String(amount));await p.fill('#mf-start',dates.next);await save('#modal-fin');
+  await manage();await p.locator('#group-'+mode+' .group-title button').click();await p.fill('#mf-name',name);await p.fill('#mf-amount',String(amount));await p.fill('#mf-start',dates.next);await save('#modal-fin');
   assert((await p.locator('#list-'+mode).textContent()).includes(name));
   await p.evaluate(()=>shiftMonth(-1));assert(!(await p.locator('#list-'+mode).textContent()).includes(name));
  }

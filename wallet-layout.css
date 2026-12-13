@@ -1,0 +1,156 @@
+:root{--preview-radius:21px;--preview-ink:#f0fff9;--preview-mint:#b3f6dc;--preview-outline:#93ddbe39}
+.page .ph-title{letter-spacing:-.065em}
+#page-home .wallet-card[aria-label]{
+ position:relative;isolation:isolate;overflow:hidden;margin:2px 0 12px;padding:19px 16px 12px;min-height:177px;
+ border:1px solid var(--preview-outline);border-radius:25px;background:
+ radial-gradient(ellipse at 88% 38%,#17664c 0%,transparent 55%),linear-gradient(112deg,#102d27,#152d29 60%,#0d2825);
+ color:var(--preview-ink);box-shadow:0 14px 36px #071b242b;
+}
+#page-home .wallet-card[aria-label]::before{
+ position:absolute;inset:0;z-index:-1;content:"";opacity:.2;
+ background-image:linear-gradient(#b9ffe513 1px,transparent 1px),linear-gradient(90deg,#b9ffe513 1px,transparent 1px);
+ background-size:21px 21px;mask-image:linear-gradient(90deg,transparent,#000)
+}
+#page-home .wallet-card .wc-top{width:max-content;max-width:100%;gap:8px;margin:0 0 7px;justify-content:flex-start}
+#page-home .wallet-card .wc-label{color:#cdf4e4;font-weight:600;font-size:14px}
+#page-home .wallet-card .wc-eye{color:#dff6ed;background:#ebffef13;min-width:36px;min-height:36px;display:grid;place-items:center}
+#page-home .wallet-card .wc-amount{position:relative;z-index:2;width:max-content;max-width:100%;display:block;color:#fff;font-size:clamp(27px,7vw,45px);line-height:1.12;text-shadow:0 2px 12px #092c23;overflow-wrap:anywhere}
+#page-home .wallet-card .wc-caption{position:relative;z-index:2;color:#c2e1d4;font-size:12px;line-height:1.42;margin:8px 0 8px}
+#page-home .wallet-card .wallet-actions{position:relative;z-index:2;display:flex;justify-content:flex-start;gap:13px;padding:0;border:0;margin-top:2px}
+#page-home .wallet-card .wallet-actions button{color:#c5f7e3;white-space:nowrap;min-height:41px;padding:2px 0;font-size:12px}
+.wallet-stage{position:absolute;z-index:1;inset:8px -5% 10px auto;width:min(51%,340px);overflow:hidden;pointer-events:none;contain:layout paint}
+.wallet-stage canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .42s}
+.wallet-stage[data-scene="ready"] canvas{opacity:1}
+.wallet-stage[data-scene="ready"] .wallet-art-fallback{opacity:0}
+.wallet-art-fallback{position:absolute;inset:11% 13% 12% 7%;transition:opacity .3s;filter:drop-shadow(12px 12px 8px #092821)}
+.wallet-art-fallback i{position:absolute;width:72%;height:55%;border-radius:19%;transform:rotate(-22deg) skew(8deg);border:1px solid #a4edca91}
+.wallet-art-fallback i:nth-child(1){inset:8% auto auto 10%;background:linear-gradient(135deg,#74e9bb77,#196c5966)}
+.wallet-art-fallback i:nth-child(2){inset:25% auto auto 20%;background:linear-gradient(140deg,#4bc49888,#234f496f)}
+.wallet-art-fallback i:nth-child(3){inset:38% auto auto 29%;background:linear-gradient(140deg,#63d9ac99,#2d6e5799)}
+.preview-priority{background:var(--surface);border:1px solid var(--border);border-radius:var(--preview-radius);padding:12px 14px 3px;margin-bottom:12px}
+.priority-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.priority-head h2{margin:0;line-height:1.35;font-size:16px;font-weight:750;letter-spacing:-.035em}
+.priority-head small{color:var(--sub);font-size:12px}
+.priority-row{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:45px;width:100%;color:var(--text);
+ background:none;border:0;padding:7px 0;text-align:left;font:inherit;font-size:13px;cursor:pointer}
+.priority-row strong{white-space:nowrap;font-size:15px;font-weight:750;font-variant-numeric:tabular-nums}
+.priority-row:not([hidden])+.priority-row{border-top:1px solid var(--border)}
+#page-home .priority-overdue{border-bottom:0;padding:7px 0}
+#page-home .quick-actions{margin:10px 0 16px}
+#page-home .quick-actions button{min-height:44px;border-radius:12px}
+#page-home .quick-actions .quick-action:nth-child(2){color:var(--accent-ink);background:var(--accent);border-color:transparent}
+.preview-holdings{margin:16px 0 14px}
+.preview-holdings summary,.preview-debt-progress summary{cursor:pointer;font-weight:750;font-size:15px;line-height:1.45;padding:9px 0}
+.preview-forecast.wallet-balance-card{margin-bottom:14px}
+#wa-bills .wa-section h2{font-size:16px}
+#page-paid .debt-alert{padding:0 0 2px;margin:0 16px 10px}
+.debt-alert .priority-head{padding-block:6px}
+#page-paid #card-plan-links .cp-outside{color:var(--sub);border-color:var(--border);font-size:12px}
+#page-paid #card-plan-links .cp-plan-link{margin:5px 0}
+.preview-debt-progress{margin:12px 16px;padding:0 13px;border:1px solid var(--border);border-radius:16px}
+.preview-debt-progress .prog-card{margin:0;border:0;box-shadow:none;padding-inline:0}
+#page-paid .dcard-top{display:grid;grid-template-columns:minmax(0,1fr);padding:8px 10px 7px;gap:1px;min-height:0;cursor:default}
+#page-paid .debt-row-open{min-height:50px;background:none;border:0;border-radius:11px;display:flex;align-items:center;gap:9px;padding:3px;width:100%;color:var(--text);text-align:left;font:inherit;cursor:pointer}
+#page-paid .d-info{min-width:0;flex:1}
+#page-paid .d-right{flex:none;max-width:42%}
+#page-paid .d-name{overflow-wrap:anywhere;white-space:normal}
+#page-paid .d-amt{font-size:14px}
+#page-paid .dcard .debt-row-action{min-height:40px;min-width:0;width:auto;justify-self:end;padding:4px 10px;background:var(--surface2);
+ border:1px solid var(--border);font:inherit;font-size:12px;font-weight:700;color:var(--accent);border-radius:10px;cursor:pointer}
+#page-paid .dcard .debt-row-action:disabled{opacity:.4;cursor:default}
+.debt-state{display:inline-flex;color:var(--sub);font-size:11px;font-weight:650}
+.debt-state[data-tone=late]{color:var(--orange)}
+.debt-state[data-tone=paid]{color:var(--accent)}
+.group-bar{position:sticky;top:0;z-index:3;padding:3px 0 12px;background:var(--bg);border-bottom:1px solid var(--border)}
+.group-month{display:block;font-size:12px;font-weight:650;color:var(--sub);padding:2px 2px 8px}
+.group-jumps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.group-jumps button{min-height:43px;border:1px solid var(--border);border-radius:12px;padding:4px;background:var(--surface);color:var(--sub);font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+.group-jumps button[aria-current=true]{background:var(--soft-accent);color:var(--accent);border-color:var(--accent)}
+.group-title{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:12px}
+.group-title h3{margin:0;font-size:17px;letter-spacing:-.035em}
+.group-title button{min-height:44px;padding:3px 2px;background:none;border:0;color:var(--accent);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+#page-finance section[id^=group-]{scroll-margin-top:96px;margin:4px 0 22px}
+#page-finance .slist .srow{min-height:54px}
+.manage-edit-row{
+ width:100%;display:flex;min-height:56px;border:0;border-bottom:1px solid var(--border);background:none;align-items:center;gap:9px;color:var(--text);
+ padding:9px 12px;text-align:left;font:inherit;cursor:pointer
+}
+.manage-edit-row:last-child{border-bottom:0}
+.manage-edit-row .manage-cell{flex:1;min-width:0}
+.manage-edit-row .manage-name{font-size:14px;font-weight:700;word-break:break-word}
+.manage-edit-row .manage-sub{color:var(--sub);font-size:11px;display:block;margin-top:3px;line-height:1.3}
+.manage-edit-row .manage-value{flex:none;max-width:42%;white-space:normal;font-size:13px;text-align:right;font-weight:750}
+.manage-edit-row .manage-value small{display:block;color:var(--sub);font-size:10px;font-weight:500}
+.manage-edit-row >.wa-mark{width:37px;height:37px;flex:0 0 37px}
+.preview-priority button:focus-visible,#page-paid button:focus-visible,#page-finance button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=off]) .priority-row:active,html:not([data-motion=off]) .group-jumps button:active,
+ html:not([data-motion=off]) .debt-row-open:active,html:not([data-motion=off]) .manage-edit-row:active{transform:scale(.985);opacity:.86;transition:transform .16s,opacity .16s}
+}
+@media(max-width:350px){.wallet-stage{right:-11%;width:55%}.priority-row strong{font-size:13px}.group-jumps button{font-size:11px}}
+@media(min-width:1024px){#page-home .wallet-card[aria-label]{padding:22px 22px 17px;min-height:212px}.wallet-stage{width:50%}.group-bar{padding-inline:6px}}
+#page-home .quick-action:nth-child(2) .inline-icon{color:inherit;stroke:currentColor}
+@property --hero-highlight{syntax:"<number>";inherits:false;initial-value:0}
+
+/* The transaction sheet uses the same fixed chrome and a dedicated scroll area. */
+#modal-txn .msheet{
+ display:flex;flex-direction:column;padding:0;overflow:hidden;
+ max-height:min(93vh,calc(100vh - var(--safe-t) - 8px));
+ max-height:min(93dvh,calc(100dvh - var(--safe-t) - 8px));
+}
+.txn-sheet-head{
+ flex:none;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
+ padding:7px 17px 10px;border-bottom:1px solid var(--border);
+}
+.txn-sheet-head:active{cursor:grabbing}
+#modal-txn .txn-sheet-head .mhandle{margin:1px auto 8px}
+#modal-txn .txn-sheet-head .mtitle{margin:0;font-size:19px}
+.txn-sheet-body{
+ min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-y;
+ -webkit-overflow-scrolling:touch;padding:12px clamp(13px,4vw,20px) 2px;scroll-padding-block:10px;
+}
+#modal-txn .txn-sheet-body input[type=date]{min-width:0;max-width:100%;box-sizing:border-box}
+#modal-txn .txn-sheet-foot{
+ flex:none;padding:8px clamp(13px,4vw,20px) calc(var(--safe-b) + 8px);
+ margin:0;border-top:1px solid var(--border);background:var(--surface);
+}
+
+/* A single destination for the report; no duplicate overview cards. */
+#page-home .quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+#page-home .quick-actions .quick-action{width:100%}
+#page-home .preview-holdings:not([open]){border-bottom:1px solid var(--border);padding-bottom:4px}
+#page-home .preview-holdings[hidden],.inline-remaining[hidden]{display:none!important}
+#page-home .inline-remaining{border-top:1px solid var(--border);max-height:min(42dvh,285px);overflow:auto;-webkit-overflow-scrolling:touch}
+#page-home .inline-remaining .remaining-row{min-height:40px;padding:7px 0}
+#preview-expense-toggle[aria-expanded=true] strong{color:var(--accent)}
+.txn-report-entry{margin:8px 16px 14px}
+.report-open{
+ color:var(--accent);display:flex;align-items:center;gap:9px;min-height:44px;padding:8px 12px;
+ background:var(--surface);border:1px solid var(--border);border-radius:12px;font:inherit;font-weight:700;cursor:pointer
+}
+#page-month-report .month-report-content{padding:10px 16px 24px;max-width:840px;margin:0 auto}
+#page-month-report .report-overview,#page-month-report .report-card{margin-bottom:12px}
+#page-month-report .page-header .ph-title{margin-right:auto}
+#page-report>.scroll>.sett-list{display:flex;flex-direction:column;gap:1px;background:var(--surface);border:1px solid var(--border);overflow:hidden;border-radius:15px}
+#page-report>.scroll>.sett-list>.sett-row,#page-report>.scroll>.sett-list>.sett-row:last-child{
+ display:flex;flex-direction:row;align-items:center;min-height:55px;padding:8px 12px;gap:11px;background:none;border:0;border-bottom:1px solid var(--border);border-radius:0
+}
+#page-report .sett-row .sr-ico{flex:none}
+#page-report .sett-row .sr-lbl{flex:1;font-size:14px}
+.compact-saving{margin-top:23px}
+#page-paid #wa-calendar .wa-section h2{font-size:16px}
+#page-settings .management-link{min-height:58px}
+
+.entry-glyph{width:19px;height:19px;flex:none;vertical-align:middle}
+.entry-badge{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;
+ border-radius:11px;background:var(--surface2);color:var(--accent)}
+.entry-badge[data-tone=in],.entry-badge[data-tone=income]{background:color-mix(in srgb,var(--accent) 13%,var(--surface));color:var(--accent)}
+.entry-badge[data-tone=out],.entry-badge[data-tone=expense]{background:color-mix(in srgb,var(--orange) 12%,var(--surface));color:var(--orange)}
+.group-jumps button .entry-glyph{display:block;margin:0 auto 2px;width:16px;height:16px}
+.group-jumps button{min-height:45px}
+#preview-expense-toggle span,#home-installment-overdue span:first-child{display:flex;align-items:center;gap:7px}
+#preview-expense-toggle .entry-glyph,#home-installment-overdue .entry-glyph{width:17px;height:17px}
+.save-row .entry-badge,.sched-row .wa-mark,.report-group .entry-badge,.inline-remaining .entry-badge,.inline-remaining .wa-mark{width:29px;height:29px;flex-basis:29px;margin-right:7px}
+.report-group summary{display:flex;align-items:center;gap:6px}
+.inline-remaining .remaining-row>span:nth-child(2),.report-group .remaining-row>span:nth-child(2){flex:1}
+#page-home .quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}

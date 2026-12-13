@@ -37,7 +37,7 @@ const mock=fs.readFileSync(path.join(root,'tests/firebase.mock.js'),'utf8')
   const text=selector=>p.locator(selector).first().textContent();
   const snap=async id=>{if(process.env.CARD_SNAP)await p.screenshot({path:process.env.CARD_SNAP+id+'.png'});};
   const ledger=()=>p.evaluate(()=>window.__previewData());
-  const edit=()=>tap('#list-td .s-info');
+  const edit=()=>tap('#list-td .manage-edit-row');
   const manage=async()=>{await tap('#nav-settings');await tap('.management-link');await edit();};
   const entry='#md-card-plan button',detail='#ddetail-content .card-plan-entry';
   const closeEdit=()=>tap('#modal-debt .mbtn-cancel');
@@ -135,7 +135,7 @@ const mock=fs.readFileSync(path.join(root,'tests/firebase.mock.js'),'utf8')
     if(term)assert.match(await text('#dc-card .d-sub'),new RegExp('Kỳ '+term+'/3'));
     assert.equal(await p.locator('#wa-calendar [aria-pressed=true]').getAttribute('data-day'),day);
     assert.match(await text('.wa-day-list'),new RegExp(amount));
-    await tap('#dc-card .dcard-top');const content=await text('#ddetail-content');
+    await tap('#dc-card .debt-row-open');const content=await text('#ddetail-content');
     assert(content.includes('Ngày TT: '+day)&&content.includes(amount));
     if(term===2){
       await tap(detail);assert.match(await text('#cm-kicker'),/28\/02\/2027/);
@@ -149,10 +149,10 @@ const mock=fs.readFileSync(path.join(root,'tests/firebase.mock.js'),'utf8')
   await p.evaluate(()=>shiftMonth(1));assert.equal(await p.locator('#dc-card').count(),0);
   assert.equal(await text('#ps-total-debt'),'0đ');
   await p.evaluate(()=>shiftMonth(-4));await dueCheck('25','250.000đ',null);
-  await tap('#dc-card .dcard-top');await tap(detail);
+  await tap('#dc-card .debt-row-open');await tap(detail);
   assert(!await p.isVisible('#cm-record'));assert(!await p.isVisible('#cm-cancel-plan'));await tap('#cm-close');
   console.log('PASS historical mark preserved, one amount per selected month across budget, debt card, details and calendar');
-  await p.evaluate(()=>shiftMonth(1));await tap('#dc-card .dcard-top');await tap(detail);
+  await p.evaluate(()=>shiftMonth(1));await tap('#dc-card .debt-row-open');await tap(detail);
   assert(!await p.isVisible('#cm-record'));await tap('#cm-cancel-plan');await tap('#cm-accept');await waitSave();
   assert.equal((await ledger()).debts[0].monthly,250000);assert(!(await ledger()).debts[0].installment);
   await closeDetail();
@@ -161,12 +161,12 @@ const mock=fs.readFileSync(path.join(root,'tests/firebase.mock.js'),'utf8')
   legacy.debts[0].installment={version:1,id:'v1',createdDate:'2027-01-13',principal:12000001,
     months:3,firstDate:'2027-01-31',day:31,totalFee:200002,previousMonthly:250000,previousDay:25,receipts:[]};
   await p.evaluate(s=>window.peer(s),legacy);
-  await tap('#dc-card .dcard-top');await tap(detail);
+  await tap('#dc-card .debt-row-open');await tap(detail);
   assert.match((await p.locator('#cm-rows li').allTextContents()).at(-1),/4.066.669đ/);
   assert(!await p.isVisible('#cm-outside'));assert(!await p.isVisible('#cm-estimate'));
   await tap('#cm-close');
   const ten=structuredClone(initial);ten.debts[0].used=10000000;
-  await p.evaluate(s=>window.peer(s),ten);await tap('#dc-card .dcard-top');await tap(detail);
+  await p.evaluate(s=>window.peer(s),ten);await tap('#dc-card .debt-row-open');await tap(detail);
   await tap('#cm-partial');await p.fill('#cm-portion','10000001');await tap('#cm-terms [data-months="6"]');
   await p.fill('#cm-first','2027-01-13');await p.fill('#cm-monthly','1100000');
   assert(!await p.isVisible('#cm-review'));assert.match(await text('#cm-error'),/không vượt/);
@@ -187,7 +187,7 @@ const mock=fs.readFileSync(path.join(root,'tests/firebase.mock.js'),'utf8')
   await closeDetail();assert.match(await text('#card-plan-links .cp-outside'),/4.000.000đ/);
   await tap('#nav-home');assert.match(await text('#wallet-status'),/chưa gồm/);
   assert.equal(await text('#hero-reserved'),'1.100.000đ');
-  await tap('#nav-paid');await tap('#dc-card .dcard-top');await tap(detail);await tap('#cm-record');
+  await tap('#nav-paid');await tap('#dc-card .debt-row-open');await tap(detail);await tap('#cm-record');
   await tap('#cm-accept');await waitSave();
   const received=await ledger();
   assert.equal(received.debts[0].used,9000000);assert.equal(received.txns['2027-01'][0].amount,1100000);
@@ -195,7 +195,7 @@ const mock=fs.readFileSync(path.join(root,'tests/firebase.mock.js'),'utf8')
   await closeDetail();
   assert.equal(await text('#kpi-debt-total'),'9.000.000đ');
   await tap('#nav-home');assert.equal(await text('#hero-balance'),'18.900.000đ');
-  await tap('#nav-paid');await tap('#dc-card .dcard-top');await tap(detail);await tap('#cm-undo');
+  await tap('#nav-paid');await tap('#dc-card .debt-row-open');await tap(detail);await tap('#cm-undo');
   await tap('#cm-accept');await waitSave();assert.equal((await ledger()).debts[0].used,10000000);
   await closeDetail();await p.evaluate(s=>window.peer(s),converted);
   console.log('PASS existing five tabs, stored v1, v2 partial principal and fixed payment, residual warnings, manual record and undo');
@@ -210,7 +210,7 @@ const mock=fs.readFileSync(path.join(root,'tests/firebase.mock.js'),'utf8')
   assert.equal(recorded.debts[0].used,8000001);assert.equal(recorded.debts[0].installment.receipts.length,1);
   assert.equal(recorded.txns['2027-01'].length,1);assert.equal(recorded.txns['2027-01'][0].amount,4066667);
   await closeDetail();await tap('#nav-home');assert.equal(await text('#hero-balance'),'15.933.333đ');assert.equal(await text('#hero-reserved'),'0đ');
-  await tap('#nav-paid');await tap('#dc-card .dcard-top');await tap(detail);
+  await tap('#nav-paid');await tap('#dc-card .debt-row-open');await tap(detail);
   assert(!await p.isVisible('#cm-record'));
   await p.setViewportSize({width:320,height:640});await p.evaluate(()=>setTheme('light'));await noOverflow();await snap('light');
   await tap('#cm-undo');await tap('#cm-accept');await waitSave();

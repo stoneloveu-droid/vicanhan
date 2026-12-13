@@ -10,7 +10,7 @@ const path=require('node:path');
   const root=path.join(__dirname,'..');
   const html=await fs.readFile(path.join(root,'index.html'),'utf8');
   // Older versioned styles are kept for old HTML; prime only styles used by this release.
-  const assets=(await fs.readdir(root)).filter(name=>/\.js$/.test(name)||(/\.css$/.test(name)&&html.includes('"'+name+'?v=')));
+  const assets=(await fs.readdir(root)).filter(name=>/\.js$/.test(name)||(/\.css$/.test(name)&&(html.includes('"'+name+'?v=')||html.includes('"./'+name+'?v='))));
   const requests=[];
   const server=http.createServer(async(req,res)=>{
     const url=new URL(req.url,'http://localhost');
@@ -46,7 +46,9 @@ const path=require('node:path');
     await page.goto(base+'/?auto');
     await page.waitForFunction(()=>window.__previewData?.()?.automation?.lastRun);
     assert.equal(await page.evaluate(()=>window.__obsoleteAsset),undefined);
-    assert(requests.length>=assets.length,'CSS and every module must use a new URL');
+    const initiallyLoaded=assets.filter(name=>!['chart.umd.js','wallet-scene.js'].includes(name));
+    assert(initiallyLoaded.every(name=>requests.some(r=>r.name===name)),'All startup assets use the new release URL');
+    assert(!requests.some(r=>['chart.umd.js','wallet-scene.js'].includes(r.name)),'Report/3D should not load at startup with reduced motion');
     assert(requests.every(request=>/^[a-f0-9]{12}$/.test(request.version)));
     assert.equal(new Set(requests.map(request=>request.version)).size,1);
     for(const width of [320,390,430]){
@@ -56,9 +58,9 @@ const path=require('node:path');
         assert.equal(await page.locator('.nav-brand').isVisible(),false);
         assert.equal(await page.locator('.nav-section-label').isVisible(),false);
         assert.equal(await page.locator('.nav-footer').isVisible(),false);
-        const arrow=await page.locator('.reserved-button svg').boundingBox();
-        assert.equal(arrow.width,14);
-        assert.equal(arrow.height,14);
+        const arrow=await page.locator('#preview-expense-toggle svg').boundingBox();
+        assert.equal(arrow.width,17);
+        assert.equal(arrow.height,17);
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
         assert.equal(await page.locator('#bnav .ni:visible').count(),5);
       }

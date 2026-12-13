@@ -51,7 +51,8 @@ const mock=fs.readFileSync(path.join(root,'tests/firebase.mock.js'),'utf8')+`
   await tap('#wallet-eye');
   await go('2027-02-01');
   assert.equal(await txt('#hero-reserved'),'0đ');
-  assert.match(await txt('#hero-breakdown'),/Không còn.*tháng này/);
+  assert.equal(await p.locator('#hero-breakdown').count(),0);
+  await tap('#preview-expense-toggle');
   assert.doesNotMatch(await txt('#remaining-items'),/Đã thanh toán|Đã trả đủ/);
   assert.match(await txt('#home-installment-overdue'),/2 kỳ.*2\.200\.000đ/);
   assert.match(await txt('#remaining-items'),/2\.200\.000đ/);

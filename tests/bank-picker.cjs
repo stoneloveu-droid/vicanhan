@@ -25,7 +25,7 @@ try{
  const snap=async id=>{if(process.env.BANK_SHOTS)await page.screenshot({path:path.join(process.env.BANK_SHOTS,id+'.png')})};
  const tap=s=>page.locator(s).first().tap();
  const state=()=>page.evaluate(()=>window.__previewData());
- const wait=()=>page.waitForSelector('#wa-rail .wa-plastic');
+ const wait=async()=>{await page.waitForSelector('#wa-rail .wa-plastic',{state:'attached'});if(!await page.locator('.preview-holdings').evaluate(e=>e.open))await page.locator('.preview-holdings summary').tap();};
  const logo=async (scope,code)=>{
    const img=page.locator(scope+' .wa-logo img').first();
    await img.waitFor();
@@ -34,7 +34,7 @@ try{
    assert.deepEqual(await img.evaluate(el=>[el.naturalWidth,el.naturalHeight]),[512,512]);
  };
  const manage=async()=>{await tap('#nav-settings');await tap('#page-settings .management-link')};
- const edit=()=>tap('#list-td .note-link');
+ const edit=()=>tap('#list-td .manage-edit-row');
  const close=()=>page.keyboard.press('Escape');
  const choose=code=>page.selectOption('#md-bank-code',code,{force:true});
  const customName=async name=>{if(!await page.isVisible('#md-name'))await tap('#md-name-toggle');await page.fill('#md-name',name)};
@@ -89,7 +89,7 @@ try{
  await page.fill('#md-payday','17');await page.fill('#md-limit','15000000');await page.fill('#md-used','4300000');await page.fill('#md-monthly-td','300000');await save();
  saved=await state();assert.equal(saved.debts.find(d=>d.name==='Du lịch').bankCode,'OCB');
  await page.reload();await wait();await logo('#wa-rail','OCB');
- await manage();await tap('#list-tc .note-link');assert(!await page.locator('#md-bank-code').isVisible());await close();
+ await manage();await tap('#list-tc .manage-edit-row');assert(!await page.locator('#md-bank-code').isVisible());await close();
  // Missing files fall back to the original vector badge. No CDN retry.
  await edit();blockLogo=true;await choose('VPB');
  await page.waitForFunction(()=>document.querySelector('#md-bank-preview .wa-logo svg')&&!document.querySelector('#md-bank-preview img'));

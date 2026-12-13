@@ -68,7 +68,7 @@ const mock=fs.readFileSync(path.join(root,'tests/firebase.mock.js'),'utf8')+`
  await tap('#list-tc .manage-edit-row');
  assert.equal(await p.textContent('#md-bank-value'),'Shinhan Bank');
  await tap('#modal-debt .mbtn-cancel');
- await tap('#nav-home');await tap('.quick-action');
+ await tap('#nav-txn');await tap('.txn-act.out');
  const disp=await p.context().newCDPSession(p);
  const pull=async(dy,selector='.txn-sheet-head')=>{
    const a=await p.locator(selector).boundingBox();
@@ -80,7 +80,7 @@ const mock=fs.readFileSync(path.join(root,'tests/firebase.mock.js'),'utf8')+`
  };
  await pull(35);assert(await p.isVisible('#modal-txn'));
  await pull(125);await p.waitForSelector('#modal-txn',{state:'hidden'});
- await tap('.quick-action');await p.fill('#txn-name','Giao dịch thử');await p.fill('#txn-amount','250000');
+ await tap('.txn-act.out');await p.fill('#txn-name','Giao dịch thử');await p.fill('#txn-amount','250000');
  await pull(120);await p.waitForSelector('#ca-cancel');await tap('#ca-cancel');
  assert.equal(await p.inputValue('#txn-name'),'Giao dịch thử');
  assert.deepEqual(await ledger(),start);
@@ -89,7 +89,7 @@ const mock=fs.readFileSync(path.join(root,'tests/firebase.mock.js'),'utf8')+`
  const added=Object.values(after.txns).flat().filter(t=>t.name==='Giao dịch thử');
  assert.equal(added.length,1);assert.equal(added[0].amount,250000);
  assert.deepEqual(after.debts,start.debts);
- await tap('.wallet-actions .notebook-add');
+ await tap('#nav-home');await tap('.wallet-actions .notebook-add');
  await p.fill('#bn-amount','10000000');
  await pull(120,'#modal-balance-note .calm-sheet-head');
  await p.waitForSelector('#ca-cancel');await tap('#ca-cancel');

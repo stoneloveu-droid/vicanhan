@@ -57,7 +57,7 @@ const mock=fs.readFileSync(path.join(root,'tests/firebase.mock.js'),'utf8')+`
   assert.match(await txt('#remaining-items'),/2\.200\.000đ/);
   assert.deepEqual((await ledger()).txns,{});
   await go('2027-01-02');
-  await tap('#remaining-items button[data-carryover]');
+  await tap('#preview-expense-toggle');await tap('#remaining-items button[data-carryover]');
   await p.waitForSelector('#page-paid.active');
   await tap('#card-plan-links button');
   await tap('#ddetail-content .card-plan-entry');
@@ -66,7 +66,7 @@ const mock=fs.readFileSync(path.join(root,'tests/firebase.mock.js'),'utf8')+`
   await p.waitForSelector('#modal-card-plan',{state:'hidden'});
   if(await p.isVisible('#modal-debt-detail'))await tap('#modal-debt-detail .mbtn-cancel');
   await tap('#nav-home');
-  assert(!await p.isVisible('#remaining-items button[data-carryover]'));
+  assert.equal(await p.locator('#remaining-items button[data-carryover]').count(),0);
   assert.equal(await txt('#hero-reserved'),'1.100.000đ');
   await tap('#nav-txn');assert.equal(await txt('#txn-kpi-out'),'1.100.000đ');
   const d=await ledger();

@@ -18,7 +18,7 @@ const fs=require('fs'),assert=require('assert/strict');
  await p.locator('.notebook-add').click();await p.fill('#bn-amount','12000000');await save('#modal-balance-note');await text('hero-balance','12.000.000đ');
  await txn('out','Sau đối chiếu',100000);await text('hero-balance','11.900.000đ');
  await txn('in','Thu phát sinh',200000);await text('hero-balance','12.100.000đ');
- assert(await p.locator('#remaining-details').evaluate(e=>!e.hidden));assert((await p.locator('#remaining-items').textContent()).includes('Tiền nhà'));
+ await p.locator('#preview-expense-toggle').click();assert(await p.locator('#remaining-details').evaluate(e=>!e.hidden));assert((await p.locator('#remaining-items').textContent()).includes('Tiền nhà'));
  await p.click('#nav-txn');await p.click('.fin-fixed-btn');await p.locator('#monthly-expense .note-link').click();await save('#modal-txn');
  await p.click('#nav-home');await text('hero-reserved','0đ');await text('hero-balance','5.100.000đ');
  await p.click('#nav-txn');await p.click('.fin-fixed-btn');await p.locator('#monthly-expense .note-link').click();await p.waitForFunction(()=>!document.body.classList.contains('saving'));

@@ -1,8 +1,8 @@
-import { cardBankName, cardDisplayName, cardMode, feeRate } from './bank-catalog.js?v=e6c83b3d1e60';
+import { cardBankName, cardDisplayName, cardMode, feeRate } from './bank-catalog.js?v=e8d85e983d29';
 // Presentation only. Values and due dates come from the shared ledger.
-import {fmt,getML} from './calc.js?v=e6c83b3d1e60';
-import {dueDate,escapeHTML,isDebtActive,isPaymentMonth,localDate,paymentAmount} from './finance.js?v=e6c83b3d1e60';
-import {showToast} from './ui-utils.js?v=e6c83b3d1e60';
+import {fmt,getML,tcGetDebt} from './calc.js?v=e8d85e983d29';
+import {dueDate,escapeHTML,isDebtActive,isPaymentMonth,localDate,paymentAmount} from './finance.js?v=e8d85e983d29';
+import {showToast} from './ui-utils.js?v=e8d85e983d29';
 const brands={
  TPB:{name:'TPBank',word:'TP',color:'#5c2c9c',bg:'#f2ebff',shade:'#4a229f',light:'#a063dc',art:'<path d="M-1 37Q16 26 45 28V45H0Z" fill="#ff9b26"/><path d="M27 0h16v16z" fill="#8e5afb"/>'},
  VPB:{name:'VPBank',word:'VP',color:'#007950',bg:'#e7fff1',shade:'#00513e',light:'#24916d',art:'<path d="M0 29L16 36L42 29V42H0" fill="#1ebd77"/><circle cx="35" cy="8" r="3.3" fill="#f0574a"/>'},
@@ -90,23 +90,58 @@ function makeRow(state,item,home){
  b.innerHTML=`${bankMark(d)}<span class="wa-info"><strong>${escapeHTML(cardDisplayName(d)||'Khoản nợ')}</strong><small class="${tone}">${status} · ${when}</small></span><strong class="wa-value">${hidden?'••••••':fmt(amount)}</strong>${icon('right')}`;
  b.onclick=()=>openDebt(state,d,home);return b;
 }
+function paintWalletCard(element,item){
+ const id=identity(item),palette=bank(id);
+ element.dataset.brand=id;
+ element.style.setProperty('--wa-light',palette.light);
+ element.style.setProperty('--wa-shade',palette.shade);
+ element.insertAdjacentHTML('afterbegin',waves());
+}
+function buildWalletFace(item,label,value){
+ const face=document.createElement('div');
+ face.className='wa-plastic debt-wallet-face';
+ paintWalletCard(face,item);
+ const name=escapeHTML(cardDisplayName(item)||(item.type==='td'?'Thẻ tín dụng':'Khoản vay'));
+ face.innerHTML+=`<div class="wallet-face-title">${bankMark(item)}<strong>${name}</strong></div><div class="wallet-face-value"><small>${escapeHTML(label)}</small><strong>${fmt(value)}</strong></div>`;
+ return face;
+}
 function renderWalletDeck(state){
- const rail=byId('wa-rail');if(!rail)return;
  const hidden=state.walletHidden,display=n=>hidden?'••••••':fmt(n);
  const current=localDate().slice(0,7);
- const cards=(state.managedDebts||state.debts).filter(d=>d.type==='td'&&isDebtActive(d,current)&&!d.settled);
- rail.closest('.wallet-holdings').hidden=!cards.length;
- rail.replaceChildren();
- for(const card of cards){
-   const id=identity(card),palette=bank(id),mode=cardMode(card);
-   const row=document.createElement('div');row.setAttribute('role','listitem');
-   const b=document.createElement('button');b.type='button';b.className='wa-plastic';b.dataset.brand=id;
-   b.style.setProperty('--wa-light',palette.light);b.style.setProperty('--wa-shade',palette.shade);
-   const caption=mode==='rollover'?(hidden?'Phí ••••••':'Phí '+display(card.rollover.fee)+' · '+feeRate(card.rollover)):mode==='installment'?'Trả góp':'Dư nợ thẻ';
-   b.innerHTML=waves()+`<span class="wallet-stack-head">${mark(id)}<span class="wallet-stack-name"><b>${escapeHTML(cardDisplayName(card)||'Thẻ tín dụng')}</b><small>${caption}</small></span><strong>${display(Number(card.used)||0)}</strong></span>`;
-   b.onclick=()=>openDebt(state,card,true);row.append(b);rail.append(row);
- }
- byId('wa-debt').textContent=display(cards.reduce((n,d)=>n+(Number(d.used)||0),0));
+ const items=(state.managedDebts||state.debts).filter(d=>isDebtActive(d,current)&&!d.settled&&(!d.disburseDate||d.disburseDate<=localDate()));
+ const cards=items.filter(d=>d.type==='td'),loans=items.filter(d=>d.type==='tc');
+ const control=byId('credit-view');
+ const available=control?.querySelector('[data-credit-view="available"]')?.getAttribute('aria-pressed')==='true';
+ const amount=d=>available?Number(d.limit)>0?Math.max(0,Number(d.limit)-(Number(d.used)||0)):null:Number(d.used)||0;
+ const makeStack=(el,records,value,caption)=>{
+   if(!el)return;
+   el.closest('.wallet-holdings').hidden=!records.length;
+   el.replaceChildren();
+   for(const item of records){
+     const row=document.createElement('div');row.setAttribute('role','listitem');
+     const b=document.createElement('button');b.type='button';b.className='wa-plastic';
+     paintWalletCard(b,item);
+     const n=value(item);
+     b.insertAdjacentHTML('beforeend',`<span class="wallet-stack-head">${bankMark(item)}<span class="wallet-stack-name"><b>${escapeHTML(cardDisplayName(item)||(item.type==='td'?'Thẻ tín dụng':'Khoản vay'))}</b><small>${caption(item,n)}</small></span><strong>${n===null?'—':display(n)}</strong></span>`);
+     b.onclick=()=>openDebt(state,item,true);row.append(b);el.append(row);
+   }
+ };
+ makeStack(byId('wa-rail'),cards,amount,(card,n)=>{
+   const mode=cardMode(card);
+   if(available)return n===null?'Chưa nhập hạn mức':'Hạn mức còn lại · Ước tính';
+   if(mode==='rollover')return hidden?'Phí ••••••':'Phí '+display(card.rollover.fee)+' · '+feeRate(card.rollover);
+   return mode==='installment'?'Dư nợ · Trả góp':'Dư nợ thẻ';
+ });
+ const known=cards.map(amount).filter(n=>n!==null);
+ byId('wa-card-total-label').textContent=available?'Còn ước tính':'Tổng dư nợ';
+ byId('wa-card-total').hidden=available&&known.length!==cards.length;
+ byId('wa-debt').textContent=display(known.reduce((n,d)=>n+d,0));
+ if(control)for(const b of control.querySelectorAll('button'))b.onclick=()=>{
+   for(const x of control.querySelectorAll('button'))x.setAttribute('aria-pressed',String(x===b));
+   renderWalletDeck(state);
+ };
+ makeStack(byId('wa-loans'),loans,tcGetDebt,d=>d.totalTerm?`Dư nợ · Kỳ ${d.curTerm||0}/${d.totalTerm}`:'Dư nợ khoản vay');
+ byId('wa-loan-debt').textContent=display(loans.reduce((n,d)=>n+tcGetDebt(d),0));
 }
 function renderDebtCalendar(state){
  const root=byId('wa-calendar');if(!root)return;
@@ -156,4 +191,4 @@ function renderDebtCalendar(state){
  draw(false);
 }
 
-export {bankMark, identity, openDebt, dueRows, renderWalletDeck, renderDebtCalendar};
+export {bankMark, identity, paintWalletCard, buildWalletFace, openDebt, dueRows, renderWalletDeck, renderDebtCalendar};

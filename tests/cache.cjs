@@ -59,8 +59,8 @@ const path=require('node:path');
         assert.equal(await page.locator('.nav-section-label').isVisible(),false);
         assert.equal(await page.locator('.nav-footer').isVisible(),false);
         const arrow=await page.locator('#preview-expense-toggle svg').boundingBox();
-        assert.equal(arrow.width,17);
-        assert.equal(arrow.height,17);
+        assert.equal(arrow.width,16);
+        assert.equal(arrow.height,16);
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
         assert.equal(await page.locator('#bnav .ni:visible').count(),5);
       }

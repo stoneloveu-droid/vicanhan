@@ -1,4 +1,4 @@
-import { glyph } from './entry-icons.js?v=e6c83b3d1e60';
+import { glyph } from './entry-icons.js?v=e8d85e983d29';
 const stage=document.querySelector('#wallet-stage');
 const home=document.querySelector('#page-home');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -16,7 +16,7 @@ const syncScene=async()=>{
   if(pending||failed)return;
   pending=true;const current=++mountSerial;
   try{
-    const {mountWallet}=await import('./wallet-scene.js?v=e6c83b3d1e60');
+    const {mountWallet}=await import('./wallet-scene.js?v=e8d85e983d29');
     if(current===mountSerial&&show()&&canMove())activeRuntime=mountWallet(stage,()=>show()&&canMove());
   }catch{
     stage.dataset.scene='fallback';failed=true;
@@ -61,7 +61,7 @@ if(scroller){
  document.addEventListener('wallet:render',()=>{if(document.getElementById('page-finance').classList.contains('active'))activate();});
 }
 
-for(const [id,kind] of [['preview-expense-toggle','limit'],['home-installment-overdue','calendar']]){
+for(const [id,kind] of [['preview-expense-toggle','limit']]){
  const item=document.getElementById(id);if(item)item.firstElementChild?.insertAdjacentHTML('afterbegin',glyph(kind));
 }
 

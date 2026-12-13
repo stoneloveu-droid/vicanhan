@@ -1,31 +1,31 @@
-import { cardBanks, isBankCode, automaticCardName, cardDisplayName, cardMode, validRollover, feeRate } from './bank-catalog.js?v=e6c83b3d1e60';
-import { bankMark, identity } from './wallet-ui.js?v=e6c83b3d1e60';
-import { changeCardPlan, assertPlanLedger, projectCardPlans } from './card-math.js?v=e6c83b3d1e60';
-import { attachPlanEntry, clearPlanSheet } from './card-plan.js?v=e6c83b3d1e60';
-import { MAX_FILE_BYTES, writeBackup, readBackup } from './backup.js?v=e6c83b3d1e60';
-import { applySchedule, scheduleKey } from './schedule.js?v=e6c83b3d1e60';
-import { normalizeData } from './data-schema.js?v=e6c83b3d1e60';
+import { cardBanks, isBankCode, automaticCardName, cardDisplayName, cardMode, validRollover, feeRate } from './bank-catalog.js?v=e8d85e983d29';
+import { bankMark, buildWalletFace, identity } from './wallet-ui.js?v=e8d85e983d29';
+import { changeCardPlan, assertPlanLedger, projectCardPlans } from './card-math.js?v=e8d85e983d29';
+import { attachPlanEntry, clearPlanSheet } from './card-plan.js?v=e8d85e983d29';
+import { MAX_FILE_BYTES, writeBackup, readBackup } from './backup.js?v=e8d85e983d29';
+import { applySchedule, scheduleKey } from './schedule.js?v=e8d85e983d29';
+import { normalizeData } from './data-schema.js?v=e8d85e983d29';
 // ── app.js ────────────────────────────────────────────────────
 // State trung tâm, Firebase sync, auth, business logic,
 // tất cả window.* event handlers
 // ─────────────────────────────────────────────────────────────
 
-import { equal, isPaymentMonth, isDebtActive, recurringForMonth, plansForMonth, isRecurringPlan, changePlan, monthlyEntries, balanceSummary, accountEntries, planRemaining, monthSummary, paymentAmount, mergeState, escapeHTML, localDate, balanceEntries, recordedEntries } from './finance.js?v=e6c83b3d1e60';
-import './experience.js?v=e6c83b3d1e60';
-import { renderBalanceBook } from './notebook-ui.js?v=e6c83b3d1e60';
+import { equal, isPaymentMonth, isDebtActive, recurringForMonth, plansForMonth, isRecurringPlan, changePlan, monthlyEntries, balanceSummary, accountEntries, planRemaining, monthSummary, paymentAmount, mergeState, escapeHTML, localDate, balanceEntries, recordedEntries } from './finance.js?v=e8d85e983d29';
+import './experience.js?v=e8d85e983d29';
+import { renderBalanceBook } from './notebook-ui.js?v=e8d85e983d29';
 import { auth, db, doc, onSnapshot, runTransaction, getDoc, linkWithPopup,
          GoogleAuthProvider, signInWithPopup, signInAnonymously,
-         onAuthStateChanged, signOut } from "./firebase.js?v=e6c83b3d1e60";
+         onAuthStateChanged, signOut } from "./firebase.js?v=e8d85e983d29";
 import { fmt, fmtNoUnit, getML,
          tcCurrentPayment, tcBalance, tcGetMonthly, tcGetDebt,
-         tcTotalInterest, tcPaymentAtTerm, tcScheduleTable } from "./calc.js?v=e6c83b3d1e60";
+         tcTotalInterest, tcPaymentAtTerm, tcScheduleTable } from "./calc.js?v=e8d85e983d29";
 import { fmtInput, getInputVal, setInputFmt,
          showToast, confirmAction, setSyncBadge,
          initTheme, setTheme, getCurrentTheme, initAccent,
-         setOnPickMonth } from "./ui-utils.js?v=e6c83b3d1e60";
+         setOnPickMonth } from "./ui-utils.js?v=e8d85e983d29";
 import { renderHome, renderPaid, renderCards, renderTxnPage,
          renderSavingList, renderSettings, renderTools, renderSchedule,
-         renderReport, renderLoanBookList, renderAnalyze } from "./render.js?v=e6c83b3d1e60";
+         renderReport, renderLoanBookList, renderAnalyze } from "./render.js?v=e8d85e983d29";
 
 // ── DEFAULTS ─────────────────────────────────────────────────
 const DEF_DEBTS = [];
@@ -402,7 +402,7 @@ window.tapTop=function(id){
     const usedPct=limit?Math.min(100,Math.round(used/limit*100)):0;
     const barColor=usedPct>80?'var(--red)':usedPct>60?'var(--orange)':'var(--accent)';
     content.innerHTML=`
-      <div class="wa-detail-title">${bankMark(d)}<span>${escapeHTML(cardDisplayName(d))}</span></div>
+
       <div style="font-size:12px;color:var(--sub);font-weight:600;margin-bottom:16px">Ngày TT: ${d.payDay||'—'} · ${paid?'✅ Đã thanh toán':byPlan&&!d.installmentTerm?'Không có kỳ tháng này':'⏳ Chưa thanh toán'}</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
         <div><div style="font-size:10px;color:var(--sub)">Hạn mức</div><div style="font-size:15px;font-weight:800">${fmt(limit)}</div></div>
@@ -422,7 +422,7 @@ window.tapTop=function(id){
     const bal=tcGetDebt(d);
     const pct=d.totalTerm?Math.round((d.curTerm||0)/d.totalTerm*100):0;
     content.innerHTML=`
-      <div class="wa-detail-title">${bankMark(d)}<span>${escapeHTML(cardDisplayName(d))}</span></div>
+
       <div style="font-size:12px;color:var(--sub);font-weight:600;margin-bottom:16px">Ngày TT: ${d.payDay||'—'} · ${paid?'✅ Đã thanh toán':'⏳ Chưa thanh toán'}</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
         <div><div style="font-size:10px;color:var(--sub)">Vốn gốc ban đầu</div><div style="font-size:15px;font-weight:800">${fmt(d.principal||0)}</div></div>
@@ -436,6 +436,8 @@ window.tapTop=function(id){
       ${d.note?`<div style="margin-top:4px;font-size:12px;color:var(--sub);font-weight:600">📝 ${escapeHTML(d.note)}</div>`:''}
       `;
   }
+  const face=buildWalletFace(d,'Dư nợ đang theo dõi',d.type==='td'?Number(d.used)||0:tcGetDebt(d));
+  content.prepend(face);
   if(d.type==='td'&&(d.installment||currentMonth===localDate().slice(0,7)&&isDebtActive(d,currentMonth)&&d.used>0&&!d.settled)){
     attachPlanEntry(content,d,()=>planSession(id));
   }
@@ -475,8 +477,9 @@ window.showMonthlyReport=function(){window.switchPage('month-report');};
 document.addEventListener('wallet:report-chart-ready',()=>{if(currentPage==='month-report')renderReport(getState());});
 window.showRemainingExpenses=function(){
  const control=document.getElementById('preview-expense-toggle');
- control.setAttribute('aria-expanded',String(control.getAttribute('aria-expanded')!=='true'));
- renderHome(getState());
+ const expanded=control.getAttribute('aria-expanded')!=='true';
+ control.setAttribute('aria-expanded',String(expanded));
+ document.getElementById('remaining-details').hidden=!expanded;
 };
 window.openMonthPickerApp=function(){
   window.openMonthPicker(currentMonth);

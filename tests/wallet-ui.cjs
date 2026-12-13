@@ -40,8 +40,8 @@ const banks=[
  assert.deepEqual(await page.locator('.wa-plastic').evaluateAll(cards=>cards.map(b=>b.dataset.brand)),['TPB','VPB','VIB','OCB']);
  assert((await txt('.wa-plastic')).includes('8.600.000đ'));
  await tap('#wallet-eye');
- for(const sel of ['#wa-rail','#remaining-items','#hero-reserved','#wa-debt'])assert(!/\d.*đ/i.test(await txt(sel)),sel);
- await tap('.wa-plastic');await tap('#remaining-items button');assert(!await page.locator('.modal-bg.open').count());
+ for(const sel of ['#wa-rail .wallet-stack-head > strong','#remaining-items .remaining-row strong','#hero-reserved','#wa-debt']) assert((await page.locator(sel).allTextContents()).every(v=>v==='••••••'),sel);
+ await tap('.wa-plastic');await tap('#preview-expense-toggle');await tap('#remaining-items button');await tap('#preview-expense-toggle');assert(!await page.locator('.modal-bg.open').count());
  await snap('wallet-mask');await tap('#wallet-eye');
  await tap('.wa-plastic');await page.locator('#modal-debt-detail.open .wa-mark').waitFor();
  await page.keyboard.press('Escape');

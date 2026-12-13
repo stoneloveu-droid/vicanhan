@@ -15,32 +15,32 @@
 <link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js">
 <link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js">
 <link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js">
-<script type="module" async src="./firebase.js?v=e6c83b3d1e60"></script>
-<link rel="modulepreload" href="./app.js?v=e6c83b3d1e60">
+<script type="module" async src="./firebase.js?v=e8d85e983d29"></script>
+<link rel="modulepreload" href="./app.js?v=e8d85e983d29">
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-<link rel="stylesheet" href="style.css?v=e6c83b3d1e60">
-<link rel="stylesheet" href="aurora.css?v=e6c83b3d1e60">
-<link rel="stylesheet" href="wallet-ui.0028ca67be34.css?v=e6c83b3d1e60">
-<link rel="stylesheet" href="card-plan.css?v=e6c83b3d1e60">
-<link rel="stylesheet" href="./wallet-layout.css?v=e6c83b3d1e60">
+<link rel="stylesheet" href="style.css?v=e8d85e983d29">
+<link rel="stylesheet" href="aurora.css?v=e8d85e983d29">
+<link rel="stylesheet" href="wallet-ui.0028ca67be34.css?v=e8d85e983d29">
+<link rel="stylesheet" href="card-plan.css?v=e8d85e983d29">
+<link rel="stylesheet" href="./wallet-layout.css?v=e8d85e983d29">
 <!-- Only required first-screen modules. Do not preload the 3D scene or charts. -->
-<link rel="modulepreload" href="./render.js?v=e6c83b3d1e60">
-<link rel="modulepreload" href="./wallet-ui.js?v=e6c83b3d1e60">
-<link rel="modulepreload" href="./finance.js?v=e6c83b3d1e60">
-<link rel="modulepreload" href="./calc.js?v=e6c83b3d1e60">
-<link rel="modulepreload" href="./ui-utils.js?v=e6c83b3d1e60">
-<link rel="modulepreload" href="./entry-icons.js?v=e6c83b3d1e60">
-<link rel="modulepreload" href="./bank-catalog.js?v=e6c83b3d1e60">
-<link rel="modulepreload" href="./card-math.js?v=e6c83b3d1e60">
-<link rel="modulepreload" href="./card-plan.js?v=e6c83b3d1e60">
-<link rel="modulepreload" href="./backup.js?v=e6c83b3d1e60">
-<link rel="modulepreload" href="./data-schema.js?v=e6c83b3d1e60">
-<link rel="modulepreload" href="./schedule.js?v=e6c83b3d1e60">
-<link rel="modulepreload" href="./experience.js?v=e6c83b3d1e60">
-<link rel="modulepreload" href="./notebook-ui.js?v=e6c83b3d1e60">
+<link rel="modulepreload" href="./render.js?v=e8d85e983d29">
+<link rel="modulepreload" href="./wallet-ui.js?v=e8d85e983d29">
+<link rel="modulepreload" href="./finance.js?v=e8d85e983d29">
+<link rel="modulepreload" href="./calc.js?v=e8d85e983d29">
+<link rel="modulepreload" href="./ui-utils.js?v=e8d85e983d29">
+<link rel="modulepreload" href="./entry-icons.js?v=e8d85e983d29">
+<link rel="modulepreload" href="./bank-catalog.js?v=e8d85e983d29">
+<link rel="modulepreload" href="./card-math.js?v=e8d85e983d29">
+<link rel="modulepreload" href="./card-plan.js?v=e8d85e983d29">
+<link rel="modulepreload" href="./backup.js?v=e8d85e983d29">
+<link rel="modulepreload" href="./data-schema.js?v=e8d85e983d29">
+<link rel="modulepreload" href="./schedule.js?v=e8d85e983d29">
+<link rel="modulepreload" href="./experience.js?v=e8d85e983d29">
+<link rel="modulepreload" href="./notebook-ui.js?v=e8d85e983d29">
 </head>
 <body>
 <div class="loading-overlay" id="loading-overlay">
@@ -97,35 +97,42 @@
     <!-- dashboard-preview -->
     <div class="home-grid">
     <div class="overview-primary">
-    <section class="wallet-card" aria-label="Số dư theo ghi chép">
-      <div id="wallet-stage" class="wallet-stage" aria-hidden="true"><div class="wallet-art-fallback"><i></i><i></i><i></i></div></div>
-      <div class="wc-top"><div class="wc-label">Số dư đã ghi</div>
-        <button class="wc-eye" onclick="toggleWalletVis()" id="wallet-eye" aria-label="Ẩn số dư"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
-
+    <section class="wallet-card wallet-consolidated" aria-label="Số dư theo ghi chép">
+      <div class="wallet-main">
+        <div id="wallet-stage" class="wallet-stage" aria-hidden="true"><div class="wallet-art-fallback"><i></i><i></i><i></i></div></div>
+        <div class="wc-top"><div class="wc-label" id="hero-balance-label">Số dư hiện tại</div>
+          <button type="button" class="wc-eye" onclick="toggleWalletVis()" id="wallet-eye" aria-label="Ẩn số dư"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+        <div class="wc-amount" id="hero-balance">—</div>
+        <p class="wc-caption" id="wallet-balance-status"></p>
+        <div class="wallet-actions"><button type="button" class="notebook-add" onclick="openBalanceNote()">＋ Cập nhật số dư</button><button type="button" class="note-link" onclick="openBalanceBook()">Lịch sử <span aria-hidden="true">↗</span></button></div>
       </div>
-      <div class="wc-amount" id="hero-balance">—</div>
-      <p class="wc-caption" id="wallet-balance-status">Theo ghi chép đến hôm nay</p>        <div class="wallet-actions"><button class="notebook-add" onclick="openBalanceNote()">＋ Cập nhật số dư</button><button class="note-link" onclick="openBalanceBook()">Lịch sử <svg class="inline-icon" width="14" height="14" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6 M6 6h12v12"/></svg></button></div>
-    </section>
-    <section class="preview-priority home-obligations" aria-labelledby="home-obligations-title">
-      <div class="priority-head"><h2 id="home-obligations-title">Còn phải chi</h2><small id="forecast-month"></small></div>
-      <div class="home-obligations-total"><span>Theo lịch trong tháng</span><strong id="hero-reserved">—</strong></div>
-      <div id="remaining-details" class="inline-remaining"><div id="remaining-items"></div></div>
-      <button type="button" class="note-link" id="preview-expense-toggle" aria-expanded="false" aria-controls="remaining-items" hidden onclick="showRemainingExpenses()">Xem tất cả</button>
-    </section>
-    <section class="wallet-holdings" aria-labelledby="wallet-holdings-title" hidden>
-      <div class="wa-section"><h2 id="wallet-holdings-title">Thẻ tín dụng</h2><span id="wa-card-total">Dư nợ <strong id="wa-debt">—</strong></span></div>
-      <div class="wa-rail wallet-card-stack" id="wa-rail" role="list" aria-label="Thẻ tín dụng"></div>
-    </section>
-    <div class="quick-actions"><button class="quick-action" onclick="openTxnModalType('out')"><b><svg class="inline-icon" width="14" height="14" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6 M6 6h12v12"/></svg></b><span id="home-out-label">Ghi chi</span></button></div>
-    </div>
-    <div class="overview-secondary">
-    <section class="wallet-balance-card preview-forecast" aria-label="Dự kiến cuối tháng">
-      <div class="wallet-balance-heading">Dư cuối tháng dự kiến</div>
-      <strong id="kpi-wallet">—</strong><p id="wallet-status"></p>
-
+      <div class="wallet-month-block">
+        <div class="wallet-month-head"><h2>Trong tháng</h2><small id="forecast-month">—</small></div>
+        <div class="wallet-month-metric"><span>Thu trừ chi đã ghi</span><strong id="wallet-net-booked">—</strong></div>
+        <button type="button" class="wallet-month-metric wallet-obligation-trigger" id="preview-expense-toggle" aria-expanded="false" aria-controls="remaining-details" onclick="showRemainingExpenses()"><span>Còn phải chi</span><strong id="hero-reserved">—</strong><span class="wallet-fold" aria-hidden="true"></span></button>
+        <div id="remaining-details" class="inline-remaining home-obligations" hidden>
+          <div id="remaining-items"></div>
+        </div>
+        <div class="wallet-month-metric wallet-month-forecast"><span>Dư thu chi dự kiến</span><strong id="kpi-wallet">—</strong></div>
+        <p id="wallet-status" class="wallet-month-note"></p>
+      </div>
     </section>
     </div>
-    <div id="past-month-banner-home" class="notebook-hint" style="display:none">Báo cáo theo tháng đã chọn. Tiền trong ví hiển thị số dư hiện tại.</div>
+    <div class="overview-secondary wallet-shelves">
+      <section class="wallet-holdings" aria-labelledby="wallet-holdings-title" hidden>
+        <div class="wa-section"><h2 id="wallet-holdings-title">Thẻ tín dụng</h2><span id="wa-card-total"><span id="wa-card-total-label">Dư nợ</span> <strong id="wa-debt">—</strong></span></div>
+        <div id="credit-view" class="credit-view" role="group" aria-label="Chế độ xem thẻ tín dụng">
+          <button type="button" data-credit-view="debt" aria-pressed="true">Dư nợ</button><button type="button" data-credit-view="available" aria-pressed="false">Hạn mức còn lại</button>
+        </div>
+        <div class="wa-rail wallet-card-stack" id="wa-rail" role="list" aria-label="Thẻ tín dụng"></div>
+      </section>
+      <section class="wallet-holdings loan-holdings" aria-labelledby="wallet-loan-title" hidden>
+        <div class="wa-section"><h2 id="wallet-loan-title">Khoản vay</h2><span>Tổng dư nợ <strong id="wa-loan-debt">—</strong></span></div>
+        <div class="wa-rail wallet-card-stack" id="wa-loans" role="list" aria-label="Khoản vay"></div>
+      </section>
+    </div>
+    <div id="past-month-banner-home" class="notebook-hint" style="display:none">Số liệu thu chi và kế hoạch theo tháng đang chọn.</div>
     <span id="kpi-income" hidden></span><span id="kpi-expense" hidden></span><span id="kpi-debt-pay" hidden></span><span id="kpi-remain" hidden></span>
     </div>
   </div>
@@ -460,7 +467,7 @@
 
 <div class="modal-bg" id="modal-loanbook" onclick="closeMBg('modal-loanbook',event)"><div class="msheet"><div class="mhandle"></div><div class="mtitle">Khoản cho vay</div><div class="fg"><label>Người vay</label><input id="lb-name" type="text" placeholder="Ví dụ: Anh Minh"></div><div class="fg"><label>Số tiền (đ)</label><input id="lb-amount" type="text" inputmode="numeric" oninput="fmtInput(this,event)" placeholder="Ví dụ: 500.000"></div><div class="fg"><label>Ghi chú</label><input id="lb-note" type="text" placeholder="Ví dụ: Mượn tiền ăn trưa"></div><div class="mbtns"><button class="mbtn mbtn-cancel" onclick="closeModal('modal-loanbook')">Huỷ</button><button class="mbtn mbtn-del" id="lb-del" onclick="deleteLoanBook()">Xoá</button><button class="mbtn mbtn-save" onclick="saveLoanBook()">Lưu</button></div></div></div>
 
-<div class="modal-bg" id="modal-debt-detail" onclick="closeMBg('modal-debt-detail',event)"><div class="msheet"><div class="mhandle"></div>
+<div class="modal-bg" id="modal-debt-detail" onclick="closeMBg('modal-debt-detail',event)"><div class="msheet" role="dialog" aria-modal="true" aria-label="Chi tiết khoản nợ"><div class="mhandle"></div><div class="mtitle">Chi tiết khoản nợ</div>
   <div id="ddetail-content"></div>
   <div class="mbtns" style="margin-top:8px">
     <button class="mbtn mbtn-cancel" onclick="closeModal('modal-debt-detail')">Đóng</button>
@@ -623,7 +630,7 @@
 <div class="modal-bg" id="modal-wallet" onclick="closeMBg('modal-wallet',event)"><div class="msheet"><div class="mhandle"></div><div class="mtitle">Lịch sử số dư</div><p class="notebook-hint">Mỗi lần kiểm tra và cập nhật số dư được lưu tại đây. Chọn một dòng để sửa thông tin.</p><div id="balance-history"></div><div class="mbtns"><button class="mbtn mbtn-cancel" onclick="closeModal('modal-wallet')">Đóng</button><button class="mbtn mbtn-save" onclick="openBalanceNote()">+ Cập nhật số dư</button></div></div></div>
 <div class="modal-bg" id="modal-balance-note" onclick="closeMBg('modal-balance-note',event)"><div class="msheet"><div class="mhandle"></div><div class="mtitle">Cập nhật số dư</div><div class="fg"><label for="bn-amount">Số dư (đ)</label><input id="bn-amount" inputmode="numeric" oninput="fmtInput(this,event)" placeholder="0"></div><p class="notebook-hint">Nhập tổng số tiền bạn đang có. Các khoản thu và chi tiếp theo sẽ được cộng hoặc trừ từ số dư này.</p><div class="fg"><label for="bn-date">Ngày cập nhật</label><input id="bn-date" type="date"></div><div class="fg"><label for="bn-note">Ghi chú thêm</label><input id="bn-note" placeholder="Không bắt buộc" maxlength="300"></div><div class="mbtns"><button class="mbtn mbtn-cancel" onclick="closeModal('modal-balance-note')">Đóng</button><button class="mbtn mbtn-del" id="bn-del" onclick="deleteBalanceNote()">Xoá</button><button class="mbtn mbtn-save" onclick="saveBalanceNote()">Lưu</button></div></div></div>
 <div class="settings-footer" hidden id="sync-status-text" role="status"></div>
-<script type="module" src="app.js?v=e6c83b3d1e60" onerror="walletBoot.problem('Chưa tải được Ví. Kiểm tra kết nối.')"></script>
-<script type="module" src="./wallet-layout.js?v=e6c83b3d1e60"></script>
+<script type="module" src="app.js?v=e8d85e983d29" onerror="walletBoot.problem('Chưa tải được Ví. Kiểm tra kết nối.')"></script>
+<script type="module" src="./wallet-layout.js?v=e8d85e983d29"></script>
 </body>
 </html>

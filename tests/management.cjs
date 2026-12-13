@@ -22,7 +22,7 @@ const assert=require('assert/strict');
  await p.click('#nav-paid');await p.click('#cb-demo-card');
  await p.waitForFunction(()=>!Object.values(window.__previewData().ticks).some(m=>m['demo-card']));
  await p.click('#nav-home');assert.equal(await p.locator('#hero-reserved').textContent(),'10.100.000đ');
-  assert(await p.locator('#remaining-details').evaluate(el=>!el.hidden));
+ await p.click('#preview-expense-toggle');assert(await p.locator('#remaining-details').evaluate(el=>!el.hidden));
  assert((await p.locator('#remaining-items').textContent()).includes('Tiền nhà'));
  await p.click('#nav-txn');await p.click('.fin-fixed-btn');
  assert.equal(await p.locator('#page-monthly .s-del,#page-monthly .add-row').count(),0);

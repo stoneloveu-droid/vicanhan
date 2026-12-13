@@ -307,3 +307,81 @@
 .debt-glance-note{color:var(--sub);font-size:11px;line-height:1.35;margin:7px 0 0}
 .preview-debt-progress .circ-svg{display:block;width:100%;height:100%}
 #page-home .quick-actions .quick-action b{color:inherit}
+
+/* One ledger card, two wallet shelves. Use CSS depth on detail only. */
+#page-home .wallet-consolidated.wallet-card[aria-label]{padding:0}
+.wallet-main{position:relative;isolation:isolate;padding:17px 16px 9px;min-height:161px;overflow:hidden}
+.wallet-main .wallet-stage{inset:4px -5% 6px auto;width:min(50%,295px)}
+.wallet-month-block{position:relative;z-index:2;padding:9px 14px 9px;background:#0f241ee8;border-top:1px solid #a3e0c439;color:var(--preview-ink)}
+.wallet-month-head,.wallet-month-metric{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wallet-month-head{margin:1px 0 5px;color:#c5e3d6}
+.wallet-month-head h2{font-size:13px;margin:0;font-weight:700}
+.wallet-month-head small{font-size:11px}
+.wallet-month-metric{width:100%;min-height:37px;text-align:left;color:#daefe5;font:inherit;font-size:13px}
+.wallet-month-metric strong{margin-inline-start:auto;white-space:nowrap;color:#f3fff8;font-variant-numeric:tabular-nums;font-size:15px}
+.wallet-month-metric+.wallet-month-metric{border-top:1px solid #afe6cf2b}
+.wallet-month-metric .wallet-deficit{color:#ffb0a7}
+.wallet-month-forecast{border-top:1px solid #afe6cf2b}
+.wallet-obligation-trigger{min-height:44px;background:transparent;border:0;padding:0;cursor:pointer}
+.wallet-obligation-trigger>span:first-child{display:flex;align-items:center;gap:6px}
+.wallet-fold{width:8px;height:8px;border:solid #a9ddc8;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-4px 2px 0 1px}
+.wallet-obligation-trigger[aria-expanded=true] .wallet-fold{transform:rotate(225deg);margin-top:3px}
+.wallet-month-note{font-size:11px;color:#bbd6c9;line-height:1.42;margin:4px 0 3px}
+#page-home .wallet-month-block .inline-remaining{padding:0 6px;background:#16332b;border:0;border-radius:12px;max-height:min(39vh,295px);overflow:auto}
+#page-home .wallet-month-block .remaining-row{display:flex;color:#f3fff8;gap:8px;border-color:#afe6cf2b}
+.wallet-month-block .remaining-row b{color:#f3fff8}
+.wallet-month-block .remaining-row small,.wallet-month-block .home-obligations-empty{color:#bdd9cd}
+.wallet-month-block .remaining-row.overdue-row small{color:#ffd199}
+.wallet-shelves .wallet-holdings{margin-top:13px;margin-bottom:16px}
+.wallet-holdings .wa-section>span{font-size:12px;color:var(--sub);text-align:right}
+.wallet-holdings .wa-section>span strong{color:var(--text)}
+.credit-view{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--surface);border:1px solid var(--border);padding:3px;border-radius:12px;margin-bottom:9px}
+.credit-view button{min-height:42px;border:0;border-radius:9px;background:transparent;color:var(--sub);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.credit-view button[aria-pressed=true]{background:var(--soft-accent);color:var(--accent)}
+#page-paid .cards-wrap{display:grid;gap:0;padding-bottom:3px}
+#page-paid .debt-stack-row{position:relative;isolation:isolate;min-width:0;border-color:color-mix(in srgb,var(--wa-light) 38%,var(--border));background:color-mix(in srgb,var(--wa-light) 12%,var(--surface))}
+#page-paid .debt-stack-row+.debt-stack-row{margin-top:-10px}
+#page-paid .debt-stack-row:focus-within{z-index:1}
+#page-paid .debt-stack-row .dcard-top{padding:7px 7px 15px 10px;min-height:72px}
+#page-paid .debt-stack-row:last-child .dcard-top{padding-bottom:8px;min-height:66px}
+#page-paid .debt-stack-row .debt-row-open{gap:7px;min-height:53px}
+#page-paid .debt-stack-row .wa-mark{width:30px;height:30px;flex-basis:30px}
+#page-paid .debt-stack-row .debt-state{font-size:11px;line-height:1.26}
+#page-paid .debt-visible-outstanding{display:block;color:var(--sub);font-size:11px;margin-top:2px;overflow-wrap:anywhere}
+#page-paid .debt-stack-row .d-info{overflow-wrap:anywhere}
+#page-paid .debt-stack-row .d-amt{font-size:clamp(11px,3.25vw,15px);overflow-wrap:normal}
+#page-paid .debt-stack-row .d-right{max-width:none}
+#page-paid .debt-stack-row .wa-wave{opacity:.12}
+#modal-debt-detail .debt-wallet-face{
+ width:100%;padding:13px 14px;min-height:123px;gap:14px;margin:0 0 12px;
+ background:linear-gradient(130deg,color-mix(in srgb,var(--wa-light) 23%,var(--surface)),var(--surface));
+ border:1px solid color-mix(in srgb,var(--wa-light) 60%,var(--border));box-shadow:0 10px 22px #070f0c28;
+}
+.wallet-face-title{display:flex;gap:9px;align-items:center;max-width:100%}
+.wallet-face-title strong{font-size:16px;overflow-wrap:anywhere}
+.wallet-face-value small,.wallet-face-value strong{display:block}
+.wallet-face-value small{color:var(--sub);font-size:12px;margin-bottom:4px}
+.wallet-face-value strong{font-size:clamp(20px,6vw,26px)}
+@keyframes wallet-card-lift{
+ from{transform:perspective(560px) translate3d(0,24px,-25px) rotateX(27deg) scale(.955);opacity:.4}
+ to{transform:perspective(560px) translate3d(0,0,0) rotateX(0) scale(1);opacity:1}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=off]) #modal-debt-detail.open .debt-wallet-face{
+  transform-origin:center bottom;animation:wallet-card-lift .37s cubic-bezier(.2,.75,.23,1) both;
+ }
+}
+@media(min-width:1024px){
+ .wallet-main{min-height:176px;padding:20px 19px 10px}
+ .wallet-shelves .wallet-holdings:first-child{margin-top:0}
+}
+@media(max-width:349px){
+ .wallet-main{padding-inline:12px}
+ .wallet-month-block{padding-inline:11px}
+ .wallet-month-metric{font-size:12px}
+ .wallet-month-metric strong{font-size:13px}
+ #page-paid .debt-stack-row .wa-mark{width:25px;height:25px;flex-basis:25px}
+ #page-paid .debt-stack-row .dcard-top{grid-template-columns:minmax(0,1fr) 41px;padding-inline:6px}
+}
+.wallet-obligation-trigger .entry-glyph{width:16px;height:16px;color:#b9e0d1;flex:none}
+#page-paid .debt-stack-row .dcard-top{position:relative;z-index:1}

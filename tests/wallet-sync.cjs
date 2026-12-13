@@ -128,5 +128,39 @@ const server=spawn(process.execPath,[require.resolve('../dev-server.cjs'),'--dem
     assert.equal(Object.values((await data()).txns).flat().length,0);
     assert.deepEqual(errors,[]);
     console.log('PASS manual payment before disbursement blocked; restore network failure leaves wallet unchanged');
+    // Operate on a loan due this month, including settling and undoing its last term.
+    const due=await data();
+    due.debts=[{id:'due',name:'Kỳ cuối',type:'tc',principal:1000000,rate:0,totalTerm:1,curTerm:0,
+      startMonth:month,payDay:5,disburseDate:month+'-01'}];
+    due.automation.lastRun=month+'-04';
+    await peer(due);
+    await p.waitForFunction(()=>window.__previewData().debts[0].settled);
+    const toggle=async paid=>{
+      await p.click('#cb-due');
+      await p.waitForFunction(flag=>!!window.__previewData().ticks['2026-12']?.due===flag,paid);
+      const state=await data();
+      assert.equal(state.debts[0].curTerm,paid?1:0);
+      assert.equal(state.debts[0].settled,paid);
+      assert.equal(state.txns[month].length,paid?1:0);
+      return state;
+    };
+    const undone=await toggle(false);
+    assert.equal(undone.automation.skips[month+'|debt|due'],true);
+    const manual=await toggle(true);
+    assert(!manual.txns[month][0].automatic);
+    assert.equal(manual.txns[month][0].id,manual.ticks[month].due.txnId);
+    await toggle(false);
+    await p.clock.setFixedTime(new Date('2027-01-01T12:00:00'));
+    await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+    await p.waitForFunction(()=>window.__previewData().automation.lastRun==='2027-01-01');
+    const rollover=await data();
+    assert.equal(rollover.ticks[month]?.due,undefined);
+    assert.equal(rollover.debts[0].curTerm,0);
+    assert.equal(rollover.debts[0].settled,false);
+    assert.equal(Object.values(rollover.txns).flat().length,0);
+    await p.click('#nav-home');
+    assert.equal(await p.locator('#hero-balance').textContent(),'5.000.000đ');
+    assert.deepEqual(errors,[]);
+    console.log('PASS final-term undo, manual re-record, second undo and December–January rollover');
   }finally{if(browser)await browser.close();server.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

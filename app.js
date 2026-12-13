@@ -1,27 +1,27 @@
-import { MAX_FILE_BYTES, writeBackup, readBackup } from './backup.js?v=d9faf794338c';
-import { applySchedule, scheduleKey } from './schedule.js?v=d9faf794338c';
-import { normalizeData } from './data-schema.js?v=d9faf794338c';
+import { MAX_FILE_BYTES, writeBackup, readBackup } from './backup.js?v=8252305ef3e2';
+import { applySchedule, scheduleKey } from './schedule.js?v=8252305ef3e2';
+import { normalizeData } from './data-schema.js?v=8252305ef3e2';
 // ── app.js ────────────────────────────────────────────────────
 // State trung tâm, Firebase sync, auth, business logic,
 // tất cả window.* event handlers
 // ─────────────────────────────────────────────────────────────
 
-import { equal, isPaymentMonth, isDebtActive, recurringForMonth, plansForMonth, isRecurringPlan, changePlan, monthlyEntries, balanceSummary, accountEntries, planRemaining, monthSummary, paymentAmount, mergeState, escapeHTML, localDate, balanceEntries, recordedEntries } from './finance.js?v=d9faf794338c';
-import './experience.js?v=d9faf794338c';
-import { renderBalanceBook } from './notebook-ui.js?v=d9faf794338c';
+import { equal, isPaymentMonth, isDebtActive, recurringForMonth, plansForMonth, isRecurringPlan, changePlan, monthlyEntries, balanceSummary, accountEntries, planRemaining, monthSummary, paymentAmount, mergeState, escapeHTML, localDate, balanceEntries, recordedEntries } from './finance.js?v=8252305ef3e2';
+import './experience.js?v=8252305ef3e2';
+import { renderBalanceBook } from './notebook-ui.js?v=8252305ef3e2';
 import { auth, db, doc, onSnapshot, runTransaction, getDoc, linkWithPopup,
          GoogleAuthProvider, signInWithPopup, signInAnonymously,
-         onAuthStateChanged, signOut } from "./firebase.js?v=d9faf794338c";
+         onAuthStateChanged, signOut } from "./firebase.js?v=8252305ef3e2";
 import { fmt, fmtNoUnit, getML,
          tcCurrentPayment, tcBalance, tcGetMonthly, tcGetDebt,
-         tcTotalInterest, tcPaymentAtTerm, tcScheduleTable } from "./calc.js?v=d9faf794338c";
+         tcTotalInterest, tcPaymentAtTerm, tcScheduleTable } from "./calc.js?v=8252305ef3e2";
 import { fmtInput, getInputVal, setInputFmt,
          showToast, confirmAction, setSyncBadge,
          initTheme, setTheme, getCurrentTheme, initAccent,
-         setOnPickMonth } from "./ui-utils.js?v=d9faf794338c";
+         setOnPickMonth } from "./ui-utils.js?v=8252305ef3e2";
 import { renderHome, renderPaid, renderCards, renderTxnPage,
          renderSavingList, renderSettings, renderTools, renderSchedule,
-         renderReport, renderLoanBookList, renderAnalyze } from "./render.js?v=d9faf794338c";
+         renderReport, renderLoanBookList, renderAnalyze } from "./render.js?v=8252305ef3e2";
 
 // ── DEFAULTS ─────────────────────────────────────────────────
 const DEF_DEBTS = [];

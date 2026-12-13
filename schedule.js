@@ -1,5 +1,5 @@
-import {dueDate,localDate,plansForMonth,planRemaining,isPaymentMonth,paymentAmount} from './finance.js?v=d9faf794338c';
-import {tcCurrentPayment} from './calc.js?v=d9faf794338c';
+import {dueDate,localDate,plansForMonth,planRemaining,isPaymentMonth,paymentAmount} from './finance.js?v=8252305ef3e2';
+import {tcCurrentPayment} from './calc.js?v=8252305ef3e2';
 export function scheduleKey(month,kind,id){return month+'|'+kind+'|'+id;}
 export function applySchedule(input,today=localDate()){
  const s=structuredClone(input),current=today.slice(0,7);
@@ -19,7 +19,7 @@ export function applySchedule(input,today=localDate()){
   }
   for(const d of s.debts||[]){
    const key=scheduleKey(month,'debt',d.id),date=dueDate(month,d.payDay||1);
-   if(date>today||marks[d.id]||d.settled||!isPaymentMonth(d,month)||d.startMonth&&d.startMonth>month||(month===current&&s.automation.skips[key]))continue;
+   if(date>today||marks[d.id]||d.settled||!isPaymentMonth(d,month)||d.startMonth&&d.startMonth>month||s.automation.skips[key])continue;
    const amount=paymentAmount(d);if(!(amount>0))continue;
    const previousTerm=Number(d.curTerm)||0,payment=d.type==='tc'?tcCurrentPayment(d):{principal:0,interest:0};
    const id='scheduled-'+key;
@@ -47,14 +47,18 @@ function backfillDebtHistory(s,current){
   let historicalTerm=0;
   for(let month=start,i=0;month<cutoff&&i<1200;month=shiftMonth(month,1),i++){
    if(!isPaymentMonth({...d,startMonth:start},month))continue;
+   if(s.ticks[month]?.[d.id]){historicalTerm++;continue;}
+   const key=scheduleKey(month,'debt',d.id);
+   const linked=s.txns[month]?.find(t=>t.debtId===d.id&&t.type==='out');
+   // An undo is specific to a month, not a temporary pause. Keep genuine
+   // manual rows, but do not synthesize a posting or consume a paid term.
+   if(s.automation.skips[key]&&!linked)continue;
    const entries=s.txns[month] ||= [],ticks=s.ticks[month] ||= {};
-   if(ticks[d.id]){historicalTerm++;continue;}
    const covered=d.type==='tc'&&credited>0;
    if(d.settled&&!covered)continue;
    const basis=covered?{...d,curTerm:historicalTerm,settled:false}:d;
    const amount=paymentAmount(basis);if(!(amount>0))continue;
-   const linked=entries.find(t=>t.debtId===d.id&&t.type==='out');
-   const key=scheduleKey(month,'debt',d.id),date=dueDate(month,d.payDay||1),id=linked?.id||'scheduled-'+key;
+   const date=dueDate(month,d.payDay||1),id=linked?.id||'scheduled-'+key;
    const payment=d.type==='tc'?tcCurrentPayment(basis):{principal:0,interest:0};
    if(!linked)entries.push({id,scheduleKey:key,automatic:true,estimated:true,debtId:d.id,name:'Trả nợ: '+d.name,amount,type:'out',date,accountId:covered?'':'main'});
    ticks[d.id]={estimated:!linked,txnId:id,amount:linked?Number(linked.amount):amount,date:linked?.date||date,previousTerm:Number(basis.curTerm)||0,advanced:d.type==='tc',principal:payment.principal,interest:payment.interest};

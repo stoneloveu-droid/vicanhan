@@ -256,10 +256,10 @@ test('debt history fills before automation without charging previously paid term
  assert.deepEqual(applySchedule(result,'2026-04-01'),result);
  assert.equal(input.debts[0].curTerm,2);
 });
-test('past debt overrides expire, current undo remains, paid-off history is retained',async()=>{
+test('past and current debt overrides persist, unskipped paid-off history is retained',async()=>{
  const {applySchedule,scheduleKey}=await import('../schedule.js');
  const input={automation:{enabled:true,fromMonth:'2026-01',skips:{[scheduleKey('2026-01','debt','a')]:true,[scheduleKey('2026-02','debt','a')]:true}},debts:[{id:'a',name:'Vay',type:'tc',principal:300,rate:0,totalTerm:3,curTerm:0,payDay:1}],income:[],expense:[],ticks:{},txns:{}};
- const result=applySchedule(input,'2026-02-15');assert(result.ticks['2026-01'].a);assert(!result.ticks['2026-02'].a);assert.equal(result.debts[0].curTerm,1);
+ const result=applySchedule(input,'2026-02-15');assert(!result.ticks['2026-01'].a);assert(!result.ticks['2026-02'].a);assert.equal(result.debts[0].curTerm,0);
  const settled=applySchedule({...input,automation:{enabled:true,fromMonth:'2026-04',skips:{}},debts:[{...input.debts[0],startMonth:'2026-01',curTerm:3,settled:true}]},'2026-04-15');
  assert.equal(settled.debts[0].curTerm,3);assert.equal(Object.values(settled.ticks).filter(m=>m.a).length,3);assert.deepEqual(applySchedule(settled,'2026-04-15'),settled);
 });

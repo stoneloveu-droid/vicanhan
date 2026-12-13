@@ -1,4 +1,4 @@
-import { glyph } from './entry-icons.js?v=8eaf1041dfbf';
+import { glyph } from './entry-icons.js?v=3f10d76c3c97';
 const stage=document.querySelector('#wallet-stage');
 const home=document.querySelector('#page-home');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -16,7 +16,7 @@ const syncScene=async()=>{
   if(pending||failed)return;
   pending=true;const current=++mountSerial;
   try{
-    const {mountWallet}=await import('./wallet-scene.js?v=8eaf1041dfbf');
+    const {mountWallet}=await import('./wallet-scene.js?v=3f10d76c3c97');
     if(current===mountSerial&&show()&&canMove())activeRuntime=mountWallet(stage,()=>show()&&canMove());
   }catch{
     stage.dataset.scene='fallback';failed=true;
@@ -63,4 +63,17 @@ if(scroller){
 
 for(const [id,kind] of [['preview-expense-toggle','limit'],['home-installment-overdue','calendar']]){
  const item=document.getElementById(id);if(item)item.firstElementChild?.insertAdjacentHTML('afterbegin',glyph(kind));
+}
+
+document.querySelectorAll('[data-ui-icon]').forEach(el=>{el.innerHTML=glyph(el.dataset.uiIcon);});
+for(const id of ['modal-fin','modal-saving','modal-loanbook','modal-wallet','modal-balance-note','modal-share-qr','modal-share-txn','modal-debt-detail']){
+ const sheet=document.querySelector('#'+id+' > .msheet');
+ const handle=sheet?.querySelector(':scope>.mhandle'),title=sheet?.querySelector(':scope>.mtitle'),foot=sheet?.querySelector(':scope>.mbtns');
+ if(!sheet||!handle||!title||!foot||sheet.classList.contains('calm-sheet'))continue;
+ const body=document.createElement('div'),head=document.createElement('header');
+ head.className='calm-sheet-head';body.className='calm-sheet-body';
+ body.tabIndex=0;body.setAttribute('aria-label','Nội dung');
+ sheet.classList.add('calm-sheet');foot.classList.add('calm-sheet-foot');
+ const nodes=[...sheet.childNodes].filter(n=>n!==handle&&n!==title&&n!==foot);
+ head.append(handle,title);body.append(...nodes);sheet.replaceChildren(head,body,foot);
 }

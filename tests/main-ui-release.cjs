@@ -70,8 +70,8 @@ const mock=fs.readFileSync(path.join(root,'tests/firebase.mock.js'),'utf8')+`
  await tap('#modal-debt .mbtn-cancel');
  await tap('#nav-home');await tap('.quick-action');
  const disp=await p.context().newCDPSession(p);
- const pull=async dy=>{
-   const a=await p.locator('.txn-sheet-head').boundingBox();
+ const pull=async(dy,selector='.txn-sheet-head')=>{
+   const a=await p.locator(selector).boundingBox();
    const make=y=>[{x:a.x+a.width/2,y,id:1}];
    const y=a.y+a.height/2;
    await disp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:make(y)});
@@ -89,6 +89,13 @@ const mock=fs.readFileSync(path.join(root,'tests/firebase.mock.js'),'utf8')+`
  const added=Object.values(after.txns).flat().filter(t=>t.name==='Giao dịch thử');
  assert.equal(added.length,1);assert.equal(added[0].amount,250000);
  assert.deepEqual(after.debts,start.debts);
+ await tap('.wallet-actions .notebook-add');
+ await p.fill('#bn-amount','10000000');
+ await pull(120,'#modal-balance-note .calm-sheet-head');
+ await p.waitForSelector('#ca-cancel');await tap('#ca-cancel');
+ assert.equal(await p.inputValue('#bn-amount'),'10.000.000');
+ assert.deepEqual(await ledger(),after);
+ await tap('#modal-balance-note .mbtn-cancel');
  assert.deepEqual(errors,[]);
  console.log('PASS baseline amounts match, 5 tabs and 320/390/430, Three fallback + reduced motion, lazy report + mask, group jumps & logos, drag + draft protection, exactly one successful sample write.');
  }finally{await browser.close()}

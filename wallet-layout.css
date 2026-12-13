@@ -154,3 +154,61 @@
 .report-group summary{display:flex;align-items:center;gap:6px}
 .inline-remaining .remaining-row>span:nth-child(2),.report-group .remaining-row>span:nth-child(2){flex:1}
 #page-home .quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* Unslop pass: a quiet frame, a neutral hierarchy and one illustrated wallet. */
+:root {--ui-step:4px;--ui-pad:16px;--ui-gap:12px;--ui-control:12px;--ui-row:56px}
+.page .ph-title,.modal-bg .mtitle{font-weight:650;letter-spacing:-.025em}
+.header-eyebrow,.nav-section-label,.sg-label,.sett-sec-lbl{
+ text-transform:none;letter-spacing:.025em;font-size:12px;font-weight:650
+}
+#page-home .wallet-card[aria-label]{
+ background:linear-gradient(112deg,#15352e,#142d2a);box-shadow:none
+}
+#page-home .wallet-card[aria-label]::before{display:none}
+#page-home .wallet-card .wc-amount{text-shadow:none;font-variant-numeric:tabular-nums}
+#page-home .wallet-card .wallet-actions{gap:16px}
+:is(#page-home,#page-paid,#page-txn,#page-report,#page-settings)>.page-header{padding-inline:var(--ui-pad)}
+.group-title h3,.priority-head h2,.wa-section h2{font-weight:650;letter-spacing:-.015em}
+.entry-glyph,.sr-ico .entry-glyph{width:18px;height:18px}
+.entry-badge,.manage-edit-row>.wa-mark,.sched-row>.wa-mark{width:36px;height:36px;flex-basis:36px;border-radius:10px}
+.manage-edit-row,.txn-row,.sched-row,.save-row{min-height:var(--ui-row);gap:var(--ui-gap)}
+.manage-edit-row .manage-sub,.fin-frequency,.txn-account-note,.save-row-date{font-size:12px;letter-spacing:normal}
+.entry-badge{background:var(--surface2);color:var(--sub)}
+.entry-badge[data-tone=in],.entry-badge[data-tone=income],.entry-badge[data-tone=out],.entry-badge[data-tone=expense]{background:var(--surface2)}
+#page-paid .debt-state{font-size:12px;letter-spacing:0}
+:is(.mbtn,.fin-fixed-btn,.chip,.group-jumps button){border-radius:var(--ui-control)}
+.modal-bg .mbtn{min-height:44px}
+:is(.balance-note-row,.report-group summary,.sched-row,.manage-edit-row){font-variant-numeric:tabular-nums}
+#page-report>.scroll>.sett-list>.sett-row .tool-ico,.sett-row .sr-ico{color:var(--sub);background:var(--surface2)!important}
+#page-report>.scroll>.sett-list>.sett-row .sr-lbl{font-weight:650}
+.method-explain{display:inline-flex;align-items:center;gap:4px;min-height:30px;margin-bottom:4px}
+.method-explain .entry-glyph{height:14px;width:14px}
+#modal-debt .txn-sheet-foot,#modal-txn .txn-sheet-foot,.calm-sheet-foot{background:var(--surface)}
+.modal-bg .msheet.calm-sheet{
+ display:flex;flex-direction:column;padding:0;overflow:hidden;
+ max-height:min(93vh,calc(100vh - var(--safe-t) - 8px));
+ max-height:min(93dvh,calc(100dvh - var(--safe-t) - 8px));
+}
+.calm-sheet-head{
+ flex:none;padding:8px var(--ui-pad) 12px;border-bottom:1px solid var(--border);
+ cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none
+}
+.calm-sheet-head .mhandle{margin:0 auto 8px}
+.calm-sheet-head .mtitle{margin:0;font-size:19px}
+.calm-sheet-body{
+ min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-y;
+ -webkit-overflow-scrolling:touch;padding:12px var(--ui-pad) 4px
+}
+.calm-sheet .calm-sheet-foot{
+ flex:none;margin:0;padding:8px var(--ui-pad) calc(var(--safe-b) + 8px);border-top:1px solid var(--border)
+}
+.calm-sheet-body:focus-visible,.txn-sheet-body:focus-visible,.md-scroll:focus-visible{
+ outline:1px solid var(--accent);outline-offset:-1px
+}
+@media(min-width:1024px){
+ :root{--ui-pad:24px}
+ #page-home .wallet-card[aria-label]{background:linear-gradient(112deg,#15352e,#142d2a)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .modal-bg.open>.msheet,.modal-bg.open>.mpsheet{animation-duration:.18s}
+}

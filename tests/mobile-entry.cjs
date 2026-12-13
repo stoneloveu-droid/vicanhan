@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const origin='https://wallet-demo.invalid';
-const files=new Set(['index.html','style.css','aurora.css','icon.png','app.js','render.js','data-schema.js','finance.js','backup.js','calc.js','schedule.js','ui-utils.js','experience.js','notebook-ui.js','wallet-ui.css','wallet-ui.0028ca67be34.css','wallet-ui.js','bank-catalog.js','card-math.js','card-plan.js','card-plan.css','firebase.js']);
+const files=new Set(['index.html','style.css','aurora.css','icon.png','app.js','render.js','data-schema.js','finance.js','backup.js','calc.js','schedule.js','ui-utils.js','experience.js','notebook-ui.js','wallet-ui.css','wallet-ui.0028ca67be34.css','wallet-ui.js','bank-catalog.js','card-math.js','card-plan.js','card-plan.css','firebase.js','wallet-layout.css','wallet-layout.js','entry-icons.js','wallet-scene.js','chart.umd.js']);
 (async()=>{
  const browser=await chromium.launch({headless:true});
  try{

@@ -69,7 +69,7 @@ const mock=fs.readFileSync(path.join(root,'tests/firebase.mock.js'),'utf8')+`
   await tap('#nav-home');
   assert(!await p.isVisible('#home-installment-overdue'));
   assert.equal(await txt('#hero-reserved'),'1.100.000đ');
-  assert.equal(await txt('#kpi-expense-mini'),'1.100.000đ');
+  await tap('#nav-txn');assert.equal(await txt('#txn-kpi-out'),'1.100.000đ');
   const d=await ledger();
   assert.equal(d.debts[0].used,2_000_000);
   assert.equal(d.debts[0].installment.outsidePrincipal,1_000_000);

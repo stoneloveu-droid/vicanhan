@@ -1,9 +1,9 @@
-import { badge, entryGlyph, glyph } from './entry-icons.js?v=8eaf1041dfbf';
-import { cardMode, cardDisplayName, feeRate } from './bank-catalog.js?v=8eaf1041dfbf';
-import { installmentRows } from './card-math.js?v=8eaf1041dfbf';
-import { bankMark, renderWalletDeck, renderDebtCalendar } from './wallet-ui.js?v=8eaf1041dfbf';
-import { renderBalanceBook } from './notebook-ui.js?v=8eaf1041dfbf';
-import { filterTransactions, isDebtActive, dueDate, isRecurringPlan, monthlyEntries, planRemaining, monthSummary, paymentAmount, escapeHTML, balanceSummary, balanceEntries, recordedEntries, localDate } from './finance.js?v=8eaf1041dfbf';
+import { badge, entryGlyph, glyph } from './entry-icons.js?v=3f10d76c3c97';
+import { cardMode, cardDisplayName, feeRate } from './bank-catalog.js?v=3f10d76c3c97';
+import { installmentRows } from './card-math.js?v=3f10d76c3c97';
+import { bankMark, renderWalletDeck, renderDebtCalendar } from './wallet-ui.js?v=3f10d76c3c97';
+import { renderBalanceBook } from './notebook-ui.js?v=3f10d76c3c97';
+import { filterTransactions, isDebtActive, dueDate, isRecurringPlan, monthlyEntries, planRemaining, monthSummary, paymentAmount, escapeHTML, balanceSummary, balanceEntries, recordedEntries, localDate } from './finance.js?v=3f10d76c3c97';
 // ── render.js ─────────────────────────────────────────────────
 // Tất cả hàm render UI: home, paid, cards, txn, settings,
 // tools, report, charts
@@ -11,8 +11,8 @@ import { filterTransactions, isDebtActive, dueDate, isRecurringPlan, monthlyEntr
 // ─────────────────────────────────────────────────────────────
 
 import { fmt, fmtNoUnit, getML,
-         tcGetMonthly, tcGetDebt, tcCurrentPayment, tcTotalInterest } from "./calc.js?v=8eaf1041dfbf";
-import { setInputFmt, showToast, setTheme } from "./ui-utils.js?v=8eaf1041dfbf";
+         tcGetMonthly, tcGetDebt, tcCurrentPayment, tcTotalInterest } from "./calc.js?v=3f10d76c3c97";
+import { setInputFmt, showToast, setTheme } from "./ui-utils.js?v=3f10d76c3c97";
 
 // ── SECTION / CARD HELPERS ────────────────────────────────────
 function addSec(list,txt){
@@ -33,36 +33,6 @@ function debtMeta(d){
 export function addCard2(wrap,d,ms,currentMonth){
   const paid=!!ms[d.id], settled=!!d.settled;
   const monthly=paymentAmount(d,ms[d.id]);
-  let sub='';
-  if(d.type==='tc'&&d.totalTerm){
-    const pct=Math.round((d.curTerm||0)/d.totalTerm*100);
-    const remTerms=d.totalTerm-(d.curTerm||0);
-    const endDate=new Date();endDate.setMonth(endDate.getMonth()+remTerms);
-    const endStr=endDate.toLocaleDateString('vi-VN',{month:'numeric',year:'numeric'});
-    const rateLbl=d.rate?`${d.rate}%/năm · `:'';
-    sub=`${rateLbl}Kỳ ${d.curTerm||0}/${d.totalTerm} · Kết thúc ${endStr}`;
-  } else if(d.type==='td'){
-    const used=Number(d.used||0);
-    const m=Number(d.monthly||0);
-    const feePct=used>0?Math.round(m/used*100*10)/10:0;
-    const feeLbl=feePct>0?`Trả ${feePct}% dư nợ · `:'';
-    const _today=new Date().getDate();
-    const _daysLeft=d.payDay?Math.round((new Date(dueDate(currentMonth,d.payDay)+'T12:00:00')-new Date(localDate()+'T12:00:00'))/86400000):null;
-    let _dueLbl='';
-    if(_daysLeft!==null){
-      if(_daysLeft<0)       _dueLbl=`<span style="color:var(--red);font-weight:900"> · ⚠️ Quá hạn ${Math.abs(_daysLeft)} ngày</span>`;
-      else if(_daysLeft===0)_dueLbl=`<span style="color:var(--red);font-weight:900"> · 🔴 Đến hạn HÔM NAY</span>`;
-      else if(_daysLeft<=3) _dueLbl=`<span style="color:var(--orange);font-weight:900"> · ⏰ Còn ${_daysLeft} ngày</span>`;
-      else                  _dueLbl=`<span style="color:var(--sub)"> · Ngày ${d.payDay}</span>`;
-    }
-    if(paid) _dueLbl='<span style="color:var(--teal)">Đã trả kỳ này</span>';
-    sub=`${feeLbl}${_dueLbl}${d.note?` · ${escapeHTML(d.note)}`:''}`;
-    if(cardMode(d)==='rollover')sub='Phí '+fmt(d.rollover.fee)+' · '+feeRate(d.rollover)+_dueLbl+(d.note?' · '+escapeHTML(d.note):'');
-    if(d.installmentTerm)sub='Trả góp · Kỳ '+d.installmentTerm+'/'+d.installment.months+' · Ngày '+d.payDay;
-  } else {
-    sub=`${escapeHTML(d.note||'')} · Ngày ${d.payDay||'—'}`;
-  }
-
   let usageBarHTML='';
   if(d.type==='td'&&d.limit){
     const used=Number(d.used||0), limit=Number(d.limit);
@@ -279,21 +249,21 @@ export function renderCards({debts, ticks, currentMonth, currentFilter}){
   const tc=show.filter(d=>d.type==='tc');
   if(!debts.length){
     list.innerHTML=`<div class="empty-card">
-      <div class="empty-ico">🏦</div>
+      <div class="empty-ico">${badge('loan')}</div>
       <div class="empty-title">Chưa có khoản nợ nào</div>
       <div class="empty-sub">Thêm thẻ tín dụng hoặc khoản vay trong Danh mục tài chính</div>
       <button onclick="switchPage('settings')">Mở Cài đặt</button>
     </div>`;
     return;
   }
-  if(!show.length&&!settledDebts.length){list.innerHTML='<div class="empty">✅ Tất cả đã xong!</div>';return;}
+  if(!show.length&&!settledDebts.length){list.innerHTML='<div class="empty">Không có khoản nợ theo bộ lọc</div>';return;}
   const addSection=(title,items)=>{
     const lbl=document.createElement('div');lbl.className='slabel';lbl.textContent=title;list.appendChild(lbl);
     const wrap=document.createElement('div');wrap.className='cards-wrap';list.appendChild(wrap);
     items.forEach(d=>addCard2(wrap,d,ms,currentMonth));
   };
-  if(td.length) addSection('💳 Thẻ Tín Dụng',td);
-  if(tc.length) addSection('💰 Vay Tín Chấp',tc);
+  if(td.length) addSection('Thẻ tín dụng',td);
+  if(tc.length) addSection('Khoản vay',tc);
   if(settledDebts.length){
     const tog=document.createElement('div');
     tog.className='settled-toggle';
@@ -382,7 +352,7 @@ export function renderSavingList(savings){
     const row=document.createElement('div');row.className='save-row';
     row.innerHTML=`${badge('saving','in')}<div class="save-row-left" role="button" tabindex="0" onclick="openSavingModal('${s.id}')"><div class="save-row-name">${escapeHTML(s.name)}</div><div class="save-row-date">${escapeHTML(s.date||'')}</div></div>
       <div style="display:flex;align-items:center;gap:8px"><div class="save-row-amt">${fmt(s.amount)}</div>
-      <button class="s-del" aria-label="Xoá ghi chú tiết kiệm" onclick="window.deleteSaving('${s.id}')">✕</button></div>`;
+      <button class="s-del" aria-label="Xoá ghi chú tiết kiệm" onclick="window.deleteSaving('${s.id}')">${glyph('close')}</button></div>`;
     el.appendChild(row);
   });
   const total=savings.reduce((s,x)=>s+Number(x.amount),0);
@@ -506,18 +476,18 @@ export function renderLoanBookList(items=[]){
         </div>
         <div style="display:flex;align-items:center;gap:6px">
           <div class="save-row-amt" style="color:${isCollected?'var(--sub)':'var(--orange)'}">${fmt(it.amount)}</div>
-          <button onclick="window.toggleLoanCollected('${it.id}')"
+          <button aria-label="${isCollected?'Hoàn tác thu':'Đánh dấu đã thu'}" onclick="window.toggleLoanCollected('${it.id}')"
             style="padding:5px 10px;border-radius:10px;border:1px solid var(--border);background:${isCollected?'var(--card)':'var(--accent)'};color:${isCollected?'var(--sub)':'var(--bg)'};font-size:11px;font-weight:800;cursor:pointer">
-            ${isCollected?'↩':'✓'}
+            ${glyph(isCollected?'undo':'check')}
           </button>
-          <button class="s-del" onclick="window.openLoanBookModal('${it.id}')">✎</button>
+          <button class="s-del" onclick="window.openLoanBookModal('${it.id}')" aria-label="Sửa khoản cho vay">${glyph('edit')}</button>
         </div>`;
       el.appendChild(row);
     });
   };
 
-  renderGroup(pending,'⏳ Chưa thu');
-  renderGroup(collected,'✅ Đã thu');
+  renderGroup(pending,'Chưa thu');
+  renderGroup(collected,'Đã thu');
 }
 
 export function renderSchedule(state){
@@ -551,7 +521,7 @@ let reportDataKey='',reportChartKey='',reportGroupMonth=null,chartLoading=false;
 function requireReportChart(){
  if(typeof Chart!=='undefined'||chartLoading)return;
  chartLoading=true;
- const script=document.createElement('script');script.src='./chart.umd.js?v=8eaf1041dfbf';
+ const script=document.createElement('script');script.src='./chart.umd.js?v=3f10d76c3c97';
  script.onload=()=>document.dispatchEvent(new Event('wallet:report-chart-ready'));
  script.onerror=()=>{chartLoading=false;script.remove();};
  document.head.append(script);

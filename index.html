@@ -13,18 +13,18 @@
 <title>Ví của tôi</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="style.css?v=8eaf1041dfbf">
-<link rel="stylesheet" href="aurora.css?v=8eaf1041dfbf">
-<link rel="stylesheet" href="wallet-ui.0028ca67be34.css?v=8eaf1041dfbf">
-<link rel="stylesheet" href="card-plan.css?v=8eaf1041dfbf">
-<link rel="stylesheet" href="./wallet-layout.css?v=8eaf1041dfbf">
+<link rel="stylesheet" href="style.css?v=3f10d76c3c97">
+<link rel="stylesheet" href="aurora.css?v=3f10d76c3c97">
+<link rel="stylesheet" href="wallet-ui.0028ca67be34.css?v=3f10d76c3c97">
+<link rel="stylesheet" href="card-plan.css?v=3f10d76c3c97">
+<link rel="stylesheet" href="./wallet-layout.css?v=3f10d76c3c97">
 </head>
 <body>
 <div class="loading-overlay" id="loading-overlay"><div class="spinner"></div><p>Đang kết nối…</p></div>
 
 <!-- AUTH -->
 <div class="auth-page" id="auth-page">
-  <div class="eyebrow">SỔ TÀI CHÍNH CÁ NHÂN</div><div class="auth-logo" aria-hidden="true"><svg class="inline-icon" width="14" height="14" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6 M6 6h12v12"/></svg></div>
+  <div class="eyebrow">SỔ Sổ tài chính cá nhân</div><div class="auth-logo" aria-hidden="true"><svg class="inline-icon" width="14" height="14" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6 M6 6h12v12"/></svg></div>
   <div class="auth-title">Ví của tôi</div>
   <div class="auth-sub">Theo dõi tiền đang có,<br>thu chi và các khoản cần thanh toán.</div>
   <button class="auth-btn auth-google" onclick="signInGoogle()">
@@ -38,7 +38,7 @@
 <!-- TAB 1: TỔNG QUAN -->
 <div class="page" id="page-home">
   <div class="page-header">
-    <div><div class="header-eyebrow">TÀI CHÍNH CÁ NHÂN</div><h1 class="ph-title">Tổng quan</h1><div class="ph-sub" id="sub-date">—</div></div>
+    <div><div class="header-eyebrow">Sổ tài chính cá nhân</div><h1 class="ph-title">Tổng quan</h1><div class="ph-sub" id="sub-date">—</div></div>
     <div class="ph-right">
       <div class="month-chip" onclick="openMonthPickerApp()"><span id="month-label">—</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div>
       <div class="sync-dot-outer" id="sync-badge" title=""><div class="sync-dot" id="sync-dot"></div></div>
@@ -277,11 +277,11 @@
 <div class="page" id="page-settings">
   <div class="page-header"><div class="ph-title">Cài đặt</div></div>
   <div class="scroll">
-<div class="sett-sec-lbl">Quản lý</div><div class="sett-list"><button class="sett-row management-link" onclick="switchPage('finance')"><span class="sr-ico purple">☷</span><span class="sr-lbl">Danh mục tài chính<small>Thu cố định · Chi cố định · Thẻ · Khoản vay</small></span><span>›</span></button></div>
+<div class="sett-sec-lbl">Quản lý</div><div class="sett-list"><button class="sett-row management-link" onclick="switchPage('finance')"><span class="sr-ico" data-ui-icon="folder" aria-hidden="true"></span><span class="sr-lbl">Danh mục tài chính<small>Thu cố định · Chi cố định · Thẻ · Khoản vay</small></span><span>›</span></button></div>
     <button type="button" class="user-card" id="account-toggle" onclick="toggleAcc('acc-account')" aria-expanded="false" aria-controls="body-acc-account" aria-label="Tùy chọn tài khoản">
       <span class="uc-ava" id="sett-avatar-emoji">
         <img id="sett-avatar-img" src="" style="display:none;width:100%;height:100%;border-radius:50%;object-fit:cover">
-        <span id="sett-avatar-text">👤</span>
+        <span id="sett-avatar-text" data-ui-icon="people" aria-hidden="true"></span>
       </span>
       <span class="uc-info">
         <span class="uc-name" id="acc-name">—</span>
@@ -303,8 +303,8 @@
       </div>
       <div class="sett-sec-lbl">Chia sẻ &amp; Giới thiệu</div>
       <div class="sett-list">
-        <div class="sett-row" onclick="showShareQR()"><div class="sr-ico" style="background:rgba(200,255,87,.12)">📲</div><span class="sr-lbl">Chia sẻ ứng dụng</span><svg class="sr-chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></div>
-        <div class="sett-row" style="cursor:default"><div class="sr-ico" style="background:rgba(87,200,255,.12)">👨‍💻</div>
+        <div class="sett-row" onclick="showShareQR()"><div class="sr-ico" data-ui-icon="share" aria-hidden="true"></div><span class="sr-lbl">Chia sẻ ứng dụng</span><svg class="sr-chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></div>
+        <div class="sett-row" style="cursor:default"><div class="sr-ico" data-ui-icon="people" aria-hidden="true"></div>
           <div style="flex:1"><div class="sr-lbl">Tác giả</div><div style="font-size:11px;color:var(--sub);font-weight:600">stoneloveu@gmail.com</div></div>
         </div>
       </div>
@@ -343,7 +343,7 @@
 <!-- BOTTOM NAV -->
 <nav class="bnav" id="bnav" aria-label="Điều hướng chính">
   <div class="nav-brand"><span class="brand-mark" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="4"/><path d="M3 9h18M16 14h5M7 5V3h10v2"/></svg></span><span>Ví của tôi<small>Tài chính trong tầm tay</small></span></div>
-  <div class="nav-section-label">KHÔNG GIAN CỦA BẠN</div>
+  <div class="nav-section-label">Điều hướng</div>
   <div class="ni active" id="nav-home" onclick="switchPage('home')"><div class="ni-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H5a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg></div><div class="ni-lbl">Tổng quan</div></div>
   <div class="ni" id="nav-paid" onclick="switchPage('paid')"><div class="ni-ico" style="position:relative"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg><span class="nav-debt-badge" id="nav-debt-badge" style="display:none;position:absolute;top:-4px;right:-6px;background:var(--red);color:#fff;font-size:9px;font-weight:900;min-width:16px;height:16px;border-radius:8px;display:none;align-items:center;justify-content:center;padding:0 4px"></span></div><div class="ni-lbl">Nợ</div></div>
   <div class="ni" id="nav-txn" onclick="switchPage('txn')"><div class="ni-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div><div class="ni-lbl">Thu chi</div></div>
@@ -544,7 +544,7 @@
   <div id="md-tc-fields" style="display:none">
     <div class="fg"><label>Nợ gốc ban đầu (đ)</label><input id="md-principal" type="text" inputmode="numeric" oninput="fmtInput(this,event);calcTcFields()" placeholder="Ví dụ: 50.000.000"></div>
     <div class="fg"><label>Ngày giải ngân <span style="font-size:10px;color:var(--sub);font-weight:600">— gợi ý số kỳ theo ngày giải ngân</span></label><input id="md-disburse-date" type="date" class="fg-sel" style="color-scheme:inherit" onchange="calcCurTermFromDate()"></div>
-    <div class="fg"><label>Phương pháp tính lãi <span onclick="showMethodHelp()" style="cursor:pointer;color:var(--accent);font-size:11px">❓ Khác nhau thế nào?</span></label><select id="md-method" class="fg-sel" onchange="calcTcFields()"><option value="reducing_balance">Dư nợ giảm dần (trả đều)</option><option value="fixed_principal">Gốc cố định (lãi giảm dần)</option></select></div>
+    <div class="fg"><label for="md-method">Phương pháp tính lãi</label><button type="button" class="note-link method-explain" onclick="showMethodHelp()" aria-controls="method-help"><span data-ui-icon="help" aria-hidden="true"></span>Cách tính</button><select id="md-method" class="fg-sel" onchange="calcTcFields()"><option value="reducing_balance">Dư nợ giảm dần (trả đều)</option><option value="fixed_principal">Gốc cố định (lãi giảm dần)</option></select></div>
     <div class="fg"><label>Lãi suất (%/năm)</label><input id="md-rate" type="number" inputmode="decimal" placeholder="Ví dụ: 18" step="0.1" onchange="calcTcFields()"></div>
     <div class="fg"><label>Tổng số kỳ (tháng)</label><input id="md-totalterm" type="number" inputmode="numeric" placeholder="Ví dụ: 36" onchange="calcTcFields()"></div>
     <div class="fg"><label>Kỳ đã trả <span style="font-size:10px;color:var(--sub);font-weight:600">— kiểm tra lại theo số kỳ thực tế đã trả</span></label><input id="md-curterm" type="number" inputmode="numeric" placeholder="Ví dụ: 13" onchange="calcTcFields()"></div>
@@ -587,7 +587,7 @@
 <div class="modal-bg" id="modal-wallet" onclick="closeMBg('modal-wallet',event)"><div class="msheet"><div class="mhandle"></div><div class="mtitle">Lịch sử số dư</div><p class="notebook-hint">Mỗi lần kiểm tra và cập nhật số dư được lưu tại đây. Chọn một dòng để sửa thông tin.</p><div id="balance-history"></div><div class="mbtns"><button class="mbtn mbtn-cancel" onclick="closeModal('modal-wallet')">Đóng</button><button class="mbtn mbtn-save" onclick="openBalanceNote()">+ Cập nhật số dư</button></div></div></div>
 <div class="modal-bg" id="modal-balance-note" onclick="closeMBg('modal-balance-note',event)"><div class="msheet"><div class="mhandle"></div><div class="mtitle">Cập nhật số dư</div><div class="fg"><label for="bn-amount">Số dư (đ)</label><input id="bn-amount" inputmode="numeric" oninput="fmtInput(this,event)" placeholder="0"></div><p class="notebook-hint">Nhập tổng số tiền bạn đang có. Các khoản thu và chi tiếp theo sẽ được cộng hoặc trừ từ số dư này.</p><div class="fg"><label for="bn-date">Ngày cập nhật</label><input id="bn-date" type="date"></div><div class="fg"><label for="bn-note">Ghi chú thêm</label><input id="bn-note" placeholder="Không bắt buộc" maxlength="300"></div><div class="mbtns"><button class="mbtn mbtn-cancel" onclick="closeModal('modal-balance-note')">Đóng</button><button class="mbtn mbtn-del" id="bn-del" onclick="deleteBalanceNote()">Xoá</button><button class="mbtn mbtn-save" onclick="saveBalanceNote()">Lưu</button></div></div></div>
 <div class="settings-footer" hidden id="sync-status-text" role="status"></div>
-<script type="module" src="app.js?v=8eaf1041dfbf"></script>
-<script type="module" src="./wallet-layout.js?v=8eaf1041dfbf"></script>
+<script type="module" src="app.js?v=3f10d76c3c97"></script>
+<script type="module" src="./wallet-layout.js?v=3f10d76c3c97"></script>
 </body>
 </html>

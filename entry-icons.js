@@ -18,7 +18,15 @@ const paths={
  month:'M4 20V10m5 10V4m6 16v-8m5 8V7',
  limit:'M4 6h16 M4 12h10 M4 18h12',
  people:'M15 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm-9 11a6 5 0 0 1 12 0',
- plus:'M12 5v14M5 12h14'
+ plus:'M12 5v14M5 12h14',
+ share:'M12 16V3m-4 4 4-4 4 4 M6 11H4v10h16V11h-2',
+ folder:'M3 7h7l2 2h9v10H3z',
+ help:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M9 9a3 3 0 1 1 4 3c-1 .4-1 1-1 2m0 3h.01',
+ check:'m5 12 4 4L19 6',
+ close:'M6 6l12 12M18 6 6 18',
+ edit:'M5 19l4-.8L19 8l-3-3L6 15z m8-12 3 3',
+ undo:'M9 9 4 14l5 5m-5-5h10a5 5 0 0 0 0-10h-1',
+ history:'M4 12a8 8 0 1 0 2-5m-2-4v5h5m3 0v5l3 2'
 };
 export function glyph(kind){
  const path=paths[kind]||paths.expense;

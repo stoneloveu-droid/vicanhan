@@ -1,5 +1,5 @@
-import { renderBalanceBook } from './notebook-ui.js?v=c24a9dfbaff4';
-import { filterTransactions, isDebtActive, dueDate, isRecurringPlan, monthlyEntries, planRemaining, monthSummary, paymentAmount, escapeHTML, balanceSummary, balanceEntries, recordedEntries, localDate } from './finance.js?v=c24a9dfbaff4';
+import { renderBalanceBook } from './notebook-ui.js?v=d9faf794338c';
+import { filterTransactions, isDebtActive, dueDate, isRecurringPlan, monthlyEntries, planRemaining, monthSummary, paymentAmount, escapeHTML, balanceSummary, balanceEntries, recordedEntries, localDate } from './finance.js?v=d9faf794338c';
 // ── render.js ─────────────────────────────────────────────────
 // Tất cả hàm render UI: home, paid, cards, txn, settings,
 // tools, report, charts
@@ -7,8 +7,8 @@ import { filterTransactions, isDebtActive, dueDate, isRecurringPlan, monthlyEntr
 // ─────────────────────────────────────────────────────────────
 
 import { fmt, fmtNoUnit, getML,
-         tcGetMonthly, tcGetDebt, tcCurrentPayment, tcTotalInterest } from "./calc.js?v=c24a9dfbaff4";
-import { setInputFmt, showToast, setTheme } from "./ui-utils.js?v=c24a9dfbaff4";
+         tcGetMonthly, tcGetDebt, tcCurrentPayment, tcTotalInterest } from "./calc.js?v=d9faf794338c";
+import { setInputFmt, showToast, setTheme } from "./ui-utils.js?v=d9faf794338c";
 
 // ── SECTION / CARD HELPERS ────────────────────────────────────
 function addSec(list,txt){
@@ -128,6 +128,10 @@ export function renderHome(state){
   const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
   set('sub-date',new Date().toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'numeric'}));
   set('month-label',getML(currentMonth));
+  set('forecast-month',getML(currentMonth));
+  const future=currentMonth>localDate().slice(0,7);
+  set('home-in-label',future?'Dự thu':'Ghi thu');
+  set('home-out-label',future?'Dự chi':'Ghi chi');
   set('dashboard-month-label','Thu chi · '+getML(currentMonth));
   const progress=summary.plannedExpense>0?Math.min(100,Math.round(summary.paidPlanned/summary.plannedExpense*100)):0;
   const track=document.getElementById('budget-progress');
@@ -140,7 +144,7 @@ export function renderHome(state){
   set('hero-planned',walletHidden?'••••••':fmt(summary.plannedExpense));
   set('hero-paid-planned',walletHidden?'••••••':fmt(summary.paidPlanned));
   set('hero-balance',walletHidden?'••••••':fmt(balanceSummary(state.balanceNotes,state.walletBase,state.txns).total));
-  set('wallet-balance-status',state.automation?.enabled?'Theo lịch & ghi chép':'Theo ghi chép');
+  set('wallet-balance-status',state.automation?.enabled?'Theo sổ và lịch tự động đến hôm nay':'Theo ghi chép đến hôm nay');
   const remainingList=document.getElementById('remaining-items');
   if(remainingList){
     remainingList.replaceChildren();
@@ -152,8 +156,8 @@ export function renderHome(state){
     if(!rows.length)remainingList.textContent='Đã thanh toán đủ các khoản dự chi.';
   }
   set('hero-reserved',walletHidden?'••••••':fmt(summary.reserved));
-  set('wallet-status',summary.monthlyBudget<0?'Thu dự kiến chưa đủ cho chi phí tháng này.':'Thu dự kiến trừ toàn bộ chi phí của tháng.');
-  document.getElementById('kpi-wallet').style.color=summary.monthlyBudget<0?'var(--red)':'';
+  set('wallet-status',!walletHidden&&summary.monthlyBudget<0?'Thu dự kiến chưa đủ cho chi phí tháng này.':'Thu dự kiến trừ toàn bộ chi phí của tháng.');
+  document.getElementById('kpi-wallet').style.color=!walletHidden&&summary.monthlyBudget<0?'var(--red)':'';
   set('hero-breakdown',walletHidden?'Xem các khoản còn phải chi':summary.reserved===0?'Đã hoàn thành các khoản chi tháng này':'Chưa trả: Nợ '+fmt(summary.unpaidDebt)+' · Chi khác '+fmt(summary.remainingExpense));
   set('home-saving-notes',walletHidden?'••••••':fmt(summary.savingTotal));
   set('home-debt-left',walletHidden?'••••••':fmt(summary.debtLeft));set('home-unpaid',walletHidden?'••••••':fmt(summary.unpaidDebt));
@@ -246,10 +250,16 @@ export function renderTxnPage(state){
  const {debts,income,expense,txns,walletBase,currentMonth,showAllTxnsFlag,txnSearch='',txnTypeFilter='all'}=state;
   const el=id=>document.getElementById(id);
   if(el('txn-month-label')) el('txn-month-label').textContent=getML(currentMonth);
+  const future=currentMonth>localDate().slice(0,7);
+  if(el('txn-in-label'))el('txn-in-label').textContent=future?'Dự thu':'Thu';
+  if(el('txn-out-label'))el('txn-out-label').textContent=future?'Dự chi':'Chi';
+  if(el('month-view-note'))el('month-view-note').textContent=future?'Tháng tương lai: dự thu, dự chi chỉ thêm vào kế hoạch.':'Lịch sử giao dịch của tháng đã chọn.';
   const summary=monthSummary(state);
   const monthTxns=summary.entries;
   const filtering=!!txnSearch.trim()||txnTypeFilter!=='all';
   const filteredTxns=filterTransactions(monthTxns,txnSearch,txnTypeFilter);
+  const more=el('txn-show-all');
+  if(more)more.hidden=filtering||showAllTxnsFlag||monthTxns.length<=8;
   const status=el('txn-search-status');
   if(status){status.hidden=!filtering;status.textContent=`Tìm thấy ${filteredTxns.length} / ${monthTxns.length} giao dịch trong tháng`;}
   const {txnIn,txnOut,net:txnRemain,accounts}=summary;
@@ -265,6 +275,8 @@ export function renderTxnPage(state){
     list.innerHTML='';
     if(filtering&&!filteredTxns.length){
       list.innerHTML='<div class="empty-card compact"><div class="empty-title">Không tìm thấy giao dịch nào</div><div class="empty-sub">Thử từ khóa khác hoặc chọn tất cả loại giao dịch.</div></div>';
+    } else if(future&&!monthTxns.length){
+      list.innerHTML='<div class="empty-card compact"><div class="empty-title">Chưa đến tháng ghi nhận</div><div class="empty-sub">Xem hoặc bổ sung kế hoạch trước khi tháng bắt đầu.</div><button onclick="switchPage(\'monthly\')">Xem kế hoạch</button></div>';
     } else if(!monthTxns.length){
       list.innerHTML=`<div class="empty-card compact">
         <div class="empty-ico" aria-hidden="true">↗</div>
@@ -367,6 +379,7 @@ function renderFinList(mode,items,entries=[],state){
    info.innerHTML='<div class="s-name">'+escapeHTML(it.name)+'</div><small class="fin-frequency">'+(it.debtId?'Theo khoản nợ liên kết':isRecurringPlan({recurringPlans:{[state.currentMonth]:state.recurring}},mode,it,state.currentMonth)?'Hằng tháng'+(it.startMonth?' · Từ '+getML(it.startMonth):''):'Riêng tháng này')+'</small><div class="s-val">'+fmt(amount)+(editing?'':' · Còn '+fmt(remaining))+'</div>';
    const button=document.createElement('button');button.className='note-link';
    if(editing){info.onclick=()=>window.openFinEdit(mode,it.id);button.textContent='Sửa';button.onclick=()=>window.openFinEdit(mode,it.id);}
+   else if(state.currentMonth>localDate().slice(0,7)){button.disabled=true;button.textContent='Chưa đến tháng';}
    else{button.textContent=remaining<=0?'✓ Hoàn tác':mode==='income'?'Nhận tiền':'Thanh toán';button.setAttribute('aria-label',button.textContent+' '+it.name);button.onclick=()=>window.openPlanPayment(mode,it.id);}
    row.append(info,button);el.appendChild(row);
   }

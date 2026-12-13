@@ -1,30 +1,71 @@
-import { escapeHTML } from './finance.js?v=c24a9dfbaff4';
+import { escapeHTML } from './finance.js?v=d9faf794338c';
 // ── ui-utils.js ──────────────────────────────────────────────
 // DOM helpers, format inputs, toast, confirmAction, modals,
 // theme/accent, month picker, sync badge
 // Không import state — nhận dữ liệu qua tham số hoặc từ window.*
 // ─────────────────────────────────────────────────────────────
 
-import { fmt, fmtNoUnit } from "./calc.js?v=c24a9dfbaff4";
+import { fmt, fmtNoUnit } from "./calc.js?v=d9faf794338c";
 
 // ── FORMAT INPUT ──────────────────────────────────────────────
-export function fmtInput(el){
-  const raw=el.value.replace(/\./g,'').replace(/[^0-9]/g,'');
-  const num=parseInt(raw)||0;
-  el.value=num?fmtNoUnit(num):'';
-  el.dataset.raw=String(num);
+// Whole Vietnamese đồng. Never guess the meaning of a pasted suffix,
+// sign, fractional amount or malformed grouping by discarding characters.
+export function parseDong(value){
+  const text=String(value??'').trim();
+  if(!text)return 0;
+  const match=text.match(/^(\d+|[1-9]\d{0,2}(?:\.\d{3})+|[1-9]\d{0,2}(?:[ \u00a0\u202f]\d{3})+)(?:,00?)?(?:\s*(?:₫|đ|vnd))?$/iu);
+  if(!match)return NaN;
+  const amount=Number(match[1].replace(/[.\s]/g,''));
+  return Number.isSafeInteger(amount)?amount:NaN;
+}
+function amountFeedback(el,num){
+  const valid=Number.isSafeInteger(num);
+  el.setAttribute('aria-invalid',String(!valid));
+  el.dataset.raw=valid?String(num):'';
+  const errorId=el.id+'-error';
+  let hint=document.getElementById(errorId);
+  if(!valid&&!hint){
+    hint=document.createElement('small');
+    hint.id=errorId;hint.className='amount-error';hint.setAttribute('role','alert');
+    hint.textContent='Nhập số tiền đồng, ví dụ 50.000. Không dùng 50k hoặc số lẻ.';
+    el.after(hint);el.setAttribute('aria-describedby',errorId);
+  }
+  if(hint)hint.hidden=valid;
+  if(el.id==='txn-amount'){
+    const save=document.getElementById('txn-save');
+    if(save){save.disabled=!valid;save.textContent=num>0?'Lưu '+fmt(num):'Lưu';}
+  }
+}
+export function fmtInput(el,event){
+  if(event?.isComposing)return;
+  const text=el.value;
+  const tail=text.slice(el.selectionStart??text.length).replace(/\D/g,'').length;
+  // A single digit/backspace can shift the grouping inserted by our formatter
+  // (1.234 + 5 -> 1.2345). A paste must pass the strict parser as a whole.
+  const single=event?.inputType==='insertText'&&/^\d$/.test(event.data);
+  const deleting=event?.inputType?.startsWith('delete');
+  const regroup=(single||deleting)&&el.dataset.raw&&/^[\d.]+$/.test(text);
+  const num=parseDong(regroup?text.replace(/\./g,''):text);
+  amountFeedback(el,num);
+  // Keep an explicitly typed decimal suffix visible while the user edits it.
+  if(!Number.isSafeInteger(num)||(text.includes(',')&&event?.inputType==='insertText'))return;
+  el.value=text.trim()?fmtNoUnit(num):'';
+  if(regroup&&tail&&el.setSelectionRange){
+    let pos=el.value.length,remaining=tail;
+    while(pos>0&&remaining>0)if(/\d/.test(el.value[--pos]))remaining--;
+    el.setSelectionRange(pos,pos);
+  }
 }
 export function getInputVal(id){
   const el=document.getElementById(id);
-  if(!el) return 0;
-  if(el.dataset.raw!==undefined&&el.dataset.raw!=='') return Number(el.dataset.raw);
-  return Number(el.value.replace(/\./g,''))||0;
+  return el?parseDong(el.value):0;
 }
 export function setInputFmt(id,val){
-  const el=document.getElementById(id);if(!el)return;
+  const el=document.getElementById(id);
+  if(!el)return;
   const n=Math.round(Number(val)||0);
-  el.value=n?fmtNoUnit(n):'';
-  el.dataset.raw=String(n);
+  el.value=n||id==='bn-amount'?fmtNoUnit(n):'';
+  amountFeedback(el,n);
 }
 // Expose cho oninput/onchange trong HTML
 window.fmtInput = fmtInput;

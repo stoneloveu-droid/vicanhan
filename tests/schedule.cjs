@@ -3,6 +3,8 @@ const {chromium}=require('./browser.cjs');
 const assert=require('assert/strict'),fs=require('fs');
 (async()=>{const b=await chromium.launch({channel:'msedge',headless:true});try{
  const p=await b.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+ // Fixture includes entries on the 12th–15th and payments due on the 20th/25th.
+ await p.clock.setFixedTime(new Date('2026-12-28T12:00:00+07:00'));
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.goto('http://127.0.0.1:4173/?auto');
  await p.waitForFunction(()=>window.__previewData()?.automation?.lastRun);

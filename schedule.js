@@ -1,5 +1,5 @@
-import {dueDate,localDate,plansForMonth,planRemaining,isDebtActive,paymentAmount} from './finance.js?v=c24a9dfbaff4';
-import {tcCurrentPayment} from './calc.js?v=c24a9dfbaff4';
+import {dueDate,localDate,plansForMonth,planRemaining,isPaymentMonth,paymentAmount} from './finance.js?v=d9faf794338c';
+import {tcCurrentPayment} from './calc.js?v=d9faf794338c';
 export function scheduleKey(month,kind,id){return month+'|'+kind+'|'+id;}
 export function applySchedule(input,today=localDate()){
  const s=structuredClone(input),current=today.slice(0,7);
@@ -19,7 +19,7 @@ export function applySchedule(input,today=localDate()){
   }
   for(const d of s.debts||[]){
    const key=scheduleKey(month,'debt',d.id),date=dueDate(month,d.payDay||1);
-   if(date>today||marks[d.id]||d.settled||!isDebtActive(d,month)||d.startMonth&&d.startMonth>month||(month===current&&s.automation.skips[key]))continue;
+   if(date>today||marks[d.id]||d.settled||!isPaymentMonth(d,month)||d.startMonth&&d.startMonth>month||(month===current&&s.automation.skips[key]))continue;
    const amount=paymentAmount(d);if(!(amount>0))continue;
    const previousTerm=Number(d.curTerm)||0,payment=d.type==='tc'?tcCurrentPayment(d):{principal:0,interest:0};
    const id='scheduled-'+key;
@@ -46,7 +46,7 @@ function backfillDebtHistory(s,current){
   const start=candidates.sort()[0]||(credited?shiftMonth(cutoff,-credited):cutoff);
   let historicalTerm=0;
   for(let month=start,i=0;month<cutoff&&i<1200;month=shiftMonth(month,1),i++){
-   if(!isDebtActive({...d,startMonth:start},month))continue;
+   if(!isPaymentMonth({...d,startMonth:start},month))continue;
    const entries=s.txns[month] ||= [],ticks=s.ticks[month] ||= {};
    if(ticks[d.id]){historicalTerm++;continue;}
    const covered=d.type==='tc'&&credited>0;

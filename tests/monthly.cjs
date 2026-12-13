@@ -4,6 +4,8 @@ const assert=require('assert/strict');
  const b=await chromium.launch({channel:'msedge',headless:true});
  try{
  const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});p.setDefaultTimeout(12000);
+ // Fixture includes entries on the 12th–15th and payments due on the 20th/25th.
+ await p.clock.setFixedTime(new Date('2026-12-28T12:00:00+07:00'));
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
  const save=async id=>{await p.click(id+' .mbtn-save');await p.waitForSelector(id,{state:'hidden'});};
  const text=async(id,value)=>assert.equal(await p.locator('#'+id).textContent(),value);

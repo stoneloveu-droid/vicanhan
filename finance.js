@@ -1,4 +1,4 @@
-import { tcGetMonthly, tcGetDebt } from './calc.js?v=c24a9dfbaff4';
+import { tcGetMonthly, tcGetDebt } from './calc.js?v=d9faf794338c';
 export const localDate = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
 export const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sum = list => list.reduce((total, item) => total + (Number(item.amount) || 0), 0);
@@ -59,6 +59,11 @@ export function isDebtActive(debt,month) {
  if(debt.startMonth&&month<debt.startMonth)return false;
  const key=Object.keys(debt.activity||{}).filter(k=>k<=month).sort().at(-1);
  return key?debt.activity[key]!==false:true;
+}
+// A loan exists immediately, but there cannot be a due instalment before disbursement.
+export function isPaymentMonth(debt,month) {
+  return isDebtActive(debt,month) && (debt.type!=='tc'||!debt.disburseDate||
+    dueDate(month,debt.payDay||1)>=debt.disburseDate);
 }
 export function plansForMonth(state,month){
   const recurring=recurringForMonth(state,month),override=state.monthlyPlans?.[month];
@@ -123,7 +128,7 @@ export function monthlyEntries({txns={},currentMonth,today=localDate()}){
 export function planRemaining(plan,entries,type){
   return Math.max(0,(Number(plan.amount)||0)-sum(entries.filter(t=>t.type===type&&t.planId===plan.id)));
 }
-export function monthSummary({debts=[],income=[],expense=[],ticks={},txns={},savings=[],balanceNotes=null,walletBase=0,currentMonth,today=localDate()}){
+export function monthSummary({debts=[],managedDebts=debts,income=[],expense=[],ticks={},txns={},savings=[],balanceNotes=null,walletBase=0,currentMonth,today=localDate()}){
   const month=currentMonth||today.slice(0,7);
   const asOf=month<today.slice(0,7)?month+'-31':today;
   const entries=monthlyEntries({txns,ticks,debts,currentMonth:month,today}),marks=ticks[month]||{};
@@ -131,7 +136,7 @@ export function monthSummary({debts=[],income=[],expense=[],ticks={},txns={},sav
   const txnIn=sum(entries.filter(t=>t.type==='in')),txnOut=sum(entries.filter(t=>t.type==='out'));
   const fixedIncome=sum(income),fixedExpense=sum(standaloneExpense);
   const paidDebt=Object.entries(marks).reduce((s,[id,mark])=>{const debt=debts.find(d=>d.id===id);return s+(mark&&typeof mark==='object'?(Number(mark.amount)||0):mark&&debt?paymentAmount(debt):0);},0);
-  const unpaidDebt=debts.reduce((s,d)=>s+(isDebtActive(d,month)&&!d.settled&&!marks[d.id]?paymentAmount(d):0),0);
+  const unpaidDebt=debts.reduce((s,d)=>s+(isPaymentMonth(d,month)&&!d.settled&&!marks[d.id]?paymentAmount(d):0),0);
   const balances=balanceSummary(balanceNotes,walletBase,txns,asOf);
   const remainingExpense=standaloneExpense.reduce((s,p)=>s+planRemaining(p,entries,'out'),0);
   const remainingIncome=income.reduce((s,p)=>s+planRemaining(p,entries,'in'),0);
@@ -142,11 +147,11 @@ export function monthSummary({debts=[],income=[],expense=[],ticks={},txns={},sav
     totalDebtPay:paidDebt+unpaidDebt,paidDebt,unpaidDebt,remainingExpense,remainingIncome,reserved,
     available:balances.total-reserved,accounts:balances.accounts,unassigned,
     balanceTotal:balances.total,savingTotal:sum(savings),
-    debtLeft:debts.filter(d=>isDebtActive(d,month)&&!d.settled).reduce((s,d)=>s+(d.type==='tc'?tcGetDebt(d):Number(d.used)||0),0)};
+    debtLeft:managedDebts.filter(d=>isDebtActive(d,month)&&!d.settled&&(!d.disburseDate||d.disburseDate<=asOf)).reduce((s,d)=>s+(d.type==='tc'?tcGetDebt(d):Number(d.used)||0),0)};
 }
 // Merge independent changes, reject competing edits instead of overwriting.
 // Firestore map field order is not significant; array item order still is.
-function equal(a,b) {
+export function equal(a,b) {
   if(a===b) return true;
   if(!a||!b||typeof a!=='object'||typeof b!=='object') return false;
   if(Array.isArray(a)||Array.isArray(b))

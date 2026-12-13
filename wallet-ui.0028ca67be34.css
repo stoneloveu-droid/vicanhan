@@ -1,0 +1,219 @@
+/* Approved Wallet A and debt date strip. Headline = cash ledger, cards = debt. */
+:root:not([data-theme="light"]):not([data-theme="amoled"]) {
+  --bg:#101216;--surface:#1c1f25;--surface2:#292d34;--text:#f6f7f9;
+  --sub:#abb3bf;--border:#ffffff17;--soft-accent:#203b33;
+  --green:#81dcb8;--red:#ff9e94;--blue:#a7c6f9;--shadow:none;
+}
+:root:not([data-theme="light"]):is([data-accent="green"],:not([data-accent])){--accent:#81e1bc;--accent-ink:#0a3022}
+:root[data-theme=light]{
+  --bg:#f4f5f8;--surface:#fff;--surface2:#e9edf2;--text:#171b21;
+  --sub:#586372;--border:#18263b16;--soft-accent:#e3f4ee;
+  --green:#137451;--red:#b53737;--blue:#325f9b;--shadow:none;
+}
+:root[data-theme=light]:is([data-accent=green],:not([data-accent])){--accent:#09684e}
+html,body{font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+:is(#page-home,#page-paid,#page-txn,#page-report,#page-settings) .page-header{
+  min-height:0;padding:calc(var(--safe-t) + 16px) 16px 12px;
+}
+:is(#page-home,#page-paid,#page-txn,#page-report,#page-settings) .ph-title{
+  font-size:clamp(21px,6.1vw,24px);font-weight:680;line-height:1.2;letter-spacing:-.75px;
+}
+:is(#page-home,#page-paid,#page-txn) .ph-sub{margin-top:3px;font-size:12px;line-height:1.4}
+.month-chip,.icon-btn,.mnav-btn,.fin-fixed-btn{border-color:transparent;border-radius:13px}
+.month-chip,.fin-fixed-btn{font-size:12px;font-weight:580}
+.wallet-balance-card,.dashboard-flow>div,#page-home .dashboard-budget,.dashboard-shortcuts>button,
+.dashboard-details,.remaining-details,.wa-panel,.prog-card,.dcard,.transaction-summary,.txn-list,
+.user-card,.sett-list,.save-hist,.tools-intro{border:0;border-radius:16px;box-shadow:none}
+.note-link,.sec-see-all,.debt-toolbar button{font-size:13px;font-weight:550}
+.wa-section h2,.sec-hdr{font-size:17px;font-weight:650;letter-spacing:-.4px}
+.msheet,.mpsheet{border:0}
+.mhandle{background:var(--sub);opacity:.38}
+.mbtn{font-size:14px}
+.modal-bg{background:#080c175e;backdrop-filter:blur(3px)}
+/* Keep the cash headline dominant; card identity lives in the bank marks. */
+#page-home .header-eyebrow{display:none}
+#page-home .home-grid{--wa-pad:16px;padding-inline:var(--wa-pad)}
+#page-home .wallet-card{background:transparent;color:var(--text);border:0;box-shadow:none;margin:0;padding:0;min-height:0;overflow:visible;border-radius:0}
+#page-home .wallet-card::after{display:none}
+#page-home .wc-top{justify-content:flex-start;gap:2px;margin:0;min-height:44px}
+#page-home .wc-label{font-size:13px;color:var(--sub);font-weight:550}
+#page-home .status-spark{display:none}
+#page-home .wc-eye{border:0;background:transparent;display:inline-flex;align-items:center;color:var(--sub)}
+#page-home .wc-eye[aria-label="Hiện số tiền"]::after{content:'';width:22px;height:2px;border-radius:1px;background:currentColor;transform:rotate(45deg);position:absolute}
+#page-home .wc-amount{font-size:clamp(32px,10vw,44px);color:var(--text);font-weight:700;line-height:1.13;letter-spacing:-1.65px;overflow-wrap:anywhere}
+#page-home .wallet-actions{gap:13px;border:0;padding:0;margin:0 0 0 auto;flex-shrink:0}
+#page-home .wallet-actions button{color:var(--accent);font-size:12px}
+#page-home .wallet-actions .notebook-add{min-height:44px;white-space:nowrap}
+#page-home .wc-caption{margin:3px 0 0;font-size:12px;color:var(--sub)}
+.wa-subtotals{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:8px 0 15px;color:var(--sub);font-size:12px}
+.wa-subtotals strong{font-weight:600;color:var(--text)}
+.wa-subtotals span+span{border-left:1px solid var(--border);padding-left:10px}
+.wa-rail{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--wa-pad);margin:0 calc(-1 * var(--wa-pad));padding:1px var(--wa-pad) 9px;scrollbar-width:none}
+.wa-rail::-webkit-scrollbar{display:none}
+.wa-plastic{position:relative;isolation:isolate;overflow:hidden;flex:0 0 68%;min-width:0;min-height:128px;padding:14px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;scroll-snap-align:start;border-radius:17px;color:var(--text);border:0;background:var(--surface);background:color-mix(in srgb,var(--wa-light) 19%,var(--surface))}
+[data-theme=light] .wa-plastic{background:color-mix(in srgb,var(--wa-light) 12%,var(--surface))}
+[data-theme=light] .wa-wave path{stroke:var(--wa-shade)}
+.wa-wave{opacity:.32;position:absolute;width:100%;height:100%;inset:0;z-index:-1;pointer-events:none}
+.wa-brand{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:650;margin-bottom:auto;padding-bottom:11px;max-width:100%}
+.wa-brand>span:last-child{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wa-caption{font-size:12px;font-weight:500;color:var(--text);opacity:.76}
+.wa-plastic strong{font-size:clamp(19px,5.35vw,23px);line-height:1.2;letter-spacing:-.65px;overflow-wrap:anywhere;max-width:100%}
+.wa-icon{display:inline-block;vertical-align:middle;width:21px;height:21px;flex:none}
+.wa-mark,.wa-kind{display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;background:var(--surface2);border-radius:14px;overflow:hidden}
+.wa-mark>svg{width:100%;height:100%}
+.wa-plastic .wa-mark{width:35px;height:35px;flex-basis:35px;border-radius:12px}
+.wa-dots{display:flex;align-items:center;justify-content:center;height:10px;gap:5px;overflow:hidden}
+.wa-dots i{width:5px;height:4px;border-radius:4px;background:var(--sub);opacity:.5;transition:width .16s ease}
+.wa-dots i.active{width:17px;background:var(--accent);opacity:1}
+#page-home .quick-actions{margin:12px 0 10px;gap:0;background:var(--surface);border-radius:15px}
+#page-home .quick-action+.quick-action{position:relative}
+#page-home .quick-action+.quick-action:before{content:"";position:absolute;left:0;top:27%;bottom:27%;width:1px;background:var(--border)}
+#page-home .quick-action{background:transparent;border:0;border-radius:15px;min-height:51px;box-shadow:none;gap:6px;font-size:13px;font-weight:550}
+#page-home .quick-action b{width:20px;height:20px;background:none}
+.wa-section,.wa-controls,.wa-detail-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wa-section{margin:6px 0 3px;min-height:40px}
+.wa-section h2{margin:0;color:var(--text);line-height:1.2}
+.wa-detail-title{justify-content:flex-start;margin-bottom:8px;font-size:17px;font-weight:650;overflow-wrap:anywhere}
+.wa-panel{background:var(--surface);overflow:hidden;padding:0 14px}
+.wa-row{display:flex;align-items:center;width:100%;background:none;gap:10px;min-height:65px;text-align:left;padding:10px 0;color:var(--text);border:0}
+.wa-row+.wa-row,.wa-panel details{border-top:1px solid var(--border)}
+.wa-row>.wa-icon{width:16px;height:16px;color:var(--sub)}
+.wa-info{display:grid;gap:3px;flex:1;min-width:0;overflow-wrap:anywhere}
+.wa-info strong,.wa-value{font-size:14px;line-height:1.32;letter-spacing:-.18px;font-weight:600}
+.wa-info small{color:var(--sub);font-size:12px}
+.wa-value{overflow-wrap:anywhere;max-width:43%;text-align:right}
+.wa-row .is-paid{color:var(--green)}
+.wa-row .is-due{color:var(--red)}
+#wa-recent .wa-row{min-height:60px;padding:9px 0}
+#wa-history,#wa-bills{margin-bottom:12px}
+#wa-calendar{margin:0 16px 12px}
+#wa-calendar .wa-section{margin-top:0}
+.wa-controls{gap:0}
+.wa-controls button,.wa-empty,.wa-panel summary{cursor:pointer;background:none;border:0;color:var(--accent);display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;font-size:13px;font-weight:600}
+.wa-empty{width:100%;padding:6px}
+.wa-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-bottom:10px}
+.wa-day{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:0;border-radius:15px;background:none;font-size:12px;color:var(--sub)}
+.wa-day strong{color:var(--text);font-size:17px}
+.wa-day[aria-current="date"] strong{text-decoration:underline;text-underline-offset:3px}
+.wa-day i{width:5px;height:5px;border-radius:50%;background:transparent}
+.wa-day[data-status=overdue] i{background:var(--red)}
+.wa-day[data-status=unpaid] i{background:var(--orange)}
+.wa-day[data-status=paid] i{background:var(--green)}
+.wa-day[aria-pressed=true],.wa-day[aria-pressed=true] strong{color:var(--accent-ink);background:var(--accent)}
+.wa-day[aria-pressed=true]:not([data-status=empty]) i{background:var(--accent-ink)}
+.wa-day-list{max-width:100%}
+#page-paid .dcard-top .wa-mark{width:38px;height:38px;flex-basis:38px}
+#page-paid .d-right{max-width:43%;min-width:0}
+#page-paid .d-right .d-amt{overflow-wrap:anywhere;white-space:normal}
+@media(max-width:379px){
+ #page-home .home-grid{--wa-pad:13px}
+ #page-home .page-header,#page-paid .page-header{padding-inline:14px}
+ #page-home .ph-title{font-size:20px}
+ #page-home .quick-action{font-size:11px;gap:4px;padding-inline:4px}
+ #page-home .wallet-actions{gap:7px}
+ #page-home .wallet-actions button{font-size:11px}
+ #page-home .wc-label{font-size:12px}
+ .wa-subtotals{font-size:11px;gap:6px}
+ .wa-subtotals span+span{padding-left:6px}
+ .wa-plastic{flex-basis:73%;padding:13px 14px;min-height:122px}
+ .wa-mark,.wa-kind,#page-paid .dcard-top .wa-mark{width:32px;height:32px;border-radius:11px;flex-basis:32px}
+ .wa-row{gap:7px}.wa-info strong,.wa-value{font-size:13px}
+ .wa-panel{padding-inline:11px}
+ #wa-calendar{margin-inline:11px}
+ .wa-section h2{font-size:16px}
+ .wa-controls button{font-size:12px;min-width:40px}
+ .wa-controls button .wa-icon{width:17px}
+}
+@media(min-width:1024px){
+ #page-home .home-grid{--wa-pad:24px}
+ :is(#page-home,#page-paid,#page-txn,#page-report,#page-settings) .page-header{padding:28px 24px 19px}
+ :is(#page-home,#page-paid,#page-txn,#page-report,#page-settings) .ph-title{font-size:28px}
+ .wa-rail{margin-inline:0;padding-inline:0;scroll-padding-inline:0}
+ .wa-plastic{flex-basis:74%}
+ #wa-calendar{margin-inline:24px}
+}
+/* Monthly debt, ledger and history use the same quieter row rhythm. */
+.wa-day{border-radius:13px}
+.prog-card{padding:16px;gap:15px}
+.pci-row{margin-bottom:7px;gap:5px;flex-wrap:wrap}
+.pci-row:last-child{margin-bottom:0}
+.pci-row span:first-child,.pci-val{font-size:12px}
+.pci-title{font-size:14px;margin-bottom:12px}
+.debt-toolbar{margin-top:8px;font-size:13px}
+.seg2-wrap{padding-block:5px}
+.seg2{border:0}
+.seg2-btn{min-height:44px;font-size:13px}
+.debt-note{margin:7px 16px}
+.slabel,.sett-sec-lbl{padding:16px 16px 9px;font-size:11px;letter-spacing:.7px}
+.dcard-top{padding-block:12px;min-height:81px}
+.d-name,.txn-name,.txn-amount,.save-row-name{font-size:14px;letter-spacing:-.16px;font-weight:580}
+.month-nav{padding-block:2px 12px}
+.mnav-label{font-size:16px}
+.transaction-summary>div{padding:15px 12px}
+.transaction-summary span{font-size:12px;margin-bottom:7px}
+.transaction-summary strong{font-size:clamp(12px,3.8vw,19px)}
+#page-txn .sec-hdr{padding-block:12px 10px}
+#txn-search::placeholder{color:var(--sub);opacity:1}
+.txn-row{padding-block:13px}
+.txn-account-note,.txn-date,.save-row-date{font-size:11px;font-weight:450}
+.txn-act.in,.txn-act.out{box-shadow:none;border:0;backdrop-filter:none;font-size:15px}
+
+/* Tools and settings: one surface per group, no nested frames. */
+.tools-intro{padding:17px 18px;margin:3px 16px 12px;background:var(--surface)}
+.tools-intro h2{font-size:21px;letter-spacing:-.55px;line-height:1.2;margin:8px 0}
+.tools-intro p{line-height:1.55}
+.tools-decoration{opacity:.055}
+#page-report .sec-hdr{padding-block:7px}
+#page-report .notebook-hint{margin:0 16px 10px;line-height:1.55}
+#page-report .save-hist{margin-inline:16px;padding:0 14px;gap:0}
+#page-report .save-row{border:0;border-radius:0;padding:10px 0}
+#page-report .save-row+.save-row{border-top:1px solid var(--border)}
+#page-report .add-row{background:var(--surface);border:0;font-size:13px;font-weight:550}
+#page-report>.scroll>.sett-list{gap:10px}
+#page-report>.scroll>.sett-list>.sett-row{border:0;min-height:134px;padding:14px;gap:11px;border-radius:16px}
+#page-report>.scroll>.sett-list>.sett-row:last-child{min-height:83px}
+#page-report .sett-row .sr-chev{top:20px}
+#page-report .sr-lbl{margin-bottom:4px}
+#page-report .sr-val{line-height:1.45;font-weight:450}
+.user-card{margin-top:4px;padding:16px;gap:12px}
+.uc-ava{border:0;border-radius:15px}
+.sett-row{padding:15px 16px}
+.sr-lbl{font-size:14px;font-weight:570;letter-spacing:-.12px}
+.sr-val,.uc-email,.management-link small{font-size:12px;font-weight:450}
+.management-link small{margin-top:4px}
+#nav-debt-badge{background:#bd423c!important;color:white!important;font-weight:650!important}
+@media(max-width:1023px){
+ .bnav{border-radius:0;box-shadow:none;backdrop-filter:none}
+ .ni-ico svg{width:22px;height:22px}
+ .ni-lbl{font-size:11px;letter-spacing:-.12px}
+ .ni.active .ni-ico{background:transparent}
+ .ni.active .ni-lbl{color:var(--accent);font-weight:650}
+ #nav-txn .ni-ico{border-radius:12px}
+}
+@media(min-width:1024px){
+ .ni-lbl{font-size:14px}
+ .nav-brand small,.nav-footer p{font-size:11px}
+ .nav-section-label{font-size:9px}
+ .transaction-summary strong{font-size:23px}
+ .transaction-summary>div{padding:20px}
+ #page-report>.scroll>.sett-list>.sett-row{padding:18px}
+}
+@media(max-width:379px){
+ .month-chip,.fin-fixed-btn,.pci-row span:first-child,.pci-val,.transaction-summary span{font-size:11px}
+ .prog-card{gap:9px;padding:13px}
+ .prog-circ-wrap,.circ-svg{width:60px;height:60px}
+ .pci-title{font-size:13px}
+ .transaction-summary>div{padding:13px 8px}
+ .d-name,.txn-name,.txn-amount,.sr-lbl{font-size:13px}
+ .sr-val,.uc-email,.management-link small{font-size:11px}
+ .ni-lbl{font-size:10px}
+ .debt-toolbar,.debt-toolbar button{font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=off]) :is(.wa-day,.wa-row,.wa-plastic){transition:transform .15s ease,background-color .18s ease}
+ html:not([data-motion=off]) :is(.wa-day,.wa-row,.wa-plastic):active{transform:scale(.975)}
+ html:not([data-motion=off]) #page-home.active .overview-primary>.quick-actions,
+ html:not([data-motion=off]) .wa-day-list{animation:wa-enter .18s ease-out both}
+ html:not([data-motion=off]) #page-home.active #wa-bills{animation:wa-enter .2s .02s ease-out both}
+}
+@keyframes wa-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}

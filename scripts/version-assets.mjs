@@ -7,12 +7,18 @@ import path from 'node:path';
 // content-derived URL version, including the complete ES module dependency tree.
 const root=fileURLToPath(new URL('../',import.meta.url));
 const names=(await readdir(root)).filter(name=>name==='index.html'||/\.(?:js|css)$/.test(name)).sort();
-const sources=await Promise.all(names.map(async name=>({name,text:await readFile(path.join(root,name),'utf8')})));
-const canonical=text=>text.replace(/\?v=[a-f0-9]{12}(?=['"])/g,'');
+// The wallet theme can be released independently via a content-addressed stylesheet.
+const walletStyle=/^wallet-ui\.([a-f0-9]{12})\.css$/;
+for(const name of names.filter(n=>walletStyle.test(n))){
+  const sha=createHash('sha256').update(await readFile(path.join(root,name))).digest('hex').slice(0,12);
+  if(walletStyle.exec(name)[1]!==sha)throw Error('Wallet stylesheet fingerprint does not match '+name);
+}
+const sources=await Promise.all(names.filter(n=>!walletStyle.test(n)).map(async name=>({name,text:await readFile(path.join(root,name),'utf8')})));
+const canonical=text=>text.replace(/\?v=[a-f0-9]{12}(?=['"])/g,'').replace(/wallet-ui\.[a-f0-9]{12}\.css/g,'wallet-ui.css');
 const hash=createHash('sha256');
 for(const {name,text} of sources)hash.update(name+'\0'+canonical(text)+'\0');
 const version=hash.digest('hex').slice(0,12);
-const references=/(['"])((?:\.\/)?[\w-]+\.(?:js|css))(?:\?v=[a-f0-9]{12})?\1/g;
+const references=/(['"])((?:\.\/)?[\w.-]+\.(?:js|css))(?:\?v=[a-f0-9]{12})?\1/g;
 const assets=new Set(names.filter(name=>name!=='index.html'));
 const stale=[];
 for(const {name,text} of sources){

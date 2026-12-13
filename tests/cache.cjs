@@ -8,7 +8,9 @@ const path=require('node:path');
 // The next navigation must request an entirely versioned, coherent release.
 (async()=>{
   const root=path.join(__dirname,'..');
-  const assets=(await fs.readdir(root)).filter(name=>/\.(js|css)$/.test(name));
+  const html=await fs.readFile(path.join(root,'index.html'),'utf8');
+  // Older versioned styles are kept for old HTML; prime only styles used by this release.
+  const assets=(await fs.readdir(root)).filter(name=>/\.js$/.test(name)||(/\.css$/.test(name)&&html.includes('"'+name+'?v=')));
   const requests=[];
   const server=http.createServer(async(req,res)=>{
     const url=new URL(req.url,'http://localhost');

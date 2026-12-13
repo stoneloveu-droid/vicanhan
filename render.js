@@ -1,5 +1,6 @@
-import { renderBalanceBook } from './notebook-ui.js?v=8252305ef3e2';
-import { filterTransactions, isDebtActive, dueDate, isRecurringPlan, monthlyEntries, planRemaining, monthSummary, paymentAmount, escapeHTML, balanceSummary, balanceEntries, recordedEntries, localDate } from './finance.js?v=8252305ef3e2';
+import { bankMark, renderWalletDeck, renderDebtCalendar } from './wallet-ui.js?v=303a6507b01b';
+import { renderBalanceBook } from './notebook-ui.js?v=303a6507b01b';
+import { filterTransactions, isDebtActive, dueDate, isRecurringPlan, monthlyEntries, planRemaining, monthSummary, paymentAmount, escapeHTML, balanceSummary, balanceEntries, recordedEntries, localDate } from './finance.js?v=303a6507b01b';
 // ── render.js ─────────────────────────────────────────────────
 // Tất cả hàm render UI: home, paid, cards, txn, settings,
 // tools, report, charts
@@ -7,8 +8,8 @@ import { filterTransactions, isDebtActive, dueDate, isRecurringPlan, monthlyEntr
 // ─────────────────────────────────────────────────────────────
 
 import { fmt, fmtNoUnit, getML,
-         tcGetMonthly, tcGetDebt, tcCurrentPayment, tcTotalInterest } from "./calc.js?v=8252305ef3e2";
-import { setInputFmt, showToast, setTheme } from "./ui-utils.js?v=8252305ef3e2";
+         tcGetMonthly, tcGetDebt, tcCurrentPayment, tcTotalInterest } from "./calc.js?v=303a6507b01b";
+import { setInputFmt, showToast, setTheme } from "./ui-utils.js?v=303a6507b01b";
 
 // ── SECTION / CARD HELPERS ────────────────────────────────────
 function addSec(list,txt){
@@ -26,17 +27,9 @@ function debtMeta(d){
   return `${escapeHTML(d.note||'')} · Ngày ${d.payDay||'—'}`;
 }
 
-// Bank color/abbr maps
-const BANK_COLORS={'tp':'#B91C1C','ocb':'#D97706','vp-td':'#0369A1','shin-td':'#7C3AED',
-  'vp-tc':'#0369A1','shin-tc':'#7C3AED','hsbc':'#B91C1C','vib1':'#059669','vib2':'#059669'};
-const BANK_ABBR={'tp':'TP','ocb':'OCB','vp-td':'VP','shin-td':'SH','vp-tc':'VP','shin-tc':'SH','hsbc':'HS','vib1':'VIB','vib2':'VIB'};
-
 export function addCard2(wrap,d,ms,currentMonth){
   const paid=!!ms[d.id], settled=!!d.settled;
   const monthly=paymentAmount(d,ms[d.id]);
-  const bg=BANK_COLORS[d.id]||'#374151';
-  const abbr=escapeHTML(BANK_ABBR[d.id]||(d.name.slice(0,2).toUpperCase()));
-
   let sub='';
   if(d.type==='tc'&&d.totalTerm){
     const pct=Math.round((d.curTerm||0)/d.totalTerm*100);
@@ -102,7 +95,7 @@ export function addCard2(wrap,d,ms,currentMonth){
   div.dataset.debtId=d.id;
   div.innerHTML=`
     <div class="dcard-top" onclick="tapTop('${d.id}')">
-      <div class="bank-ico" style="background:${bg}">${abbr}</div>
+      ${bankMark(d)}
       <div class="d-info">
         <div class="d-name">${escapeHTML(d.name)}${settled?'<span class="settled-tag">Tất toán</span>':''}</div>
         <div class="d-sub">${sub}</div>
@@ -145,6 +138,7 @@ export function renderHome(state){
   set('hero-paid-planned',walletHidden?'••••••':fmt(summary.paidPlanned));
   set('hero-balance',walletHidden?'••••••':fmt(balanceSummary(state.balanceNotes,state.walletBase,state.txns).total));
   set('wallet-balance-status',state.automation?.enabled?'Theo sổ và lịch tự động đến hôm nay':'Theo ghi chép đến hôm nay');
+  renderWalletDeck(state,summary);
   const remainingList=document.getElementById('remaining-items');
   if(remainingList){
     remainingList.replaceChildren();
@@ -200,6 +194,7 @@ export function renderPaid(state){
   if(el('badge-unpaid')) el('badge-unpaid').textContent=unpaidCount;
   if(el('badge-paid2'))  el('badge-paid2').textContent=paidCount;
 
+  renderDebtCalendar(state);
   renderCards({debts, ticks, currentMonth, currentFilter});
 }
 

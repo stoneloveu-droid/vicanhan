@@ -72,7 +72,7 @@ accessibleControls();
 let swipe=null;
 const tabs=['home','paid','txn','report','settings'];
 document.addEventListener('pointerdown',e=>{
- if(!e.target.closest('.page.active>.scroll')||e.target.closest('button,input,select,textarea,canvas,[onclick],.drag-handle'))return;
+ if(!e.target.closest('.page.active>.scroll')||e.target.closest('button,input,select,textarea,canvas,[onclick],.drag-handle,.wa-rail,#wa-calendar'))return;
  swipe={x:e.clientX,y:e.clientY,page:document.body.dataset.page};
 },{passive:true});
 document.addEventListener('pointerup',e=>{

@@ -35,7 +35,7 @@ const fs=require('node:fs');
     await page.selectOption('#txn-type-filter','in');
     await page.fill('#txn-search','luong');
     assert(await page.locator('#txn-list').innerText().then(text=>text.includes('Lương')));
-    await page.getByRole('button',{name:'Xem tất cả',exact:true}).click();
+    assert.equal(await page.locator('#txn-show-all').isVisible(),false,'Filtered matches are already visible; no redundant expand control');
     assert.equal(await page.locator('#txn-list .txn-icon-red').count(),0);
     await page.evaluate(()=>openTxnModalType('in'));
     await page.fill('#txn-name','Lương bổ sung');

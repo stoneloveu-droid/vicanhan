@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const origin='https://wallet-demo.invalid';
-const files=new Set(['index.html','style.css','aurora.css','icon.png','app.js','render.js','data-schema.js','finance.js','backup.js','calc.js','schedule.js','ui-utils.js','experience.js','notebook-ui.js','firebase.js']);
+const files=new Set(['index.html','style.css','aurora.css','icon.png','app.js','render.js','data-schema.js','finance.js','backup.js','calc.js','schedule.js','ui-utils.js','experience.js','notebook-ui.js','wallet-ui.css','wallet-ui.js','card-mode.css','card-mode.js','card-math.js','firebase.js']);
 (async()=>{
  const browser=await chromium.launch({headless:true});
  try{

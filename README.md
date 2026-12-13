@@ -23,6 +23,15 @@
 - Tiết kiệm là ghi chú riêng. Lịch sử chuyển tiền nội bộ vẫn được giữ; không tạo chuyển tiền mới.
 - Thanh toán nợ ghi chi, cập nhật tài khoản và kỳ vay cùng một lần; hoàn tác khôi phục các thay đổi đó.
 
+## Cách tính nợ thẻ
+
+Trong **Nợ → Chi tiết thẻ → Đổi cách tính**, so sánh hai phương án trên toàn bộ dư nợ đang theo dõi:
+
+- **Đáo hạn:** nhập phí mỗi tháng; dư nợ gốc giữ nguyên trong bảng dự tính.
+- **Trả góp:** nhập số kỳ và tổng phí; bảng cho biết gốc, phí, tiền cần trả và dư nợ gốc sau mỗi kỳ.
+
+Đây là phép tính riêng, không thay đổi số tiền đã ghi trong ví, lịch tự động hoặc điều khoản của ngân hàng. Các biểu tượng ngân hàng trong giao diện là huy hiệu nhận diện của Ví, không thể hiện kết nối với ngân hàng.
+
 ## Dữ liệu và đồng bộ
 
 `data-schema.js` chuẩn hóa dữ liệu lưu trữ tại đầu vào. Dấu thanh toán được chuyển thành giao dịch có mã ổn định; ghi chú tiết kiệm được đưa về danh sách ghi chú. Chuẩn hóa lặp lại không sinh bản trùng, không tự gán tài khoản hoặc trừ lại số dư. Các màn hình chỉ dùng một mô hình giao dịch, không có phân loại theo phiên bản.

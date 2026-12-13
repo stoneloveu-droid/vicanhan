@@ -1,29 +1,28 @@
-import { bankMark } from './wallet-ui.js?v=303a6507b01b';
-import { MAX_FILE_BYTES, writeBackup, readBackup } from './backup.js?v=303a6507b01b';
-import { applySchedule, scheduleKey } from './schedule.js?v=303a6507b01b';
-import { normalizeData } from './data-schema.js?v=303a6507b01b';
+import { bankMark } from './wallet-ui.js?v=ee81ce357fb5';
+import { MAX_FILE_BYTES, writeBackup, readBackup } from './backup.js?v=ee81ce357fb5';
+import { applySchedule, scheduleKey } from './schedule.js?v=ee81ce357fb5';
+import { normalizeData } from './data-schema.js?v=ee81ce357fb5';
 // ── app.js ────────────────────────────────────────────────────
 // State trung tâm, Firebase sync, auth, business logic,
 // tất cả window.* event handlers
 // ─────────────────────────────────────────────────────────────
 
-import { equal, isPaymentMonth, isDebtActive, recurringForMonth, plansForMonth, isRecurringPlan, changePlan, monthlyEntries, balanceSummary, accountEntries, planRemaining, monthSummary, paymentAmount, mergeState, escapeHTML, localDate, balanceEntries, recordedEntries } from './finance.js?v=303a6507b01b';
-import './experience.js?v=303a6507b01b';
-import { renderBalanceBook } from './notebook-ui.js?v=303a6507b01b';
+import { equal, isPaymentMonth, isDebtActive, recurringForMonth, plansForMonth, isRecurringPlan, changePlan, monthlyEntries, balanceSummary, accountEntries, planRemaining, monthSummary, paymentAmount, mergeState, escapeHTML, localDate, balanceEntries, recordedEntries } from './finance.js?v=ee81ce357fb5';
+import './experience.js?v=ee81ce357fb5';
+import { renderBalanceBook } from './notebook-ui.js?v=ee81ce357fb5';
 import { auth, db, doc, onSnapshot, runTransaction, getDoc, linkWithPopup,
          GoogleAuthProvider, signInWithPopup, signInAnonymously,
-         onAuthStateChanged, signOut } from "./firebase.js?v=303a6507b01b";
+         onAuthStateChanged, signOut } from "./firebase.js?v=ee81ce357fb5";
 import { fmt, fmtNoUnit, getML,
          tcCurrentPayment, tcBalance, tcGetMonthly, tcGetDebt,
-         tcTotalInterest, tcPaymentAtTerm, tcScheduleTable } from "./calc.js?v=303a6507b01b";
+         tcTotalInterest, tcPaymentAtTerm, tcScheduleTable } from "./calc.js?v=ee81ce357fb5";
 import { fmtInput, getInputVal, setInputFmt,
          showToast, confirmAction, setSyncBadge,
          initTheme, setTheme, getCurrentTheme, initAccent,
-         setOnPickMonth } from "./ui-utils.js?v=303a6507b01b";
+         setOnPickMonth } from "./ui-utils.js?v=ee81ce357fb5";
 import { renderHome, renderPaid, renderCards, renderTxnPage,
          renderSavingList, renderSettings, renderTools, renderSchedule,
-         renderReport, renderLoanBookList, renderAnalyze } from "./render.js?v=303a6507b01b";
-import { appendCardMode, resetCardModes } from "./card-mode.js?v=303a6507b01b";
+         renderReport, renderLoanBookList, renderAnalyze } from "./render.js?v=ee81ce357fb5";
 
 // ── DEFAULTS ─────────────────────────────────────────────────
 const DEF_DEBTS = [];
@@ -186,7 +185,7 @@ onAuthStateChanged(auth,async(user)=>{
   const overlay =document.getElementById('loading-overlay');
   const authPage=document.getElementById('auth-page');
   const bnav    =document.getElementById('bnav');
-  if(uid!==user?.uid){edits.clear();resetCardModes();}
+  if(uid!==user?.uid)edits.clear();
   if(user){
     if(uid!==user.uid){applyData(emptyData());baseline=null;loaded=false;window._onboardingDone=false;}
     uid=user.uid;
@@ -396,12 +395,6 @@ window.tapTop=function(id){
       ${d.note?`<div style="margin-top:4px;font-size:12px;color:var(--sub);font-weight:600">📝 ${escapeHTML(d.note)}</div>`:''}
       `;
   }
-  if(d.type==='td')appendCardMode(content,id,()=>{
-    const card=debts.find(x=>x.id===id&&x.type==='td');
-    if(!card)return null;
-    const {name,used,monthly,payDay}=card;
-    return {name,used,monthly,payDay,paid:!!ticks[localDate().slice(0,7)]?.[id]};
-  });
   const paymentButton=document.createElement('button');paymentButton.className='note-link';paymentButton.textContent=paid?'Hoàn tác thanh toán':'Đánh dấu đã trả';paymentButton.onclick=()=>{window.closeModal('modal-debt-detail');window.tapCheck(id);};content.appendChild(paymentButton);
   document.getElementById('modal-debt-detail').classList.add('open');
 };

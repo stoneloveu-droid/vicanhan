@@ -1,31 +1,31 @@
-import { cardBanks, isBankCode, automaticCardName, cardDisplayName, cardMode, validRollover, feeRate } from './bank-catalog.js?v=3f10d76c3c97';
-import { bankMark, identity } from './wallet-ui.js?v=3f10d76c3c97';
-import { changeCardPlan, assertPlanLedger, projectCardPlans } from './card-math.js?v=3f10d76c3c97';
-import { attachPlanEntry, clearPlanSheet } from './card-plan.js?v=3f10d76c3c97';
-import { MAX_FILE_BYTES, writeBackup, readBackup } from './backup.js?v=3f10d76c3c97';
-import { applySchedule, scheduleKey } from './schedule.js?v=3f10d76c3c97';
-import { normalizeData } from './data-schema.js?v=3f10d76c3c97';
+import { cardBanks, isBankCode, automaticCardName, cardDisplayName, cardMode, validRollover, feeRate } from './bank-catalog.js?v=d260ae991c80';
+import { bankMark, identity } from './wallet-ui.js?v=d260ae991c80';
+import { changeCardPlan, assertPlanLedger, projectCardPlans } from './card-math.js?v=d260ae991c80';
+import { attachPlanEntry, clearPlanSheet } from './card-plan.js?v=d260ae991c80';
+import { MAX_FILE_BYTES, writeBackup, readBackup } from './backup.js?v=d260ae991c80';
+import { applySchedule, scheduleKey } from './schedule.js?v=d260ae991c80';
+import { normalizeData } from './data-schema.js?v=d260ae991c80';
 // ── app.js ────────────────────────────────────────────────────
 // State trung tâm, Firebase sync, auth, business logic,
 // tất cả window.* event handlers
 // ─────────────────────────────────────────────────────────────
 
-import { equal, isPaymentMonth, isDebtActive, recurringForMonth, plansForMonth, isRecurringPlan, changePlan, monthlyEntries, balanceSummary, accountEntries, planRemaining, monthSummary, paymentAmount, mergeState, escapeHTML, localDate, balanceEntries, recordedEntries } from './finance.js?v=3f10d76c3c97';
-import './experience.js?v=3f10d76c3c97';
-import { renderBalanceBook } from './notebook-ui.js?v=3f10d76c3c97';
+import { equal, isPaymentMonth, isDebtActive, recurringForMonth, plansForMonth, isRecurringPlan, changePlan, monthlyEntries, balanceSummary, accountEntries, planRemaining, monthSummary, paymentAmount, mergeState, escapeHTML, localDate, balanceEntries, recordedEntries } from './finance.js?v=d260ae991c80';
+import './experience.js?v=d260ae991c80';
+import { renderBalanceBook } from './notebook-ui.js?v=d260ae991c80';
 import { auth, db, doc, onSnapshot, runTransaction, getDoc, linkWithPopup,
          GoogleAuthProvider, signInWithPopup, signInAnonymously,
-         onAuthStateChanged, signOut } from "./firebase.js?v=3f10d76c3c97";
+         onAuthStateChanged, signOut } from "./firebase.js?v=d260ae991c80";
 import { fmt, fmtNoUnit, getML,
          tcCurrentPayment, tcBalance, tcGetMonthly, tcGetDebt,
-         tcTotalInterest, tcPaymentAtTerm, tcScheduleTable } from "./calc.js?v=3f10d76c3c97";
+         tcTotalInterest, tcPaymentAtTerm, tcScheduleTable } from "./calc.js?v=d260ae991c80";
 import { fmtInput, getInputVal, setInputFmt,
          showToast, confirmAction, setSyncBadge,
          initTheme, setTheme, getCurrentTheme, initAccent,
-         setOnPickMonth } from "./ui-utils.js?v=3f10d76c3c97";
+         setOnPickMonth } from "./ui-utils.js?v=d260ae991c80";
 import { renderHome, renderPaid, renderCards, renderTxnPage,
          renderSavingList, renderSettings, renderTools, renderSchedule,
-         renderReport, renderLoanBookList, renderAnalyze } from "./render.js?v=3f10d76c3c97";
+         renderReport, renderLoanBookList, renderAnalyze } from "./render.js?v=d260ae991c80";
 
 // ── DEFAULTS ─────────────────────────────────────────────────
 const DEF_DEBTS = [];
@@ -326,11 +326,12 @@ window.switchPage=function(name){
   if(name==='paid'){if(currentMonth!==localDate().slice(0,7))showToast('Đang mở các khoản nợ của tháng hiện tại');currentMonth=localDate().slice(0,7);syncMonthForPicker();}
   currentPage = name;document.body.dataset.page=name;
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.ni').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(b=>{b.classList.remove('active');b.removeAttribute('aria-current');});
   document.getElementById('page-'+name)?.classList.add('active');
   // nav highlight: tool sub-pages → highlight report tab
   const navName=['tool-loanbook','tool-interest','tool-saving-calc','tool-schedule','tool-analyze'].includes(name)?'report':['monthly','month-report'].includes(name)?'txn':name==='finance'?'settings':name;
-  document.getElementById('nav-'+navName)?.classList.add('active');
+  const activeNav=document.getElementById('nav-'+navName);
+  activeNav?.classList.add('active');activeNav?.setAttribute('aria-current','page');
   openDetail=null;showAllTxnsFlag=false;
   // Reset txn search khi rời tab
   txnSearch='';txnTypeFilter='all';

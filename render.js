@@ -1,9 +1,9 @@
-import { badge, entryGlyph, glyph } from './entry-icons.js?v=3f10d76c3c97';
-import { cardMode, cardDisplayName, feeRate } from './bank-catalog.js?v=3f10d76c3c97';
-import { installmentRows } from './card-math.js?v=3f10d76c3c97';
-import { bankMark, renderWalletDeck, renderDebtCalendar } from './wallet-ui.js?v=3f10d76c3c97';
-import { renderBalanceBook } from './notebook-ui.js?v=3f10d76c3c97';
-import { filterTransactions, isDebtActive, dueDate, isRecurringPlan, monthlyEntries, planRemaining, monthSummary, paymentAmount, escapeHTML, balanceSummary, balanceEntries, recordedEntries, localDate } from './finance.js?v=3f10d76c3c97';
+import { badge, entryGlyph, glyph } from './entry-icons.js?v=d260ae991c80';
+import { cardMode, cardDisplayName, feeRate } from './bank-catalog.js?v=d260ae991c80';
+import { installmentRows } from './card-math.js?v=d260ae991c80';
+import { bankMark, renderWalletDeck, renderDebtCalendar } from './wallet-ui.js?v=d260ae991c80';
+import { renderBalanceBook } from './notebook-ui.js?v=d260ae991c80';
+import { filterTransactions, isDebtActive, dueDate, isRecurringPlan, monthlyEntries, planRemaining, monthSummary, paymentAmount, escapeHTML, balanceSummary, balanceEntries, recordedEntries, localDate } from './finance.js?v=d260ae991c80';
 // ── render.js ─────────────────────────────────────────────────
 // Tất cả hàm render UI: home, paid, cards, txn, settings,
 // tools, report, charts
@@ -11,8 +11,8 @@ import { filterTransactions, isDebtActive, dueDate, isRecurringPlan, monthlyEntr
 // ─────────────────────────────────────────────────────────────
 
 import { fmt, fmtNoUnit, getML,
-         tcGetMonthly, tcGetDebt, tcCurrentPayment, tcTotalInterest } from "./calc.js?v=3f10d76c3c97";
-import { setInputFmt, showToast, setTheme } from "./ui-utils.js?v=3f10d76c3c97";
+         tcGetMonthly, tcGetDebt, tcCurrentPayment, tcTotalInterest } from "./calc.js?v=d260ae991c80";
+import { setInputFmt, showToast, setTheme } from "./ui-utils.js?v=d260ae991c80";
 
 // ── SECTION / CARD HELPERS ────────────────────────────────────
 function addSec(list,txt){
@@ -212,21 +212,22 @@ export function renderPaid(state){
     for(const d of state.managedDebts||[]){
       if(!d.installment||!isDebtActive(d,currentMonth))continue;
       const p=d.installment;
-      if(p.outsidePrincipal>0&&p.createdDate.slice(0,7)<=currentMonth){
-        const hint=document.createElement('div');hint.className='cp-outside';
-        hint.textContent=cardDisplayName(d)+' · Còn '+fmt(p.outsidePrincipal)+' ngoài trả góp. Ví chưa theo dõi số phải trả phần này.';
-        holder.append(hint);
-      }
-      if(d.legacyPeriod)continue;
-      const row=installmentRows(p)[p.receipts.length];
+      const hasOutside=p.outsidePrincipal>0&&p.createdDate.slice(0,7)<=currentMonth;
+      const row=d.legacyPeriod?null:installmentRows(p)[p.receipts.length];
       const overdue=row&&row.date.slice(0,7)<currentMonth&&row.date<localDate();
-      if(!overdue&&debts.some(x=>x.id===d.id))continue;
+      const showPlan=!d.legacyPeriod&&(overdue||!debts.some(x=>x.id===d.id));
+      if(!showPlan&&!hasOutside)continue;
       const b=document.createElement('button');
-      b.type='button';b.className='cp-plan-link';
+      b.type='button';b.className='cp-plan-link audit-plan-row';
       b.innerHTML=bankMark(d);
-      const line=document.createElement('span');
-      line.textContent=cardDisplayName(d)+' · '+(row?(overdue?'Kỳ quá hạn: ':'Kỳ tiếp: ')+fmt(row.amount)+' · '+row.date.split('-').reverse().join('/'):'Đã trả đủ '+p.months+' kỳ');
-      b.append(line);
+      const line=document.createElement('span');line.className='audit-plan-copy';
+      const title=document.createElement('strong');title.textContent=cardDisplayName(d);
+      line.append(title);
+      const addLine=(value,tone='')=>{const el=document.createElement('small');el.textContent=value;if(tone)el.dataset.tone=tone;line.append(el);};
+      if(showPlan)addLine(row?(overdue?'Quá hạn: ':'Kỳ tiếp: ')+fmt(row.amount)+' · '+row.date.split('-').reverse().join('/'):'Đã trả đủ '+p.months+' kỳ',overdue?'late':'');
+      if(hasOutside)addLine(fmt(p.outsidePrincipal)+' ngoài trả góp · Chưa có lịch trả');
+      const more=document.createElement('span');more.setAttribute('aria-hidden','true');more.className='audit-plan-next';more.textContent='›';
+      b.append(line,more);
       b.onclick=()=>window.tapTop(d.id);holder.appendChild(b);
     }
     const alert=document.getElementById('preview-debt-alert');if(alert)alert.hidden=!holder.childElementCount;
@@ -252,7 +253,7 @@ export function renderCards({debts, ticks, currentMonth, currentFilter}){
       <div class="empty-ico">${badge('loan')}</div>
       <div class="empty-title">Chưa có khoản nợ nào</div>
       <div class="empty-sub">Thêm thẻ tín dụng hoặc khoản vay trong Danh mục tài chính</div>
-      <button onclick="switchPage('settings')">Mở Cài đặt</button>
+      <button onclick="switchPage('finance')">Mở Danh mục tài chính</button>
     </div>`;
     return;
   }
@@ -521,7 +522,7 @@ let reportDataKey='',reportChartKey='',reportGroupMonth=null,chartLoading=false;
 function requireReportChart(){
  if(typeof Chart!=='undefined'||chartLoading)return;
  chartLoading=true;
- const script=document.createElement('script');script.src='./chart.umd.js?v=3f10d76c3c97';
+ const script=document.createElement('script');script.src='./chart.umd.js?v=d260ae991c80';
  script.onload=()=>document.dispatchEvent(new Event('wallet:report-chart-ready'));
  script.onerror=()=>{chartLoading=false;script.remove();};
  document.head.append(script);

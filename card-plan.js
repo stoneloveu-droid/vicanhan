@@ -1,8 +1,8 @@
-import { bankMark } from './wallet-ui.js?v=3f10d76c3c97';
-import * as catalog from './bank-catalog.js?v=3f10d76c3c97';
-import { fmt } from './calc.js?v=3f10d76c3c97';
-import { fmtInput, parseDong, showToast } from './ui-utils.js?v=3f10d76c3c97';
-import { installmentRows, proposeCardPlan, canCancelCardPlan } from './card-math.js?v=3f10d76c3c97';
+import { bankMark } from './wallet-ui.js?v=d260ae991c80';
+import * as catalog from './bank-catalog.js?v=d260ae991c80';
+import { fmt } from './calc.js?v=d260ae991c80';
+import { fmtInput, parseDong, showToast } from './ui-utils.js?v=d260ae991c80';
+import { installmentRows, proposeCardPlan, canCancelCardPlan } from './card-math.js?v=d260ae991c80';
 
 const modal=document.getElementById('modal-card-plan');
 const el=id=>document.getElementById('cm-'+id);

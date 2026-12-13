@@ -24,7 +24,7 @@ const banks=[
    const mock=fs.readFileSync(path.join(root,'tests/firebase.mock.js'),'utf8');
    return route.fulfill({contentType:'text/javascript',body:mock+"\nif(location.search.includes('wallet-test'))data.debts="+JSON.stringify(banks)+";"});
   }
-  if(!/^[a-z0-9-]+\.(css|html|js|png)$/.test(file))return route.abort();
+  if(!/^[a-z0-9-]+(?:\.[a-f0-9]{12})?\.(css|html|js|png)$/.test(file)&&!/^bank-logos\/[A-Z]+\.png$/.test(file))return route.abort();
   return route.fulfill({path:path.join(root,file)});
  });
  const snap=async id=>{if(process.env.WA_SHOTS)await page.screenshot({path:path.join(process.env.WA_SHOTS,id+'.png')})};

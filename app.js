@@ -1,28 +1,31 @@
-import { bankMark } from './wallet-ui.js?v=ee81ce357fb5';
-import { MAX_FILE_BYTES, writeBackup, readBackup } from './backup.js?v=ee81ce357fb5';
-import { applySchedule, scheduleKey } from './schedule.js?v=ee81ce357fb5';
-import { normalizeData } from './data-schema.js?v=ee81ce357fb5';
+import { cardBanks, cardBankName, isBankCode } from './bank-catalog.js?v=7482fe62109b';
+import { bankMark, identity } from './wallet-ui.js?v=7482fe62109b';
+import { changeCardPlan, assertPlanLedger, projectCardPlans } from './card-math.js?v=7482fe62109b';
+import { attachPlanEntry, clearPlanSheet } from './card-plan.js?v=7482fe62109b';
+import { MAX_FILE_BYTES, writeBackup, readBackup } from './backup.js?v=7482fe62109b';
+import { applySchedule, scheduleKey } from './schedule.js?v=7482fe62109b';
+import { normalizeData } from './data-schema.js?v=7482fe62109b';
 // ── app.js ────────────────────────────────────────────────────
 // State trung tâm, Firebase sync, auth, business logic,
 // tất cả window.* event handlers
 // ─────────────────────────────────────────────────────────────
 
-import { equal, isPaymentMonth, isDebtActive, recurringForMonth, plansForMonth, isRecurringPlan, changePlan, monthlyEntries, balanceSummary, accountEntries, planRemaining, monthSummary, paymentAmount, mergeState, escapeHTML, localDate, balanceEntries, recordedEntries } from './finance.js?v=ee81ce357fb5';
-import './experience.js?v=ee81ce357fb5';
-import { renderBalanceBook } from './notebook-ui.js?v=ee81ce357fb5';
+import { equal, isPaymentMonth, isDebtActive, recurringForMonth, plansForMonth, isRecurringPlan, changePlan, monthlyEntries, balanceSummary, accountEntries, planRemaining, monthSummary, paymentAmount, mergeState, escapeHTML, localDate, balanceEntries, recordedEntries } from './finance.js?v=7482fe62109b';
+import './experience.js?v=7482fe62109b';
+import { renderBalanceBook } from './notebook-ui.js?v=7482fe62109b';
 import { auth, db, doc, onSnapshot, runTransaction, getDoc, linkWithPopup,
          GoogleAuthProvider, signInWithPopup, signInAnonymously,
-         onAuthStateChanged, signOut } from "./firebase.js?v=ee81ce357fb5";
+         onAuthStateChanged, signOut } from "./firebase.js?v=7482fe62109b";
 import { fmt, fmtNoUnit, getML,
          tcCurrentPayment, tcBalance, tcGetMonthly, tcGetDebt,
-         tcTotalInterest, tcPaymentAtTerm, tcScheduleTable } from "./calc.js?v=ee81ce357fb5";
+         tcTotalInterest, tcPaymentAtTerm, tcScheduleTable } from "./calc.js?v=7482fe62109b";
 import { fmtInput, getInputVal, setInputFmt,
          showToast, confirmAction, setSyncBadge,
          initTheme, setTheme, getCurrentTheme, initAccent,
-         setOnPickMonth } from "./ui-utils.js?v=ee81ce357fb5";
+         setOnPickMonth } from "./ui-utils.js?v=7482fe62109b";
 import { renderHome, renderPaid, renderCards, renderTxnPage,
          renderSavingList, renderSettings, renderTools, renderSchedule,
-         renderReport, renderLoanBookList, renderAnalyze } from "./render.js?v=ee81ce357fb5";
+         renderReport, renderLoanBookList, renderAnalyze } from "./render.js?v=7482fe62109b";
 
 // ── DEFAULTS ─────────────────────────────────────────────────
 const DEF_DEBTS = [];
@@ -113,6 +116,7 @@ async function saveToFirestore({verify,replace}={}){
       if(uid!==sessionUid)throw new Error('Đã đổi tài khoản. Vui lòng thử lại.');
       verify?.(remote);
       const result=replace||mergeState(before,desired,remote);
+      assertPlanLedger(result);
       transaction.set(ref,result);return result;
     });
     if(uid===sessionUid){applyData(saved);baseline=clone(persisted());setSyncBadge('synced','Đã đồng bộ');}
@@ -185,7 +189,7 @@ onAuthStateChanged(auth,async(user)=>{
   const overlay =document.getElementById('loading-overlay');
   const authPage=document.getElementById('auth-page');
   const bnav    =document.getElementById('bnav');
-  if(uid!==user?.uid)edits.clear();
+  if(uid!==user?.uid){edits.clear();clearPlanSheet();}
   if(user){
     if(uid!==user.uid){applyData(emptyData());baseline=null;loaded=false;window._onboardingDone=false;}
     uid=user.uid;
@@ -229,7 +233,8 @@ onAuthStateChanged(auth,async(user)=>{
 
 // ── RENDER ALL ────────────────────────────────────────────────
 function getState(){
-  return {debts:debts.filter(d=>isPaymentMonth(d,currentMonth)||ticks[currentMonth]?.[d.id]),managedDebts:debts,...plansForMonth({debts,income,expense,monthlyPlans,recurringPlans},currentMonth),recurring:recurringForMonth({income,expense,recurringPlans},currentMonth),ticks,txns,savings,loanBook,walletBase,automation,balanceNotes,
+  const {managed,marks}=projectCardPlans(debts,ticks,currentMonth);
+  return {debts:managed.filter(d=>isPaymentMonth(d,currentMonth)||marks[d.id]),managedDebts:managed,...plansForMonth({debts,income,expense,monthlyPlans,recurringPlans},currentMonth),recurring:recurringForMonth({income,expense,recurringPlans},currentMonth),ticks:{...ticks,[currentMonth]:marks},txns,savings,loanBook,walletBase,automation,balanceNotes,
           walletHidden,currentMonth,currentFilter,
           currentTheme:getCurrentTheme(),showAllTxnsFlag,txnSearch,txnTypeFilter};
 }
@@ -350,25 +355,46 @@ window.switchPage=function(name){
 };
 
 // ── CARD INTERACTIONS — mở modal chi tiết ────────────────────
+function planSession(id,fromEdit=false){
+  const owner=uid, today=localDate(), selected=currentMonth, source=structuredClone(persisted());
+  const verify=state=>{
+    if(owner!==uid||selected!==currentMonth||selected!==today.slice(0,7)||localDate()!==today||!equal(source,state))
+      throw Error('Ví đã thay đổi. Đóng và mở lại thẻ trước khi xác nhận.');
+  };
+  return {
+    source,today,fromEdit,selected,
+    commit:async action=>{
+      verify(persisted());
+      const replace=changeCardPlan(source,id,action,today);
+      await saveToFirestore({verify,replace});
+      if(uid!==owner)return;
+      renderAll();window.closeModal('modal-card-plan');
+      if(fromEdit)window.openDebtEdit(id);else window.tapTop(id);
+      showToast(action.kind==='start'?'Đã lưu lịch trả góp trong Ví. Chưa ghi chi.':
+        action.kind==='record'?'Đã ghi trả kỳ trong Ví.':action.kind==='undo'?'Đã hoàn tác kỳ vừa ghi.':'Đã hủy lịch trả góp.');
+    }
+  };
+}
 window.tapTop=function(id){
-  const d=debts.find(x=>x.id===id);if(!d)return;
-  const ms=ticks[currentMonth]||{};
+  const {managed,marks:ms}=projectCardPlans(debts,ticks,currentMonth);
+  const d=managed.find(x=>x.id===id);if(!d)return;
   const paid=!!ms[id];
   const content=document.getElementById('ddetail-content');
   if(!content)return;
 
   if(d.type==='td'){
+    const byPlan=!!d.installment&&!d.legacyPeriod;
     const limit=Number(d.limit||0),used=Number(d.used||0),avail=Math.max(0,limit-used);
     const usedPct=limit?Math.min(100,Math.round(used/limit*100)):0;
     const barColor=usedPct>80?'var(--red)':usedPct>60?'var(--orange)':'var(--accent)';
     content.innerHTML=`
       <div class="wa-detail-title">${bankMark(d)}<span>${escapeHTML(d.name)}</span></div>
-      <div style="font-size:12px;color:var(--sub);font-weight:600;margin-bottom:16px">Ngày TT: ${d.payDay||'—'} · ${paid?'✅ Đã thanh toán':'⏳ Chưa thanh toán'}</div>
+      <div style="font-size:12px;color:var(--sub);font-weight:600;margin-bottom:16px">Ngày TT: ${d.payDay||'—'} · ${paid?'✅ Đã thanh toán':byPlan&&!d.installmentTerm?'Không có kỳ tháng này':'⏳ Chưa thanh toán'}</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
         <div><div style="font-size:10px;color:var(--sub)">Hạn mức</div><div style="font-size:15px;font-weight:800">${fmt(limit)}</div></div>
-        <div><div style="font-size:10px;color:var(--sub)">Đã dùng</div><div style="font-size:15px;font-weight:800;color:var(--orange)">${fmt(used)}</div></div>
-        <div><div style="font-size:10px;color:var(--sub)">Còn lại</div><div style="font-size:15px;font-weight:800;color:var(--accent)">${fmt(avail)}</div></div>
-        <div><div style="font-size:10px;color:var(--sub)">Trả tháng này</div><div style="font-size:15px;font-weight:800;color:var(--red)">${fmt(d.monthly||0)}</div></div>
+        <div><div style="font-size:10px;color:var(--sub)">${byPlan?'Gốc còn theo lịch':'Đã dùng'}</div><div style="font-size:15px;font-weight:800;color:var(--orange)">${fmt(used)}</div></div>
+        <div><div style="font-size:10px;color:var(--sub)">${byPlan?'Hạn mức ước tính còn':'Còn lại'}</div><div style="font-size:15px;font-weight:800;color:var(--accent)">${fmt(avail)}</div></div>
+        <div><div style="font-size:10px;color:var(--sub)">${byPlan?'Kỳ tháng này':'Trả tháng này'}</div><div style="font-size:15px;font-weight:800;color:var(--red)">${fmt(paymentAmount(d,ms[id]))}</div></div>
       </div>
       <div style="background:var(--bg);border-radius:8px;overflow:hidden;height:8px;margin-bottom:6px">
         <div style="width:${usedPct}%;height:100%;background:${barColor};border-radius:8px;transition:width .4s"></div>
@@ -395,7 +421,12 @@ window.tapTop=function(id){
       ${d.note?`<div style="margin-top:4px;font-size:12px;color:var(--sub);font-weight:600">📝 ${escapeHTML(d.note)}</div>`:''}
       `;
   }
-  const paymentButton=document.createElement('button');paymentButton.className='note-link';paymentButton.textContent=paid?'Hoàn tác thanh toán':'Đánh dấu đã trả';paymentButton.onclick=()=>{window.closeModal('modal-debt-detail');window.tapCheck(id);};content.appendChild(paymentButton);
+  if(d.type==='td'&&(d.installment||currentMonth===localDate().slice(0,7)&&isDebtActive(d,currentMonth)&&d.used>0&&!d.settled)){
+    attachPlanEntry(content,d,()=>planSession(id));
+  }
+  if(!d.installment){
+    const paymentButton=document.createElement('button');paymentButton.className='note-link';paymentButton.textContent=paid?'Hoàn tác thanh toán':'Đánh dấu đã trả';paymentButton.onclick=()=>{window.closeModal('modal-debt-detail');window.tapCheck(id);};content.appendChild(paymentButton);
+  }
   document.getElementById('modal-debt-detail').classList.add('open');
 };
 
@@ -437,6 +468,7 @@ function renderAnalyzePage(s){
 
 window.tapCheck=async function(id){
   const d=debts.find(x=>x.id===id);if(!d)return;
+  if(d.installment){window.tapTop(id);return;}
   if(currentMonth!==localDate().slice(0,7)){showToast('Chọn tháng hiện tại để xác nhận thanh toán.');return;}
   const old=ticks[currentMonth]?.[id];
   if(old){
@@ -467,6 +499,7 @@ window.tapCheck=async function(id){
 window.editDebtPayment=function(id){
   window.closeModal('modal-debt-detail');
   const d=debts.find(x=>x.id===id);if(!d)return;
+  if(d.installment){window.tapTop(id);return;}
   if(currentMonth!==localDate().slice(0,7)){showToast('Chọn tháng hiện tại để xác nhận thanh toán.');return;}
   const old=ticks[currentMonth]?.[id];
   if(old?.txnId){openTxnEdit(old.txnId);return;}
@@ -520,6 +553,7 @@ function recordDebtPayment(d,t){
   if(d.type==='tc'){d.curTerm=Math.min(previousTerm+1,d.totalTerm);d.settled=d.curTerm>=d.totalTerm;}
 }
 function undoDebtPayment(id){
+  if(debts.some(d=>d.id===id&&d.installment))throw Error('Mở lịch trả góp để hoàn tác kỳ mới nhất.');
   if(automation){automation.skips ||= {};automation.skips[scheduleKey(currentMonth,'debt',id)]=true;}
   const marks=ticks[currentMonth]||{},old=marks[id],d=debts.find(x=>x.id===id);
   if(old&&typeof old==='object'&&old.advanced&&d){
@@ -561,6 +595,7 @@ window.openTxnModal=function(type='out'){
 };
 function openTxnEdit(id){
   const t=(txns[currentMonth]||[]).find(x=>x.id===id);if(!t)return;
+  if(t.debtId&&debts.some(d=>d.id===t.debtId&&d.installment)){window.tapTop(t.debtId);return;}
   if(t.type==='transfer'){showToast('Chuyển nội bộ không làm thay đổi tổng số dư.');return;}
   captureEdit('txn',s=>s.txns[currentMonth]?.find(t=>t.id===id));
   editTxnId=id;
@@ -625,6 +660,7 @@ window.saveTxn=async function(){
   const previous=list.find(t=>t.id===editTxnId);
   if(previous?.debtId&&(txnType!=='out'||amount!==previous.amount)){showToast('Để thay đổi số tiền trả nợ, hãy hoàn tác thanh toán rồi cập nhật khoản nợ.');return;}
   const linkedDebt=debts.find(d=>d.id===(pendingDebtId||previous?.debtId));
+  if(linkedDebt?.installment){showToast('Mở lịch trả góp để xem và ghi kỳ.');return;}
   if(linkedDebt?.disburseDate && txnDate<linkedDebt.disburseDate){
     showToast('Ngày trả nợ không thể trước ngày giải ngân.');return;
   }
@@ -796,7 +832,37 @@ window.toggleLoanCollected=async function(id){
 };
 
 // ── DEBT TYPE SHEET ───────────────────────────────────────────
+// A card can have a personal nickname unrelated to the issuing bank.
+function setupCardBank(card){
+  const select=document.getElementById('md-bank-code');
+  const name=document.getElementById('md-name');
+  if(!select.options.length){
+    select.add(new Option('Khác','OTHER'));
+    for(const [code,label] of Object.entries(cardBanks))select.add(new Option(label,code));
+  }
+  const bank=card?.type==='td'?identity(card):'OTHER';
+  select.value=isBankCode(bank)?bank:'OTHER';
+  const preview=()=>{document.getElementById('md-bank-preview').innerHTML=bankMark({type:'td',bankCode:select.value});};
+  let suggested=false;
+  name.oninput=()=>{suggested=false;};
+  select.onchange=()=>{
+    if(!name.value.trim()||suggested){
+      name.value=cardBankName(select.value);suggested=true;
+    }
+    preview();
+  };
+  preview();
+}
+function showDebtSheet(){
+  const modal=document.getElementById('modal-debt');
+  modal.classList.add('open');
+  modal.querySelector('.msheet').scrollTop=0;
+}
 function toggleTcFields(type){
+  const card=type==='td';
+  document.getElementById('md-bank-field').hidden=!card;
+  document.getElementById('md-name-label').textContent=card?'Tên thẻ hiển thị':'Tên ngân hàng / tổ chức';
+  document.getElementById('md-name').placeholder=card?'Ví dụ: Thẻ chi tiêu':'Ví dụ: TP Bank';
   document.getElementById('md-td-fields').style.display=type==='td'?'block':'none';
   document.getElementById('md-tc-fields').style.display=type==='tc'?'block':'none';
 }
@@ -858,8 +924,38 @@ window.calcCurTermFromDate=function(){
   if(el) el.value=curTerm;
   calcTcFields();
 };
+// A saved card is the only source of principal. Never convert an unsaved draft.
+function preparePlanEditor(card){
+  const holder=document.getElementById('md-card-plan');
+  holder.replaceChildren();holder.hidden=true;
+  const locked=!!card?.installment;
+  for(const id of ['md-used','md-monthly-td','md-payday'])document.getElementById(id).readOnly=locked;
+  document.getElementById('md-type').disabled=locked;
+  if(!card||card.type!=='td')return;
+  if(locked){
+    const {managed,marks}=projectCardPlans([card],ticks,currentMonth);
+    const view=managed[0];
+    document.getElementById('md-monthly-td').value=fmtNoUnit(paymentAmount(view,marks[card.id]));
+    document.getElementById('md-used').value=fmtNoUnit(view.used);
+    const hint=document.createElement('small');
+    hint.textContent='Gốc còn lại theo lịch, không phải số dư sao kê. Ngày và số tiền đã khóa theo lịch trả góp.';
+    holder.append(hint);
+  }
+  if(!locked&&(!card.used||card.settled||currentMonth!==localDate().slice(0,7)||!isDebtActive(card,currentMonth)))return;
+  const form=()=>[...document.querySelectorAll('#modal-debt input,#modal-debt select')].map(x=>x.value);
+  const initial=form();
+  holder.hidden=false;
+  attachPlanEntry(holder,card,()=>{
+    if(!equal(initial,form())){
+      showToast('Hãy lưu thay đổi của thẻ trước khi mở trả góp.');return null;
+    }
+    try{guardEdit('debt',card.id);}
+    catch(e){showToast(e.message);return null;}
+    return planSession(card.id,true);
+  });
+}
 window.openDebtModal=function(type){
-  editDebtId=null;
+  editDebtId=null;preparePlanEditor(null);
   document.getElementById('md-title').textContent=type==='td'?'Thêm thẻ tín dụng':'Thêm khoản vay';
   ['md-name','md-payday','md-limit','md-used','md-monthly-td','md-settle-fee','md-note-td',
    'md-principal','md-rate','md-totalterm','md-curterm','md-note-tc','md-td-rate'].forEach(id=>{
@@ -870,9 +966,12 @@ window.openDebtModal=function(type){
   document.getElementById('md-del').style.display='none';
   const prev=document.getElementById('tc-calc-preview');if(prev) prev.style.display='none';
   const mh=document.getElementById('method-help');if(mh) mh.style.display='none';
+  setupCardBank();
   toggleTcFields(type);
-  document.getElementById('modal-debt').classList.add('open');
-  setTimeout(()=>document.getElementById('md-name').focus(),350);
+  showDebtSheet();
+  if(type!=='td')setTimeout(()=>{
+    if(document.getElementById('modal-debt').classList.contains('open'))document.getElementById('md-name').focus();
+  },350);
 };
 window.openDebtEdit=function(id){
   const d=debts.find(x=>x.id===id);if(!d)return;
@@ -880,6 +979,7 @@ window.openDebtEdit=function(id){
   editDebtId=id;
   document.getElementById('md-title').textContent='Chỉnh sửa';
   document.getElementById('md-name').value=d.name;
+  setupCardBank(d);
   document.getElementById('md-type').value=d.type;
   document.getElementById('md-payday').value=d.payDay||'';
   document.getElementById('md-del').style.display='block';
@@ -903,12 +1003,15 @@ window.openDebtEdit=function(id){
     setTimeout(window.calcTcFields,100);
   }
   toggleTcFields(d.type);
-  document.getElementById('modal-debt').classList.add('open');
+  preparePlanEditor(d);
+  showDebtSheet();
 };
 window.saveDebt=async function(){
   const verify=guardEdit('debt',editDebtId);
+  const locked=debts.find(d=>d.id===editDebtId)?.installment;
   const name   =document.getElementById('md-name').value.trim();
   const type   =document.getElementById('md-type').value;
+  if(locked&&type!=='td'){showToast('Thẻ đang có lịch trả góp.');return;}
   const payDay =Number(document.getElementById('md-payday').value)||0;
   if(!name){showToast('⚠️ Nhập tên');return;}
   if(!Number.isInteger(payDay)||payDay<1||payDay>31){showToast('Ngày thanh toán từ 1 đến 31.');return;}
@@ -922,8 +1025,10 @@ window.saveDebt=async function(){
     if(![limit,used,monthly,settleFee].every(n=>Number.isSafeInteger(n)&&n>=0)){
       showToast('Kiểm tra lại các số tiền của thẻ.');return;
     }
-    if(!monthly){showToast('⚠️ Nhập trả tối thiểu/tháng');return;}
-    obj={...obj,limit,used,monthly,settleFee,note};
+    if(!monthly&&!locked){showToast('⚠️ Nhập trả tối thiểu/tháng');return;}
+    const bankCode=document.getElementById('md-bank-code').value;
+    if(!isBankCode(bankCode)){showToast('Chọn ngân hàng có trong danh sách hoặc Khác.');return;}
+    obj={...obj,bankCode,limit,used,monthly,settleFee,note};
   } else {
     const principal =getInputVal('md-principal');
     const rate      =Number(document.getElementById('md-rate').value)||0;
@@ -936,7 +1041,14 @@ window.saveDebt=async function(){
     const settled=curTerm>=totalTerm&&totalTerm>0;
     obj={...obj,principal,rate,totalTerm,curTerm,disburseDate,note,method,settled,rateConverted:true};
   }
-  if(editDebtId){const d=debts.find(x=>x.id===editDebtId);if(d) Object.assign(d,obj);}
+  if(editDebtId){
+    const d=debts.find(x=>x.id===editDebtId);
+    if(d){
+      if(locked)Object.assign(obj,{type:d.type,payDay:d.payDay,monthly:d.monthly,used:d.used});
+      if(d.type==='td'&&obj.type!=='td')delete d.bankCode;
+      Object.assign(d,obj);
+    }
+  }
   else debts.push({id:'d'+Date.now(),startMonth:currentMonth,...obj});
   await saveToFirestore({verify});window.closeModal('modal-debt');renderAll();
   showToast(editDebtId?'✓ Đã cập nhật':'✓ Đã thêm');
@@ -964,7 +1076,7 @@ function setupFinOptions(item){
 }
 
 window.syncFinDebt=function(){
- const d=debts.find(x=>x.id===document.getElementById('mf-debt').value);
+ const d=getState().managedDebts.find(x=>x.id===document.getElementById('mf-debt').value);
  document.getElementById('mf-amount').readOnly=!!d;
  if(d)setInputFmt('mf-amount',paymentAmount(d,ticks[currentMonth]?.[d.id]));
 };
@@ -1210,10 +1322,8 @@ window.copyShareLink=function(){
 // ── DEBT BADGE TRÊN NAV ───────────────────────────────────────
 function updateDebtNavBadge(){
   const badge=document.getElementById('nav-debt-badge');if(!badge)return;
-  const today=new Date().getDate();
-  const upcoming=debts.filter(d=>!d.settled&&d.payDay&&d.payDay>=today&&d.payDay<=today+7);
-  const ms=ticks[currentMonth]||{};
-  const unpaid=debts.filter(d=>isPaymentMonth(d,currentMonth)&&!d.settled&&!ms[d.id]);
+  const {managed,marks:ms}=projectCardPlans(debts,ticks,currentMonth);
+  const unpaid=managed.filter(d=>isPaymentMonth(d,currentMonth)&&!d.settled&&!ms[d.id]);
   const count=unpaid.length;
   if(count>0){
     badge.textContent=count>9?'9+':String(count);

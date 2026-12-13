@@ -1,5 +1,5 @@
-import {dueDate,localDate,plansForMonth,planRemaining,isPaymentMonth,paymentAmount} from './finance.js?v=ee81ce357fb5';
-import {tcCurrentPayment} from './calc.js?v=ee81ce357fb5';
+import {dueDate,localDate,plansForMonth,planRemaining,isPaymentMonth,paymentAmount} from './finance.js?v=7482fe62109b';
+import {tcCurrentPayment} from './calc.js?v=7482fe62109b';
 export function scheduleKey(month,kind,id){return month+'|'+kind+'|'+id;}
 export function applySchedule(input,today=localDate()){
  const s=structuredClone(input),current=today.slice(0,7);
@@ -18,6 +18,7 @@ export function applySchedule(input,today=localDate()){
    if(amount>0)entries.push({id:'scheduled-'+key,scheduleKey:key,automatic:true,planId:p.id,name:p.name,amount,type,date,accountId:'main'});
   }
   for(const d of s.debts||[]){
+   if(d.installment)continue; // explicit receipts only
    const key=scheduleKey(month,'debt',d.id),date=dueDate(month,d.payDay||1);
    if(date>today||marks[d.id]||d.settled||!isPaymentMonth(d,month)||d.startMonth&&d.startMonth>month||s.automation.skips[key])continue;
    const amount=paymentAmount(d);if(!(amount>0))continue;
@@ -38,6 +39,7 @@ function shiftMonth(month,offset){const [y,m]=month.split('-').map(Number);const
 function backfillDebtHistory(s,current){
  const cutoff=s.automation.fromMonth<current?s.automation.fromMonth:current;
  for(const d of s.debts||[]){
+  if(d.installment)continue; // never reconstruct expenses from an installment plan
   const marks=Object.values(s.ticks).map(m=>m[d.id]).filter(Boolean);
   // curTerm includes periods entered in Settings, even when no ledger rows exist.
   let credited=Math.max(0,(Number(d.curTerm)||0)-marks.filter(m=>m.advanced).length);

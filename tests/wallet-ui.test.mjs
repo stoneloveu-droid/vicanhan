@@ -33,3 +33,25 @@ test('due rows match calendar defaults, actual marks, disbursement and month end
   assert.deepEqual(state,clone);
   assert.equal(dueRows({...state,currentMonth:'2027-02'}).find(x=>x.d.id==='feb').date,'2027-02-28');
 });
+
+test('an explicit neutral or invalid code never re-infers the old name or legacy ID',()=>{
+  for(const bankCode of ['OTHER','',null,'__proto__','../TPB',{},'tpBank']){
+    assert.equal(identity({id:'tp',name:'TPBank',type:'td',bankCode}),'CARD');
+  }
+  assert.equal(identity({id:'tp',name:'TPBank',type:'td',bankCode:'VIB'}),'VIB');
+});
+
+test('credit card backup retains explicit choices and rejects arbitrary bank codes',async()=>{
+  const {readBackup,writeBackup}=await import('../backup.js');
+  const state={debts:[{id:'tp',type:'td',name:'Thẻ gia đình',payDay:25,used:100,monthly:20}],
+    txns:{},ticks:{},income:[],expense:[],savings:[],loanBook:[],walletBase:0,lastAutoMonth:'',
+    monthlyPlans:{},recurringPlans:{},balanceNotes:[],automation:{enabled:false,fromMonth:'2026-12',skips:{}}};
+  const restore=()=>readBackup(writeBackup(state),'2026-12-13').debts[0];
+  assert.equal(identity(restore()),'TPB');
+  for(const bankCode of ['VPB','OTHER']){
+    state.debts[0].bankCode=bankCode;
+    assert.equal(restore().bankCode,bankCode);
+  }
+  state.debts[0].bankCode='../bank.png';
+  assert.throws(restore);
+});

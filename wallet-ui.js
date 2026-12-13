@@ -1,7 +1,8 @@
+import { cardBankName } from './bank-catalog.js?v=7482fe62109b';
 // Presentation only. Values and due dates come from the shared ledger.
-import {fmt,getML} from './calc.js?v=ee81ce357fb5';
-import {dueDate,escapeHTML,isDebtActive,isPaymentMonth,localDate,paymentAmount} from './finance.js?v=ee81ce357fb5';
-import {showToast} from './ui-utils.js?v=ee81ce357fb5';
+import {fmt,getML} from './calc.js?v=7482fe62109b';
+import {dueDate,escapeHTML,isDebtActive,isPaymentMonth,localDate,paymentAmount} from './finance.js?v=7482fe62109b';
+import {showToast} from './ui-utils.js?v=7482fe62109b';
 const brands={
  TPB:{name:'TPBank',word:'TP',color:'#5c2c9c',bg:'#f2ebff',shade:'#4a229f',light:'#a063dc',art:'<path d="M-1 37Q16 26 45 28V45H0Z" fill="#ff9b26"/><path d="M27 0h16v16z" fill="#8e5afb"/>'},
  VPB:{name:'VPBank',word:'VP',color:'#007950',bg:'#e7fff1',shade:'#00513e',light:'#24916d',art:'<path d="M0 29L16 36L42 29V42H0" fill="#1ebd77"/><circle cx="35" cy="8" r="3.3" fill="#f0574a"/>'},
@@ -11,9 +12,16 @@ const brands={
  OTHER:{name:'Ví khác',symbol:'wallet',color:'#485264',bg:'#e7ebf1',shade:'#364358',light:'#748193'}
 };
 const bank=id=>Object.hasOwn(brands,id)?brands[id]:brands.OTHER;
+// The PNG sits over the vector fallback. A missing file must not break the wallet.
+globalThis.document?.addEventListener?.('error',event=>{
+  if(event.target?.matches?.('.wa-logo > img'))event.target.remove();
+},true);
 function mark(id){
- const b=bank(id);
- return `<span class="wa-mark" style="color:${b.color};background:${b.bg}" aria-hidden="true">${b.symbol?`<span>${icon(b.symbol)}</span>`:`<svg viewBox="0 0 42 42">${b.art}<text fill="${b.color}" x="21" y="26.5" font-family="Arial,sans-serif" font-size="${b.word.length===3?14:17}" letter-spacing="-.6" text-anchor="middle" font-weight="800">${b.word}</text></svg>`}</span>`;
+ const b=bank(id), name=cardBankName(id);
+ const img=name?`<img width="40" height="40" alt="" src="./bank-logos/${id}.png">`:'';
+ const label=name?`role="img" aria-label="${name}"`:'aria-hidden="true"';
+ const fallback=b.symbol?`<span>${icon(b.symbol)}</span>`:`<svg viewBox="0 0 42 42">${b.art}<text fill="${b.color}" x="21" y="26.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="${b.word.length===3?14:17}" letter-spacing="-.6" font-weight="800">${b.word}</text></svg>`;
+ return `<span class="wa-mark${name?' wa-logo':''}" style="color:${b.color};background:${b.bg}" ${label}>${fallback}${img}</span>`;
 }
 function waves(offset=0){
  return `<svg class="wa-wave" aria-hidden="true" viewBox="0 0 285 150" preserveAspectRatio="xMidYMid slice" fill="none">${Array.from({length:21},(_,i)=>`<path d="M${78+i*7} 180 C${246+offset+i*2} ${118-i*3},${135+offset+i*3} ${35-i},${305+i*3} ${-9+i*2}" stroke="white" stroke-width="${i%4?.8:1.6}" opacity="${.12+i*.008}"/>`).join('')}</svg>`;
@@ -50,8 +58,10 @@ const oldIds=new Map([
 ]);
 function identity(item={}){
  if(item.kind==='cash')return 'CASH';
- const exact=String(item.bankCode||item.name||'').trim().replace(/\s+/gu,' ').toUpperCase();
- return aliases.get(exact)||(!item.bankCode&&oldIds.get(item.id))||(item.type==='td'?'CARD':item.type==='tc'?'LOAN':'OTHER');
+ const neutral=item.type==='td'?'CARD':item.type==='tc'?'LOAN':'OTHER';
+ if(Object.hasOwn(item,'bankCode'))return cardBankName(item.bankCode)?item.bankCode:neutral;
+ const exact=String(item.name||'').trim().replace(/\s+/gu,' ').toUpperCase();
+ return aliases.get(exact)||oldIds.get(item.id)||neutral;
 }
 function bankMark(item){return mark(identity(item));}
 function dueRows(state){
@@ -90,7 +100,7 @@ function renderWalletDeck(state,summary){
  const old=rail.scrollLeft;
  rail.replaceChildren();
  for(const card of cards){
-   addStripCard(rail,identity(card),card.name||'Thẻ tín dụng','Dư nợ thẻ hiện tại',display(Number(card.used)||0),()=>openDebt(state,card,true));
+   addStripCard(rail,identity(card),card.name||'Thẻ tín dụng',card.installment&&!card.legacyPeriod?'Gốc còn lại theo lịch':'Dư nợ thẻ hiện tại',display(Number(card.used)||0),()=>openDebt(state,card,true));
  }
  // There is one ledger, not a set of bank deposits. Never split its balance.
  if(!cards.length){

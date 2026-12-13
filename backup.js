@@ -1,6 +1,8 @@
-import { localDate } from './finance.js?v=ee81ce357fb5';
-import { normalizeData } from './data-schema.js?v=ee81ce357fb5';
-import { applySchedule } from './schedule.js?v=ee81ce357fb5';
+import { isBankCode } from './bank-catalog.js?v=7482fe62109b';
+import { assertPlanLedger } from './card-math.js?v=7482fe62109b';
+import { localDate } from './finance.js?v=7482fe62109b';
+import { normalizeData } from './data-schema.js?v=7482fe62109b';
+import { applySchedule } from './schedule.js?v=7482fe62109b';
 
 // The original export was a bare persisted() object. Keep its shape so that
 // old files still work and new metadata never becomes a Firestore field.
@@ -61,6 +63,7 @@ function validate(state){
   check(Array.isArray(state.income)&&Array.isArray(state.expense));
   plans(state);months(state.recurringPlans,plans);months(state.monthlyPlans,plans);
   rows(state.debts,d=>{
+    check(!Object.hasOwn(d,'bankCode')||isBankCode(d.bankCode));
     check(validDay(d.payDay)&&(!d.startMonth||month(d.startMonth))&&(!d.disburseDate||date(d.disburseDate)));
     if(d.activity)months(d.activity,v=>check(typeof v==='boolean'));
     if(d.type==='tc'){
@@ -87,6 +90,7 @@ function validate(state){
       if(mark.txnId)check(state.txns[key]?.some(t=>t.id===mark.txnId&&t.debtId===id&&t.type==='out'));
     }
   });
+  assertPlanLedger(state);
   const a=state.automation;
   check(object(a)&&typeof a.enabled==='boolean'&&month(a.fromMonth)&&object(a.skips));
   check(Object.entries(a.skips).every(([k,v])=>validId(k)&&typeof v==='boolean'));

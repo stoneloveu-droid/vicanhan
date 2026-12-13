@@ -1,4 +1,5 @@
-import { tcGetMonthly, tcGetDebt } from './calc.js?v=ee81ce357fb5';
+import { projectCardPlans } from './card-math.js?v=7482fe62109b';
+import { tcGetMonthly, tcGetDebt } from './calc.js?v=7482fe62109b';
 export const localDate = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
 export const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sum = list => list.reduce((total, item) => total + (Number(item.amount) || 0), 0);
@@ -62,6 +63,12 @@ export function isDebtActive(debt,month) {
 }
 // A loan exists immediately, but there cannot be a due instalment before disbursement.
 export function isPaymentMonth(debt,month) {
+  if(debt.installment&&month>=debt.installment.createdDate.slice(0,7)){
+    const [sy,sm]=debt.installment.firstDate.slice(0,7).split('-').map(Number);
+    const [y,m]=month.split('-').map(Number);
+    const offset=(y-sy)*12+m-sm;
+    return isDebtActive(debt,month)&&offset>=0&&offset<debt.installment.months;
+  }
   return isDebtActive(debt,month) && (debt.type!=='tc'||!debt.disburseDate||
     dueDate(month,debt.payDay||1)>=debt.disburseDate);
 }
@@ -130,6 +137,12 @@ export function planRemaining(plan,entries,type){
 }
 export function monthSummary({debts=[],managedDebts=debts,income=[],expense=[],ticks={},txns={},savings=[],balanceNotes=null,walletBase=0,currentMonth,today=localDate()}){
   const month=currentMonth||today.slice(0,7);
+  if(managedDebts.some(d=>d.installment)){
+    const projected=projectCardPlans(managedDebts,ticks,month);
+    managedDebts=projected.managed;
+    debts=managedDebts.filter(d=>isPaymentMonth(d,month)||projected.marks[d.id]);
+    ticks={...ticks,[month]:projected.marks};
+  }
   const asOf=month<today.slice(0,7)?month+'-31':today;
   const entries=monthlyEntries({txns,ticks,debts,currentMonth:month,today}),marks=ticks[month]||{};
   const standaloneExpense=expense.filter(p=>!p.debtId);

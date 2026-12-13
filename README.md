@@ -23,6 +23,12 @@
 - Tiết kiệm là ghi chú riêng. Lịch sử chuyển tiền nội bộ vẫn được giữ; không tạo chuyển tiền mới.
 - Thanh toán nợ ghi chi, cập nhật tài khoản và kỳ vay cùng một lần; hoàn tác khôi phục các thay đổi đó.
 
+## Chọn ngân hàng và lập lịch trả góp cho thẻ
+
+- Trong **Chỉnh sửa thẻ**, chọn ngân hàng phát hành để hiển thị logo. Tên hiển thị vẫn chỉnh độc lập, không liên kết thẻ hay tải sao kê từ ngân hàng. Chọn **Khác** nếu không có trong danh sách.
+- Chọn **Chuyển thành trả góp** trên một thẻ đã lưu. Nhập số kỳ, ngày đầu và tổng phí/lãi theo điều khoản đã xác nhận với ngân hàng. Gốc và phí chia đều theo kỳ; chênh lệch làm tròn nằm ở kỳ cuối. Sau xác nhận, Ví thay nghĩa vụ kỳ tới bằng lịch trên chính thẻ đó, không ghi chi hay tự chuyển tiền.
+- Chỉ dùng **Ghi đã trả** sau khi đã thanh toán tại ngân hàng. Ví ghi một lần cho từng kỳ và giữ lại lịch sử trước khi đổi. Sau khi xác nhận, số gốc còn lại phản ánh lịch đã theo dõi, không phải sao kê ngân hàng.
+
 ## Dữ liệu và đồng bộ
 
 `data-schema.js` chuẩn hóa dữ liệu lưu trữ tại đầu vào. Dấu thanh toán được chuyển thành giao dịch có mã ổn định; ghi chú tiết kiệm được đưa về danh sách ghi chú. Chuẩn hóa lặp lại không sinh bản trùng, không tự gán tài khoản hoặc trừ lại số dư. Các màn hình chỉ dùng một mô hình giao dịch, không có phân loại theo phiên bản.

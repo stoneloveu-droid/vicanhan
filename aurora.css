@@ -295,3 +295,29 @@ input[aria-invalid=true] { border-color:var(--red); }
 @media(max-width:1023px) {
   body[data-page="txn"] .toast { bottom:calc(var(--safe-b) + var(--bnav-h) + 82px); }
 }
+
+/* Bank artwork is local. The original monogram remains if a file is missing. */
+.wa-mark.wa-logo,.wa-plastic .wa-mark.wa-logo{position:relative;border-radius:50%}
+.wa-logo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:white}
+#modal-debt .msheet{
+  max-height:min(94dvh,calc(100dvh - var(--safe-t) - 8px));
+  overscroll-behavior:contain;scroll-padding-block:30px;
+}
+#modal-debt .mhandle{margin:8px auto 12px}
+#modal-debt .mtitle{margin-bottom:14px}
+#modal-debt .fg{margin-bottom:10px}
+#modal-debt .fg label{margin-bottom:5px;line-height:1.35}
+#modal-debt .fg input,#modal-debt .fg-sel{min-height:46px;padding:10px 12px;font-size:16px}
+#modal-debt .fg-sel{cursor:pointer;appearance:auto;-webkit-appearance:menulist}
+#md-bank-field .bank-choice{display:flex;gap:10px;align-items:center}
+#md-bank-field .fg-sel{flex:1;min-width:0}
+#md-bank-preview{display:flex}
+#modal-debt .mbtns{gap:8px;margin-top:14px}
+#modal-debt .mbtn{min-width:0;padding-inline:6px}
+#modal-debt .mbtn-del{flex:1.9;color:var(--bg)}
+[data-theme=light] #modal-debt .mbtn-del{color:white}
+#modal-debt .mbtn-save{flex:1.2}
+@media(max-width:360px){
+ #modal-debt .msheet{padding-inline:14px}
+ #modal-debt .mbtn{font-size:13px}
+}

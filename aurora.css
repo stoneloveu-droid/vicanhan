@@ -345,3 +345,21 @@ input[aria-invalid=true] { border-color:var(--red); }
  #modal-debt .md-pair label{font-size:11px}
  .md-roll-info,.wa-roll-info{font-size:12px}
 }
+
+#modal-debt [hidden]{display:none!important}
+.md-name-line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-left:4px;min-height:44px}
+.md-name-line strong{font-size:14px;overflow-wrap:anywhere}
+.md-disclose{min-height:44px;border:0;background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:650;cursor:pointer;flex-shrink:0;padding:0 6px}
+.md-details{margin-bottom:12px}
+.md-details>summary{color:var(--sub);font-size:13px;font-weight:650;cursor:pointer;min-height:40px;line-height:40px}
+.md-overview{margin-bottom:13px}
+#modal-debt .md-overview .fg{margin-bottom:0}
+.md-credit,.md-payment-summary{display:grid;align-content:center;gap:4px;min-width:0;border:1px solid var(--border);background:var(--bg);border-radius:13px;padding:9px 11px}
+.md-credit>span,.md-payment-summary>span{color:var(--sub);font-size:12px;font-weight:650}
+.md-credit output,.md-payment-summary output{font-size:17px;font-weight:750;overflow-wrap:anywhere;color:var(--text);font-variant-numeric:tabular-nums}
+.md-credit small,.md-payment-summary small{font-size:11px;color:var(--sub)}
+.md-payment-summary{margin:0 0 12px}
+.md-payment-summary output{color:var(--accent)}
+.md-check{display:flex;align-items:center;min-height:42px;gap:9px;font-size:13px;color:var(--sub);cursor:pointer}
+.md-check input{width:18px;height:18px;flex:none;accent-color:var(--accent)}
+#md-roll-amount-field[hidden]+.fg{grid-column:1/-1}

@@ -13,10 +13,10 @@
 <title>Ví của tôi</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="style.css?v=561053510f24">
-<link rel="stylesheet" href="aurora.css?v=561053510f24">
-<link rel="stylesheet" href="wallet-ui.0028ca67be34.css?v=561053510f24">
-<link rel="stylesheet" href="card-plan.css?v=561053510f24">
+<link rel="stylesheet" href="style.css?v=a68013afa82f">
+<link rel="stylesheet" href="aurora.css?v=a68013afa82f">
+<link rel="stylesheet" href="wallet-ui.0028ca67be34.css?v=a68013afa82f">
+<link rel="stylesheet" href="card-plan.css?v=a68013afa82f">
 </head>
 <body>
 <div class="loading-overlay" id="loading-overlay"><div class="spinner"></div><p>Đang kết nối…</p></div>
@@ -480,41 +480,46 @@
   <div class="fg" id="md-bank-field" hidden>
     <label for="md-bank-code">Ngân hàng phát hành</label>
     <div class="bank-choice"><span id="md-bank-preview" aria-hidden="true"></span><select id="md-bank-code" class="fg-sel"></select></div>
+    <div class="md-name-line"><strong id="md-name-preview"></strong><button type="button" class="md-disclose" id="md-name-toggle" aria-expanded="false" aria-controls="md-name-field">Đổi tên</button></div>
   </div>
-  <div class="fg" id="md-tracking-field" hidden>
-    <label for="md-tracking">Hình thức theo dõi</label>
-    <select class="fg-sel" id="md-tracking">
-      <option value="regular">Thông thường</option>
-      <option value="rollover">Đáo hạn tài chính</option>
-    </select>
-    <div id="md-plan-status" hidden>Trả góp · Theo lịch đã lưu</div>
-  </div>
-  <div class="fg"><label id="md-name-label" for="md-name">Tên ngân hàng / tổ chức</label><input id="md-name" type="text" placeholder="Ví dụ: TP Bank"></div>
-  <div class="md-pair md-kind-pair">
-  <div class="fg"><label for="md-type">Loại</label><select id="md-type" class="fg-sel" onchange="onDebtTypeChange(this.value)"><option value="td">💳 Thẻ tín dụng</option><option value="tc">💰 Vay tín chấp</option></select></div>
-  <div class="fg"><label for="md-payday">Ngày trả hằng tháng</label><input id="md-payday" type="number" inputmode="numeric" placeholder="Ví dụ: 15" min="1" max="31"></div>
-  </div>
-  <div id="md-td-fields">
-    <div class="md-pair">
-    <div class="fg"><label>Hạn mức thẻ (đ)</label><input id="md-limit" type="text" inputmode="numeric" oninput="fmtInput(this,event)" placeholder="Ví dụ: 50.000.000"></div>
-    <div class="fg"><label>Dư nợ thẻ (đ)</label><input id="md-used" type="text" inputmode="numeric" oninput="fmtInput(this,event);calcTdFields()" placeholder="Ví dụ: 12.000.000"></div>
+  <div class="fg" id="md-name-field"><label id="md-name-label" for="md-name">Tên ngân hàng / tổ chức</label><input id="md-name" type="text" placeholder="Ví dụ: TP Bank"></div>
+  <details id="md-card-details" class="md-details">
+    <summary>Thông tin khoản nợ</summary>
+    <div class="fg"><label for="md-type">Loại</label><select id="md-type" class="fg-sel" onchange="onDebtTypeChange(this.value)"><option value="td">Thẻ tín dụng</option><option value="tc">Vay tín chấp</option></select></div>
+    <div class="fg" id="md-limit-field"><label for="md-limit">Hạn mức thẻ (đ)</label><input id="md-limit" type="text" inputmode="numeric" oninput="fmtInput(this,event)" placeholder="Ví dụ: 50.000.000"></div>
+  </details>
+  <div id="md-card-overview">
+    <div class="md-pair md-overview" aria-label="Dư nợ và hạn mức">
+      <div class="fg"><label for="md-used">Dư nợ thẻ (đ)</label><input id="md-used" type="text" inputmode="numeric" oninput="fmtInput(this,event);calcTdFields()" placeholder="0"></div>
+      <div class="md-credit"><span>Hạn mức còn lại</span><output id="md-available" for="md-limit md-used">—</output><small id="md-available-note"></small></div>
     </div>
+    <div class="fg" id="md-tracking-field">
+      <label for="md-tracking">Cách theo dõi</label>
+      <select class="fg-sel" id="md-tracking"><option value="regular">Thông thường</option><option value="rollover">Đáo hạn tài chính</option></select>
+      <div id="md-plan-status" hidden>Trả góp · Theo lịch đã lưu</div>
+    </div>
+  </div>
+  <div class="fg" id="md-payday-field"><label for="md-payday">Ngày trả hằng tháng</label><input id="md-payday" type="number" inputmode="numeric" placeholder="Ví dụ: 15" min="1" max="31"></div>
+  <div id="md-td-fields">
     <section id="md-rollover" aria-label="Đáo hạn tài chính" hidden>
+      <label class="md-check"><input id="md-roll-partial" type="checkbox"> Đáo một phần dư nợ</label>
       <div class="md-pair">
-        <div class="fg"><label for="md-roll-amount">Số tiền đáo hạn (đ)</label><input id="md-roll-amount" type="text" inputmode="numeric" placeholder="5.000.000" oninput="fmtInput(this,event)"></div>
+        <div class="fg" id="md-roll-amount-field" hidden><label for="md-roll-amount">Số tiền đáo hạn (đ)</label><input id="md-roll-amount" type="text" inputmode="numeric" placeholder="5.000.000" oninput="fmtInput(this,event)"></div>
         <div class="fg"><label for="md-roll-fee">Phí dịch vụ/tháng (đ)</label><input id="md-roll-fee" type="text" inputmode="numeric" placeholder="90.000" oninput="fmtInput(this,event)"></div>
       </div>
-      <div class="md-roll-info">Phí trên số tiền đáo hạn <output id="md-roll-rate" for="md-roll-amount md-roll-fee">—</output></div>
-      <p id="md-roll-hint" aria-live="polite"></p>
+      <div class="md-roll-info">Tỷ lệ phí <output id="md-roll-rate" for="md-used md-roll-amount md-roll-fee">—</output></div>
+      <label class="md-check"><input id="md-roll-override" type="checkbox"> Số tiền theo lịch khác phí dịch vụ</label>
+      <p id="md-roll-hint" aria-live="polite" hidden></p>
     </section>
-    <div class="fg">
-      <label for="md-monthly-td">Số tiền cần trả / tháng (đ)
+    <div class="fg" id="md-monthly-field">
+      <label for="md-monthly-td"><span id="md-monthly-label">Số tiền cần trả / tháng (đ)</span>
         <span id="md-payment-caption" style="font-size:10px;color:var(--sub);font-weight:600;display:block;margin-top:2px">Nhập số tiền cần thanh toán theo sao kê của bạn</span>
       </label>
       <input id="md-monthly-td" type="text" inputmode="numeric" oninput="fmtInput(this,event)" placeholder="Ví dụ: 216.000">
     </div>
+    <div class="md-payment-summary" id="md-roll-summary" hidden><span id="md-roll-summary-label"></span><output id="md-roll-summary-value"></output><small>Phí đáo hạn không giảm dư nợ gốc.</small></div>
     <div id="md-card-plan" hidden></div>
-    <div class="fg"><label>Ghi chú</label><input id="md-note-td" type="text" placeholder="Ví dụ: Visa Platinum"></div>
+    <div class="fg"><label for="md-note-td">Ghi chú</label><input id="md-note-td" type="text" placeholder="Ví dụ: Visa Platinum"></div>
   </div>
   <div id="md-tc-fields" style="display:none">
     <div class="fg"><label>Nợ gốc ban đầu (đ)</label><input id="md-principal" type="text" inputmode="numeric" oninput="fmtInput(this,event);calcTcFields()" placeholder="Ví dụ: 50.000.000"></div>
@@ -547,6 +552,6 @@
 <div class="modal-bg" id="modal-wallet" onclick="closeMBg('modal-wallet',event)"><div class="msheet"><div class="mhandle"></div><div class="mtitle">Lịch sử số dư</div><p class="notebook-hint">Mỗi lần kiểm tra và cập nhật số dư được lưu tại đây. Chọn một dòng để sửa thông tin.</p><div id="balance-history"></div><div class="mbtns"><button class="mbtn mbtn-cancel" onclick="closeModal('modal-wallet')">Đóng</button><button class="mbtn mbtn-save" onclick="openBalanceNote()">+ Cập nhật số dư</button></div></div></div>
 <div class="modal-bg" id="modal-balance-note" onclick="closeMBg('modal-balance-note',event)"><div class="msheet"><div class="mhandle"></div><div class="mtitle">Cập nhật số dư</div><div class="fg"><label for="bn-amount">Số dư (đ)</label><input id="bn-amount" inputmode="numeric" oninput="fmtInput(this,event)" placeholder="0"></div><p class="notebook-hint">Nhập tổng số tiền bạn đang có. Các khoản thu và chi tiếp theo sẽ được cộng hoặc trừ từ số dư này.</p><div class="fg"><label for="bn-date">Ngày cập nhật</label><input id="bn-date" type="date"></div><div class="fg"><label for="bn-note">Ghi chú thêm</label><input id="bn-note" placeholder="Không bắt buộc" maxlength="300"></div><div class="mbtns"><button class="mbtn mbtn-cancel" onclick="closeModal('modal-balance-note')">Đóng</button><button class="mbtn mbtn-del" id="bn-del" onclick="deleteBalanceNote()">Xoá</button><button class="mbtn mbtn-save" onclick="saveBalanceNote()">Lưu</button></div></div></div>
 <div class="settings-footer" hidden id="sync-status-text" role="status"></div>
-<script type="module" src="app.js?v=561053510f24"></script>
+<script type="module" src="app.js?v=a68013afa82f"></script>
 </body>
 </html>

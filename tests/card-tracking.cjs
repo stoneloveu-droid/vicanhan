@@ -49,11 +49,26 @@ try{
  await manage();
 
  await edit();assert.equal(await page.inputValue('#md-name'),'Thẻ gia đình');
+ assert.equal(await page.innerText('#md-name-preview'),'Thẻ gia đình');
+ assert(!await page.isVisible('#md-name'));assert(!await page.isVisible('#md-limit'));
+ const existing=(await state()).debts[0];
+ const vnd=n=>n.toLocaleString('vi-VN')+'đ';
+ assert.equal(await page.innerText('#md-available'),vnd(existing.limit-existing.used));
+ await tap('#md-card-details summary');
+ await page.fill('#md-limit','10000000');
+ assert.equal(await page.innerText('#md-available'),'0đ');
+ assert.equal(await page.innerText('#md-available-note'),'Vượt hạn mức 2.500.000đ');
+ await page.fill('#md-limit','');assert.equal(await page.innerText('#md-available'),'—');
+ await page.fill('#md-limit',String(existing.limit));
+ await tap('#md-card-details summary');
  await page.fill('#md-note-td','Ghi chú giữ tên');await save();assert.equal((await state()).debts[0].name,'Thẻ gia đình');
  const initial=await state(); // First save normalizes this legacy fixture before our rollover edit.
  await edit();await choose('VPB');assert.equal(await page.inputValue('#md-name'),'VPBank · Tín dụng');
  await page.selectOption('#md-tracking','rollover');
  assert.equal(await page.inputValue('#md-name'),'VPBank · Đáo hạn');
+ assert(!await page.isVisible('#md-roll-amount'));
+ assert(await page.isChecked('#md-roll-override'));
+ await page.check('#md-roll-partial');
  await page.fill('#md-roll-amount','5000000');await page.fill('#md-roll-fee','90000');
  assert.equal(await page.innerText('#md-roll-rate'),'1,8%/tháng');
  assert.equal(await page.inputValue('#md-monthly-td'),'650.000');
@@ -79,7 +94,19 @@ try{
  for(const s of ['5.000.000đ','90.000đ','1,8%/tháng','650.000đ'])assert((await page.innerText('#ddetail-content')).includes(s),s);
  await close();await tap('#nav-paid');await snap('debts');assert((await page.innerText('#card-list')).includes('1,8%/tháng'));
  await manage();await edit();assert.equal(await page.inputValue('#md-roll-amount'),'5.000.000');
- await page.selectOption('#md-tracking','regular');assert.equal(await page.inputValue('#md-name'),'VPBank · Tín dụng');await save();
+ assert(await page.isChecked('#md-roll-override'));
+ await page.uncheck('#md-roll-partial');await page.uncheck('#md-roll-override');
+ assert(!await page.isVisible('#md-roll-amount'));assert(!await page.isVisible('#md-monthly-td'));
+ assert.equal(await page.innerText('#md-roll-summary-value'),'90.000đ');
+ assert.equal(await page.innerText('#md-roll-rate'),'0,72%/tháng');
+ await save();saved=await state();
+ assert.deepEqual(saved.debts[0].rollover,{amount:12500000,fee:90000});assert.equal(saved.debts[0].monthly,90000);
+ assert.deepEqual(saved.ticks,initial.ticks);assert.deepEqual(saved.txns,initial.txns);
+ await page.reload();await wait();await manage();await edit();
+ assert(!await page.isVisible('#md-monthly-td'));assert(!await page.isVisible('#md-roll-amount'));
+ await page.fill('#md-roll-fee','0');assert.equal(await page.innerText('#md-roll-summary-value'),'0đ');await save();
+ assert.equal((await state()).debts[0].monthly,0);
+ await edit();await page.selectOption('#md-tracking','regular');await page.fill('#md-monthly-td','650000');assert.equal(await page.inputValue('#md-name'),'VPBank · Tín dụng');await save();
  assert.equal((await state()).debts[0].rollover,undefined);
  console.log('PASS rollover amount vs principal/limit, fee and zero, names, schedule/records unaffected, reload, optional removal, eye protection and 320/390/430.');
 

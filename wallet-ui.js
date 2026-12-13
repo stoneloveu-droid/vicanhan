@@ -1,8 +1,8 @@
-import { cardBankName, cardDisplayName, cardMode, feeRate } from './bank-catalog.js?v=761809eaf35d';
+import { cardBankName, cardDisplayName, cardMode, feeRate } from './bank-catalog.js?v=cd2832ade418';
 // Presentation only. Values and due dates come from the shared ledger.
-import {fmt,getML} from './calc.js?v=761809eaf35d';
-import {dueDate,escapeHTML,isDebtActive,isPaymentMonth,localDate,paymentAmount} from './finance.js?v=761809eaf35d';
-import {showToast} from './ui-utils.js?v=761809eaf35d';
+import {fmt,getML} from './calc.js?v=cd2832ade418';
+import {dueDate,escapeHTML,isDebtActive,isPaymentMonth,localDate,paymentAmount} from './finance.js?v=cd2832ade418';
+import {showToast} from './ui-utils.js?v=cd2832ade418';
 const brands={
  TPB:{name:'TPBank',word:'TP',color:'#5c2c9c',bg:'#f2ebff',shade:'#4a229f',light:'#a063dc',art:'<path d="M-1 37Q16 26 45 28V45H0Z" fill="#ff9b26"/><path d="M27 0h16v16z" fill="#8e5afb"/>'},
  VPB:{name:'VPBank',word:'VP',color:'#007950',bg:'#e7fff1',shade:'#00513e',light:'#24916d',art:'<path d="M0 29L16 36L42 29V42H0" fill="#1ebd77"/><circle cx="35" cy="8" r="3.3" fill="#f0574a"/>'},
@@ -56,12 +56,17 @@ const oldIds=new Map([
  ['tp','TPB'],['ocb','OCB'],['vp-td','VPB'],['vp-tc','VPB'],
  ['shin-td','SHINHAN'],['shin-tc','SHINHAN'],['hsbc','HSBC'],['vib1','VIB'],['vib2','VIB']
 ]);
+function legacyBankName(name,type){
+ const exact=String(name||'').trim().normalize('NFD').replace(/\p{M}/gu,'').replace(/Đ/gi,'D').replace(/\s+/gu,' ').toUpperCase();
+ const prefix=type==='td'?/^(?:TD|THE TIN DUNG)(?:\s*[-:·–]\s*|\s+)/u:
+   type==='tc'?/^(?:VAY(?: TIN CHAP)?)(?:\s*[-:·–]\s*|\s+)/u:null;
+ return aliases.get(exact)||(prefix?.test(exact)?aliases.get(exact.replace(prefix,'')):undefined);
+}
 function identity(item={}){
  if(item.kind==='cash')return 'CASH';
  const neutral=item.type==='td'?'CARD':item.type==='tc'?'LOAN':'OTHER';
  if(Object.hasOwn(item,'bankCode'))return cardBankName(item.bankCode)?item.bankCode:neutral;
- const exact=String(item.name||'').trim().replace(/\s+/gu,' ').toUpperCase();
- return aliases.get(exact)||oldIds.get(item.id)||neutral;
+ return legacyBankName(item.name,item.type)||oldIds.get(item.id)||neutral;
 }
 function bankMark(item){return mark(identity(item));}
 function dueRows(state){
@@ -78,7 +83,7 @@ function openDebt(state,d,home){
 }
 function makeRow(state,item,home){
  const {d,paid,date,amount}=item,hidden=home&&state.walletHidden;
- const b=document.createElement('button');b.type='button';b.className='wa-row';
+ const b=document.createElement('button');b.type='button';b.className='wa-row';b.dataset.debtId=d.id;
  const when=date.slice(8)+'/'+date.slice(5,7);
  const status=paid?'Đã trả':date<localDate()?'Quá hạn':date===localDate()?'Đến hạn hôm nay':'Đến hạn';
  const tone=paid?'is-paid':date<=localDate()?'is-due':'';

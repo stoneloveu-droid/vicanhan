@@ -1,7 +1,8 @@
-import * as catalog from './bank-catalog.js?v=761809eaf35d';
-import { fmt } from './calc.js?v=761809eaf35d';
-import { fmtInput, parseDong, showToast } from './ui-utils.js?v=761809eaf35d';
-import { installmentRows, proposeCardPlan, canCancelCardPlan } from './card-math.js?v=761809eaf35d';
+import { bankMark } from './wallet-ui.js?v=cd2832ade418';
+import * as catalog from './bank-catalog.js?v=cd2832ade418';
+import { fmt } from './calc.js?v=cd2832ade418';
+import { fmtInput, parseDong, showToast } from './ui-utils.js?v=cd2832ade418';
+import { installmentRows, proposeCardPlan, canCancelCardPlan } from './card-math.js?v=cd2832ade418';
 
 const modal=document.getElementById('modal-card-plan');
 const el=id=>document.getElementById('cm-'+id);
@@ -178,8 +179,7 @@ export function attachPlanEntry(content,d,getSession){
     session={...current,id:card.id,card,planId:card.installment?.id||crypto.randomUUID(),
       stage:card.installment?'saved':'edit',partial:false,months:0,day:0};
     text('name',catalog.cardDisplayName?.(card)||card.name);
-    const badge=content.querySelector('.wa-mark');
-    el('mark').replaceChildren(...(badge?[badge.cloneNode(true)]:[]));
+    el('mark').innerHTML=bankMark(card);
     el('first').value='';
     const next=new Date(today+'T00:00:00Z');next.setUTCMonth(next.getUTCMonth()+1,1);
     el('first').min=paid?next.toISOString().slice(0,10):today;

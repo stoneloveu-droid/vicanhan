@@ -35,7 +35,7 @@ try{
  const manage=async()=>{await tap('#nav-settings');await tap('#page-settings .management-link')};
  const edit=()=>tap('#list-td .note-link');
  const close=()=>page.keyboard.press('Escape');
- const choose=code=>page.selectOption('#md-bank-code',code);
+ const choose=code=>page.selectOption('#md-bank-code',code,{force:true});
  const save=async()=>{await tap('#modal-debt .mbtn-save');await page.waitForSelector('#modal-debt',{state:'hidden'})};
  const form=async()=>{
    assert.deepEqual(await page.evaluate(()=>{

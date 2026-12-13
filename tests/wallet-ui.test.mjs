@@ -16,6 +16,13 @@ test('identity matches explicit names and canonical legacy IDs, not text fragmen
   assert.equal(identity({id:'ocb',name:'Thẻ chính'}),'OCB');
   assert.equal(identity({id:'shin-tc',name:'Vay cá nhân'}),'SHINHAN');
 });
+test('old debt labels match whole banks after known type prefixes, not arbitrary fragments',()=>{
+  assert.equal(identity({name:'TD - VPBANK',type:'td'}),'VPB');
+  assert.equal(identity({name:'Vay SHINHAN',type:'tc'}),'SHINHAN');
+  assert.equal(identity({name:'Thẻ tín dụng: OCB',type:'td'}),'OCB');
+  assert.equal(identity({name:'Vay VPBank cá nhân',type:'tc'}),'LOAN');
+  assert.equal(identity({name:'Vay VPBank',type:'tc',bankCode:'OTHER'}),'LOAN');
+});
 test('due rows match calendar defaults, actual marks, disbursement and month end without writes',()=>{
   const debts=[
    {id:'old',type:'td',monthly:12},{id:'feb',type:'td',payDay:31,monthly:30},

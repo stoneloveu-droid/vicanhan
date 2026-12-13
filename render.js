@@ -1,8 +1,8 @@
-import { cardMode, cardDisplayName, feeRate } from './bank-catalog.js?v=761809eaf35d';
-import { installmentRows } from './card-math.js?v=761809eaf35d';
-import { bankMark, renderWalletDeck, renderDebtCalendar } from './wallet-ui.js?v=761809eaf35d';
-import { renderBalanceBook } from './notebook-ui.js?v=761809eaf35d';
-import { filterTransactions, isDebtActive, dueDate, isRecurringPlan, monthlyEntries, planRemaining, monthSummary, paymentAmount, escapeHTML, balanceSummary, balanceEntries, recordedEntries, localDate } from './finance.js?v=761809eaf35d';
+import { cardMode, cardDisplayName, feeRate } from './bank-catalog.js?v=cd2832ade418';
+import { installmentRows } from './card-math.js?v=cd2832ade418';
+import { bankMark, renderWalletDeck, renderDebtCalendar } from './wallet-ui.js?v=cd2832ade418';
+import { renderBalanceBook } from './notebook-ui.js?v=cd2832ade418';
+import { filterTransactions, isDebtActive, dueDate, isRecurringPlan, monthlyEntries, planRemaining, monthSummary, paymentAmount, escapeHTML, balanceSummary, balanceEntries, recordedEntries, localDate } from './finance.js?v=cd2832ade418';
 // ── render.js ─────────────────────────────────────────────────
 // Tất cả hàm render UI: home, paid, cards, txn, settings,
 // tools, report, charts
@@ -10,8 +10,8 @@ import { filterTransactions, isDebtActive, dueDate, isRecurringPlan, monthlyEntr
 // ─────────────────────────────────────────────────────────────
 
 import { fmt, fmtNoUnit, getML,
-         tcGetMonthly, tcGetDebt, tcCurrentPayment, tcTotalInterest } from "./calc.js?v=761809eaf35d";
-import { setInputFmt, showToast, setTheme } from "./ui-utils.js?v=761809eaf35d";
+         tcGetMonthly, tcGetDebt, tcCurrentPayment, tcTotalInterest } from "./calc.js?v=cd2832ade418";
+import { setInputFmt, showToast, setTheme } from "./ui-utils.js?v=cd2832ade418";
 
 // ── SECTION / CARD HELPERS ────────────────────────────────────
 function addSec(list,txt){
@@ -251,7 +251,10 @@ export function renderPaid(state){
       if(!overdue&&debts.some(x=>x.id===d.id))continue;
       const b=document.createElement('button');
       b.type='button';b.className='cp-plan-link';
-      b.textContent=cardDisplayName(d)+' · '+(row?(overdue?'Kỳ chưa trả: ':'Kỳ tiếp: ')+fmt(row.amount)+' · '+row.date.split('-').reverse().join('/'):'Đã trả đủ '+p.months+' kỳ');
+      b.innerHTML=bankMark(d);
+      const line=document.createElement('span');
+      line.textContent=cardDisplayName(d)+' · '+(row?(overdue?'Kỳ chưa trả: ':'Kỳ tiếp: ')+fmt(row.amount)+' · '+row.date.split('-').reverse().join('/'):'Đã trả đủ '+p.months+' kỳ');
+      b.append(line);
       b.onclick=()=>window.tapTop(d.id);holder.appendChild(b);
     }
   }
@@ -448,7 +451,7 @@ function renderDebtList(type,debts,month){
   const info=document.createElement('div');info.className='s-info';info.onclick=()=>window.openDebtEdit(d.id);
   info.innerHTML='<div class="s-name">'+escapeHTML(cardDisplayName(d))+'</div><div class="s-val">'+(isDebtActive(d,month)?d.settled?'Đã tất toán':fmt(paymentAmount(d))+' / tháng':'Đã ngừng theo dõi')+'</div>';
   const button=document.createElement('button');button.className='note-link';button.textContent='Sửa';button.onclick=()=>window.openDebtEdit(d.id);
-  if(type==='td')row.innerHTML=bankMark(d);
+  row.innerHTML=bankMark(d);
   row.append(info,button);el.appendChild(row);
  }
 }

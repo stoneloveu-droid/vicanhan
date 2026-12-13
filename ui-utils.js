@@ -1,11 +1,11 @@
-import { escapeHTML } from './finance.js?v=761809eaf35d';
+import { escapeHTML } from './finance.js?v=cd2832ade418';
 // ── ui-utils.js ──────────────────────────────────────────────
 // DOM helpers, format inputs, toast, confirmAction, modals,
 // theme/accent, month picker, sync badge
 // Không import state — nhận dữ liệu qua tham số hoặc từ window.*
 // ─────────────────────────────────────────────────────────────
 
-import { fmt, fmtNoUnit } from "./calc.js?v=761809eaf35d";
+import { fmt, fmtNoUnit } from "./calc.js?v=cd2832ade418";
 
 // ── FORMAT INPUT ──────────────────────────────────────────────
 // Whole Vietnamese đồng. Never guess the meaning of a pasted suffix,
@@ -96,7 +96,10 @@ export function confirmAction(msg, onOk){
 }
 
 // ── MODAL ─────────────────────────────────────────────────────
-window.closeModal=id=>document.getElementById(id)?.classList.remove('open');
+window.closeModal=id=>{
+  if(id==='modal-debt'&&document.getElementById('bank-picker')?.open)document.getElementById('bank-picker').close();
+  document.getElementById(id)?.classList.remove('open');
+};
 window.closeMBg=(id,e)=>{if(e.target===document.getElementById(id)) window.closeModal(id);};
 
 // ── SYNC BADGE ────────────────────────────────────────────────

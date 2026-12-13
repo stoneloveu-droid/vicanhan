@@ -19,6 +19,7 @@ function accessibleControls(){
   });
 }
 document.addEventListener('keydown',e=>{
+  if(document.getElementById('bank-picker')?.open)return;
   if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.click();}
   if(e.key==='Escape'){const open=[...document.querySelectorAll('.modal-bg.open')].at(-1);if(open)window.closeModal(open.id);}
   if(e.key==='Tab'){

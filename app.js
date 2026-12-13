@@ -1,31 +1,31 @@
-import { cardBanks, isBankCode, automaticCardName, cardDisplayName, cardMode, validRollover, feeRate } from './bank-catalog.js?v=761809eaf35d';
-import { bankMark, identity } from './wallet-ui.js?v=761809eaf35d';
-import { changeCardPlan, assertPlanLedger, projectCardPlans } from './card-math.js?v=761809eaf35d';
-import { attachPlanEntry, clearPlanSheet } from './card-plan.js?v=761809eaf35d';
-import { MAX_FILE_BYTES, writeBackup, readBackup } from './backup.js?v=761809eaf35d';
-import { applySchedule, scheduleKey } from './schedule.js?v=761809eaf35d';
-import { normalizeData } from './data-schema.js?v=761809eaf35d';
+import { cardBanks, isBankCode, automaticCardName, cardDisplayName, cardMode, validRollover, feeRate } from './bank-catalog.js?v=cd2832ade418';
+import { bankMark, identity } from './wallet-ui.js?v=cd2832ade418';
+import { changeCardPlan, assertPlanLedger, projectCardPlans } from './card-math.js?v=cd2832ade418';
+import { attachPlanEntry, clearPlanSheet } from './card-plan.js?v=cd2832ade418';
+import { MAX_FILE_BYTES, writeBackup, readBackup } from './backup.js?v=cd2832ade418';
+import { applySchedule, scheduleKey } from './schedule.js?v=cd2832ade418';
+import { normalizeData } from './data-schema.js?v=cd2832ade418';
 // ── app.js ────────────────────────────────────────────────────
 // State trung tâm, Firebase sync, auth, business logic,
 // tất cả window.* event handlers
 // ─────────────────────────────────────────────────────────────
 
-import { equal, isPaymentMonth, isDebtActive, recurringForMonth, plansForMonth, isRecurringPlan, changePlan, monthlyEntries, balanceSummary, accountEntries, planRemaining, monthSummary, paymentAmount, mergeState, escapeHTML, localDate, balanceEntries, recordedEntries } from './finance.js?v=761809eaf35d';
-import './experience.js?v=761809eaf35d';
-import { renderBalanceBook } from './notebook-ui.js?v=761809eaf35d';
+import { equal, isPaymentMonth, isDebtActive, recurringForMonth, plansForMonth, isRecurringPlan, changePlan, monthlyEntries, balanceSummary, accountEntries, planRemaining, monthSummary, paymentAmount, mergeState, escapeHTML, localDate, balanceEntries, recordedEntries } from './finance.js?v=cd2832ade418';
+import './experience.js?v=cd2832ade418';
+import { renderBalanceBook } from './notebook-ui.js?v=cd2832ade418';
 import { auth, db, doc, onSnapshot, runTransaction, getDoc, linkWithPopup,
          GoogleAuthProvider, signInWithPopup, signInAnonymously,
-         onAuthStateChanged, signOut } from "./firebase.js?v=761809eaf35d";
+         onAuthStateChanged, signOut } from "./firebase.js?v=cd2832ade418";
 import { fmt, fmtNoUnit, getML,
          tcCurrentPayment, tcBalance, tcGetMonthly, tcGetDebt,
-         tcTotalInterest, tcPaymentAtTerm, tcScheduleTable } from "./calc.js?v=761809eaf35d";
+         tcTotalInterest, tcPaymentAtTerm, tcScheduleTable } from "./calc.js?v=cd2832ade418";
 import { fmtInput, getInputVal, setInputFmt,
          showToast, confirmAction, setSyncBadge,
          initTheme, setTheme, getCurrentTheme, initAccent,
-         setOnPickMonth } from "./ui-utils.js?v=761809eaf35d";
+         setOnPickMonth } from "./ui-utils.js?v=cd2832ade418";
 import { renderHome, renderPaid, renderCards, renderTxnPage,
          renderSavingList, renderSettings, renderTools, renderSchedule,
-         renderReport, renderLoanBookList, renderAnalyze } from "./render.js?v=761809eaf35d";
+         renderReport, renderLoanBookList, renderAnalyze } from "./render.js?v=cd2832ade418";
 
 // ── DEFAULTS ─────────────────────────────────────────────────
 const DEF_DEBTS = [];
@@ -440,8 +440,13 @@ window.tapTop=function(id){
   if(d.type==='td'&&(d.installment||currentMonth===localDate().slice(0,7)&&isDebtActive(d,currentMonth)&&d.used>0&&!d.settled)){
     attachPlanEntry(content,d,()=>planSession(id));
   }
+  const controls=document.createElement('div');controls.className='debt-detail-actions';
+  const editButton=document.createElement('button');editButton.type='button';editButton.className='note-link dd-edit-debt';
+  editButton.textContent=d.type==='td'?'Sửa thẻ':'Sửa khoản vay';
+  editButton.onclick=()=>{window.closeModal('modal-debt-detail');window.openDebtEdit(id);};
+  controls.append(editButton);content.append(controls);
   if(!d.installment){
-    const paymentButton=document.createElement('button');paymentButton.className='note-link';paymentButton.textContent=paid?'Hoàn tác thanh toán':'Đánh dấu đã trả';paymentButton.onclick=()=>{window.closeModal('modal-debt-detail');window.tapCheck(id);};content.appendChild(paymentButton);
+    const paymentButton=document.createElement('button');paymentButton.className='note-link';paymentButton.textContent=paid?'Hoàn tác thanh toán':'Đánh dấu đã trả';paymentButton.onclick=()=>{window.closeModal('modal-debt-detail');window.tapCheck(id);};controls.appendChild(paymentButton);
   }
   document.getElementById('modal-debt-detail').classList.add('open');
 };
@@ -851,6 +856,7 @@ window.toggleLoanCollected=async function(id){
 
 // Changing a selector explicitly suggests a fresh name. Merely opening
 // a legacy card, editing its note or recording a payment does not rename it.
+let refreshBankChoice=()=>{};
 function setupCardBank(card){
   const el=id=>document.getElementById('md-'+id);
   const select=el('bank-code'),name=el('name'),mode=el('tracking');
@@ -858,8 +864,9 @@ function setupCardBank(card){
     select.add(new Option('Khác','OTHER'));
     for(const [code,label] of Object.entries(cardBanks))select.add(new Option(label,code));
   }
-  const bank=card?.type==='td'?identity(card):'OTHER';
+  const bank=card?identity(card):'OTHER';
   select.value=isBankCode(bank)?bank:'OTHER';
+  select.dataset.chosen='';
   const locked=!!card?.installment;
   mode.value=validRollover(card?.rollover)?'rollover':'regular';
   mode.disabled=locked;mode.hidden=locked;
@@ -873,7 +880,50 @@ function setupCardBank(card){
   el('roll-override').checked=!locked&&card?.type==='td'&&
     (info?card.monthly!==info.fee:card.monthly>0);
   if(info?.fee===0)el('roll-fee').value='0';
-  const preview=()=>{el('bank-preview').innerHTML=bankMark({type:'td',bankCode:select.value});};
+  const preview=()=>{
+    el('bank-preview').innerHTML=bankMark({type:el('type').value,bankCode:select.value});
+    el('bank-value').textContent=cardBanks[select.value]||'Khác';
+  };
+  refreshBankChoice=preview;
+  const picker=document.getElementById('bank-picker'),trigger=el('bank-open'),list=document.getElementById('bank-picker-list');
+  const pickerClose=document.getElementById('bank-picker-close');
+  trigger.onclick=()=>{
+    if(picker.open)return;
+    list.replaceChildren();
+    const choices=[...Object.entries(cardBanks),['OTHER','Khác']];
+    for(const [code,label] of choices){
+      const row=document.createElement('button'),text=document.createElement('span'),indicator=document.createElement('span');
+      const logo=document.createElement('span');logo.className='bp-mark';logo.setAttribute('aria-hidden','true');
+      logo.innerHTML=bankMark({type:el('type').value,bankCode:code});
+      row.type='button';row.className='bp-option';row.dataset.bank=code;
+      row.setAttribute('aria-pressed',String(select.value===code));
+      text.textContent=label;indicator.className='bp-check';indicator.textContent=select.value===code?'✓':'';
+      indicator.setAttribute('aria-hidden','true');row.append(logo,text,indicator);
+      row.onclick=()=>{
+        if(select.value!==code){
+          select.value=code;select.dispatchEvent(new Event('change',{bubbles:true}));
+        }
+        picker.close();
+      };
+      list.append(row);
+    }
+    picker.showModal();trigger.setAttribute('aria-expanded','true');
+    const selected=list.querySelector('[aria-pressed="true"]');
+    if(select.value==='OTHER'){list.scrollTop=0;pickerClose.focus({preventScroll:true});}
+    else {selected?.focus({preventScroll:true});selected?.scrollIntoView({block:'nearest'});}
+  };
+  pickerClose.onclick=()=>picker.close();
+  picker.onclose=()=>{
+    trigger.setAttribute('aria-expanded','false');
+    if(document.getElementById('modal-debt').classList.contains('open'))trigger.focus({preventScroll:true});
+  };
+  picker.onclick=e=>{if(e.target===picker)picker.close();};
+  list.onkeydown=e=>{
+    if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+    const rows=[...list.querySelectorAll('button')],i=rows.indexOf(document.activeElement);
+    const next=e.key==='Home'?0:e.key==='End'?rows.length-1:i+(e.key==='ArrowDown'?1:-1);
+    e.preventDefault();rows[Math.max(0,Math.min(rows.length-1,next))]?.focus();
+  };
   const suggest=()=>{
     name.value=automaticCardName(select.value,locked?'installment':mode.value);
     name.dataset.naming='auto';
@@ -890,7 +940,15 @@ function setupCardBank(card){
     el('name-toggle').setAttribute('aria-expanded',String(opening));
     if(opening)name.focus();
   };
-  select.onchange=()=>{suggest();preview();};
+  select.onchange=()=>{
+    select.dataset.chosen='1';
+    if(el('type').value==='td')suggest();
+    else if(!name.value.trim()||name.dataset.naming==='auto'){
+      name.value=cardBanks[select.value]?cardBanks[select.value]+' · Khoản vay':'Khoản vay';
+      name.dataset.naming='auto';syncName();
+    }
+    preview();
+  };
   mode.onchange=()=>{suggest();updateCardEditor();};
   syncName();
   preview();
@@ -940,7 +998,11 @@ function showDebtSheet(){
 }
 function toggleTcFields(type){
   const card=type==='td';
-  document.getElementById('md-bank-field').hidden=!card;
+  document.getElementById('md-bank-field').hidden=false;
+  document.getElementById('md-bank-label').textContent=card?'Ngân hàng phát hành':'Ngân hàng / bên cho vay';
+  document.querySelector('#md-name-toggle').hidden=!card;
+  document.querySelector('.md-name-line').hidden=!card;
+  refreshBankChoice();
   document.getElementById('md-card-overview').hidden=!card;
   document.getElementById('md-limit-field').hidden=!card;
   document.getElementById('md-name-field').hidden=card&&document.getElementById('md-name-toggle').getAttribute('aria-expanded')!=='true';
@@ -1097,9 +1159,6 @@ window.openDebtModal=function(type){
   toggleTcFields(type);
   preparePlanEditor(null);
   showDebtSheet();
-  if(type!=='td')setTimeout(()=>{
-    if(document.getElementById('modal-debt').classList.contains('open'))document.getElementById('md-name').focus();
-  },350);
 };
 window.openDebtEdit=function(id){
   const d=debts.find(x=>x.id===id);if(!d)return;
@@ -1107,8 +1166,8 @@ window.openDebtEdit=function(id){
   editDebtId=id;
   document.getElementById('md-title').textContent=d.type==='td'?'Chỉnh sửa thẻ':'Chỉnh sửa khoản vay';
   document.getElementById('md-name').value=d.name;
-  setupCardBank(d);
   document.getElementById('md-type').value=d.type;
+  setupCardBank(d);
   document.getElementById('md-payday').value=d.payDay||'';
   document.getElementById('md-del').hidden=false;
   document.getElementById('md-del').textContent=isDebtActive(d,currentMonth)?'Ngừng theo dõi':'Theo dõi lại';
@@ -1148,7 +1207,10 @@ window.saveDebt=async function({keepOpen=false}={}){
     document.getElementById('md-name').focus();showToast('Nhập tên.');return;
   }
   if(!Number.isInteger(payDay)||payDay<1||payDay>31){showToast('Ngày thanh toán từ 1 đến 31.');return;}
+  const bankCode=document.getElementById('md-bank-code').value;
+  if(!isBankCode(bankCode)){showToast('Chọn ngân hàng có trong danh sách hoặc Khác.');return;}
   let obj={name,type,payDay};
+  if(type==='td'||bankCode!=='OTHER'||Object.hasOwn(original||{},'bankCode')||document.getElementById('md-bank-code').dataset.chosen) obj.bankCode=bankCode;
   if(type==='td'){
     const {limit,used,monthly,amount,fee,enabled,partial,override}=cardEditorAmounts();
     const settleFee=getInputVal('md-settle-fee');
@@ -1160,12 +1222,9 @@ window.saveDebt=async function({keepOpen=false}={}){
     if(enabled&&override&&!document.getElementById('md-monthly-td').value.trim()){
       showToast('Nhập số tiền theo lịch. Nếu không cần trả, nhập 0.');return;
     }
-    const bankCode=document.getElementById('md-bank-code').value;
-    if(!isBankCode(bankCode)){showToast('Chọn ngân hàng có trong danh sách hoặc Khác.');return;}
-
     const mode=document.getElementById('md-tracking').value;
     if(!locked&&mode!=='regular'&&mode!=='rollover'){showToast('Chọn hình thức theo dõi.');return;}
-    obj={...obj,bankCode,limit,used,monthly,settleFee,note};
+    obj={...obj,limit,used,monthly,settleFee,note};
     if(!locked&&mode==='rollover'){
       if(!Number.isSafeInteger(amount)||amount<=0||amount>used){
         showToast('Số tiền đáo hạn phải lớn hơn 0 và không vượt dư nợ thẻ.');
@@ -1201,7 +1260,7 @@ window.saveDebt=async function({keepOpen=false}={}){
     const d=debts.find(x=>x.id===editDebtId);
     if(d){
       if(locked)Object.assign(obj,{type:d.type,payDay:d.payDay,monthly:d.monthly,used:d.used});
-      if(d.type==='td'&&obj.type!=='td'){delete d.bankCode;delete d.autoCardName;}
+      if(d.type==='td'&&obj.type!=='td')delete d.autoCardName;
       if(!locked&&!obj.rollover)delete d.rollover;
       Object.assign(d,obj);
     }

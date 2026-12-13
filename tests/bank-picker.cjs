@@ -36,7 +36,7 @@ try{
  const manage=async()=>{await tap('#nav-settings');await tap('#page-settings .management-link')};
  const edit=()=>tap('#list-td .note-link');
  const close=()=>page.keyboard.press('Escape');
- const choose=code=>page.selectOption('#md-bank-code',code);
+ const choose=code=>page.selectOption('#md-bank-code',code,{force:true});
  const customName=async name=>{if(!await page.isVisible('#md-name'))await tap('#md-name-toggle');await page.fill('#md-name',name)};
  const save=async()=>{await tap('#modal-debt .mbtn-save');await page.waitForSelector('#modal-debt',{state:'hidden'})};
  const form=async()=>{

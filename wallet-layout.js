@@ -1,4 +1,4 @@
-import { glyph } from './entry-icons.js?v=e8d85e983d29';
+import { glyph } from './entry-icons.js?v=c1a4f9cdfb94';
 const stage=document.querySelector('#wallet-stage');
 const home=document.querySelector('#page-home');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -16,7 +16,7 @@ const syncScene=async()=>{
   if(pending||failed)return;
   pending=true;const current=++mountSerial;
   try{
-    const {mountWallet}=await import('./wallet-scene.js?v=e8d85e983d29');
+    const {mountWallet}=await import('./wallet-scene.js?v=c1a4f9cdfb94');
     if(current===mountSerial&&show()&&canMove())activeRuntime=mountWallet(stage,()=>show()&&canMove());
   }catch{
     stage.dataset.scene='fallback';failed=true;

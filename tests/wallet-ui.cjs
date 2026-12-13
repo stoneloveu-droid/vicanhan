@@ -74,7 +74,7 @@ const banks=[
  await tap('#nav-paid');assert(!await page.locator('#wa-calendar').isVisible());
  await load('');assert.equal(await page.locator('.wa-plastic').first().getAttribute('data-brand'),'CARD');
  await load('paid-legacy');await tap('#nav-paid');assert((await txt('.wa-day-list')).includes('Đã trả'));
- await load('long-list');await tap('#nav-paid');assert.equal(await page.locator('.wa-day-list details .wa-row').count(),14);
+ await load('long-list');await tap('#nav-paid');assert.equal(await page.locator('.wa-day-list details .debt-stack-row').count(),14);
  assert.deepEqual(errors,[]);console.log('PASS no-debt, unknown, paid, long list; light/dark 320/390/430/1440');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1;});

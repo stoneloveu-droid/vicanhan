@@ -15,32 +15,32 @@
 <link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js">
 <link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js">
 <link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js">
-<script type="module" async src="./firebase.js?v=e8d85e983d29"></script>
-<link rel="modulepreload" href="./app.js?v=e8d85e983d29">
+<script type="module" async src="./firebase.js?v=c1a4f9cdfb94"></script>
+<link rel="modulepreload" href="./app.js?v=c1a4f9cdfb94">
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-<link rel="stylesheet" href="style.css?v=e8d85e983d29">
-<link rel="stylesheet" href="aurora.css?v=e8d85e983d29">
-<link rel="stylesheet" href="wallet-ui.0028ca67be34.css?v=e8d85e983d29">
-<link rel="stylesheet" href="card-plan.css?v=e8d85e983d29">
-<link rel="stylesheet" href="./wallet-layout.css?v=e8d85e983d29">
+<link rel="stylesheet" href="style.css?v=c1a4f9cdfb94">
+<link rel="stylesheet" href="aurora.css?v=c1a4f9cdfb94">
+<link rel="stylesheet" href="wallet-ui.0028ca67be34.css?v=c1a4f9cdfb94">
+<link rel="stylesheet" href="card-plan.css?v=c1a4f9cdfb94">
+<link rel="stylesheet" href="./wallet-layout.css?v=c1a4f9cdfb94">
 <!-- Only required first-screen modules. Do not preload the 3D scene or charts. -->
-<link rel="modulepreload" href="./render.js?v=e8d85e983d29">
-<link rel="modulepreload" href="./wallet-ui.js?v=e8d85e983d29">
-<link rel="modulepreload" href="./finance.js?v=e8d85e983d29">
-<link rel="modulepreload" href="./calc.js?v=e8d85e983d29">
-<link rel="modulepreload" href="./ui-utils.js?v=e8d85e983d29">
-<link rel="modulepreload" href="./entry-icons.js?v=e8d85e983d29">
-<link rel="modulepreload" href="./bank-catalog.js?v=e8d85e983d29">
-<link rel="modulepreload" href="./card-math.js?v=e8d85e983d29">
-<link rel="modulepreload" href="./card-plan.js?v=e8d85e983d29">
-<link rel="modulepreload" href="./backup.js?v=e8d85e983d29">
-<link rel="modulepreload" href="./data-schema.js?v=e8d85e983d29">
-<link rel="modulepreload" href="./schedule.js?v=e8d85e983d29">
-<link rel="modulepreload" href="./experience.js?v=e8d85e983d29">
-<link rel="modulepreload" href="./notebook-ui.js?v=e8d85e983d29">
+<link rel="modulepreload" href="./render.js?v=c1a4f9cdfb94">
+<link rel="modulepreload" href="./wallet-ui.js?v=c1a4f9cdfb94">
+<link rel="modulepreload" href="./finance.js?v=c1a4f9cdfb94">
+<link rel="modulepreload" href="./calc.js?v=c1a4f9cdfb94">
+<link rel="modulepreload" href="./ui-utils.js?v=c1a4f9cdfb94">
+<link rel="modulepreload" href="./entry-icons.js?v=c1a4f9cdfb94">
+<link rel="modulepreload" href="./bank-catalog.js?v=c1a4f9cdfb94">
+<link rel="modulepreload" href="./card-math.js?v=c1a4f9cdfb94">
+<link rel="modulepreload" href="./card-plan.js?v=c1a4f9cdfb94">
+<link rel="modulepreload" href="./backup.js?v=c1a4f9cdfb94">
+<link rel="modulepreload" href="./data-schema.js?v=c1a4f9cdfb94">
+<link rel="modulepreload" href="./schedule.js?v=c1a4f9cdfb94">
+<link rel="modulepreload" href="./experience.js?v=c1a4f9cdfb94">
+<link rel="modulepreload" href="./notebook-ui.js?v=c1a4f9cdfb94">
 </head>
 <body>
 <div class="loading-overlay" id="loading-overlay">
@@ -370,7 +370,7 @@
       <div class="sett-sec-lbl">Giao diện</div>
       <div class="sett-list">
         <div class="sett-row" style="cursor:default"><div class="sr-ico purple"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg></div><span class="sr-lbl">Chế độ tối</span><label class="tog"><input type="checkbox" id="dark-mode-toggle" aria-label="Chế độ tối" onchange="toggleDarkMode(this.checked)" checked><span class="tog-sl"></span></label></div>
-        <button type="button" class="sett-row setting-action" onclick="openThemeSheet()"><span class="sr-ico lime"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span><span class="sr-lbl">Màu sắc chủ đạo</span><span style="display:flex;align-items:center;gap:6px"><span class="sr-val" id="theme-sub">Lime</span><svg class="sr-chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></span></button>
+        <button type="button" class="sett-row setting-action" onclick="openThemeSheet()"><span class="sr-ico lime"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span><span class="sr-lbl">Màu sắc chủ đạo</span><span style="display:flex;align-items:center;gap:6px"><span class="sr-val" id="theme-sub">Xanh ngọc</span><svg class="sr-chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></span></button>
       </div>
 
       <div class="sett-list" style="margin-top:12px"><div class="sett-row"><div class="sr-ico purple"><svg class="inline-icon" width="14" height="14" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/></svg></div><span class="sr-lbl">Hiệu ứng chuyển động</span><label class="tog"><input type="checkbox" id="motion-toggle" aria-label="Hiệu ứng chuyển động" onchange="toggleMotion(this.checked)" checked><span class="tog-sl"></span></label></div></div>
@@ -401,11 +401,11 @@
       <div class="msheet">
         <div class="mhandle"></div><div class="mtitle">Màu sắc chủ đạo</div>
         <div class="theme-picker">
-          <div class="tp-btn" id="tp-lime"   onclick="setAccent('lime')">  <div class="tp-sw" style="background:#c5dc92"></div><div class="tp-lbl">Lime</div></div>
-          <div class="tp-btn" id="tp-blue"   onclick="setAccent('blue')">  <div class="tp-sw" style="background:#a3c6ed"></div><div class="tp-lbl">Xanh dương</div></div>
-          <div class="tp-btn" id="tp-green"  onclick="setAccent('green')"> <div class="tp-sw" style="background:#80d8ad"></div><div class="tp-lbl">Xanh ngọc</div></div>
-          <div class="tp-btn" id="tp-orange" onclick="setAccent('orange')"><div class="tp-sw" style="background:#e5bd81"></div><div class="tp-lbl">Cam</div></div>
-          <div class="tp-btn" id="tp-purple" onclick="setAccent('purple')"><div class="tp-sw" style="background:#cab6e4"></div><div class="tp-lbl">Tím</div></div>
+          <button type="button" class="tp-btn" id="tp-lime" data-swatch="lime" aria-pressed="false" onclick="setAccent('lime')"><span class="tp-sw" aria-hidden="true"></span><span class="tp-lbl">Lime</span></button>
+          <button type="button" class="tp-btn" id="tp-blue" data-swatch="blue" aria-pressed="false" onclick="setAccent('blue')"><span class="tp-sw" aria-hidden="true"></span><span class="tp-lbl">Xanh dương</span></button>
+          <button type="button" class="tp-btn" id="tp-green" data-swatch="green" aria-pressed="false" onclick="setAccent('green')"><span class="tp-sw" aria-hidden="true"></span><span class="tp-lbl">Xanh ngọc</span></button>
+          <button type="button" class="tp-btn" id="tp-orange" data-swatch="orange" aria-pressed="false" onclick="setAccent('orange')"><span class="tp-sw" aria-hidden="true"></span><span class="tp-lbl">Cam</span></button>
+          <button type="button" class="tp-btn" id="tp-purple" data-swatch="purple" aria-pressed="false" onclick="setAccent('purple')"><span class="tp-sw" aria-hidden="true"></span><span class="tp-lbl">Tím</span></button>
         </div>
         <div class="mbtns"><button class="mbtn mbtn-cancel" onclick="closeModal('modal-theme')">Đóng</button></div>
       </div>
@@ -630,7 +630,7 @@
 <div class="modal-bg" id="modal-wallet" onclick="closeMBg('modal-wallet',event)"><div class="msheet"><div class="mhandle"></div><div class="mtitle">Lịch sử số dư</div><p class="notebook-hint">Mỗi lần kiểm tra và cập nhật số dư được lưu tại đây. Chọn một dòng để sửa thông tin.</p><div id="balance-history"></div><div class="mbtns"><button class="mbtn mbtn-cancel" onclick="closeModal('modal-wallet')">Đóng</button><button class="mbtn mbtn-save" onclick="openBalanceNote()">+ Cập nhật số dư</button></div></div></div>
 <div class="modal-bg" id="modal-balance-note" onclick="closeMBg('modal-balance-note',event)"><div class="msheet"><div class="mhandle"></div><div class="mtitle">Cập nhật số dư</div><div class="fg"><label for="bn-amount">Số dư (đ)</label><input id="bn-amount" inputmode="numeric" oninput="fmtInput(this,event)" placeholder="0"></div><p class="notebook-hint">Nhập tổng số tiền bạn đang có. Các khoản thu và chi tiếp theo sẽ được cộng hoặc trừ từ số dư này.</p><div class="fg"><label for="bn-date">Ngày cập nhật</label><input id="bn-date" type="date"></div><div class="fg"><label for="bn-note">Ghi chú thêm</label><input id="bn-note" placeholder="Không bắt buộc" maxlength="300"></div><div class="mbtns"><button class="mbtn mbtn-cancel" onclick="closeModal('modal-balance-note')">Đóng</button><button class="mbtn mbtn-del" id="bn-del" onclick="deleteBalanceNote()">Xoá</button><button class="mbtn mbtn-save" onclick="saveBalanceNote()">Lưu</button></div></div></div>
 <div class="settings-footer" hidden id="sync-status-text" role="status"></div>
-<script type="module" src="app.js?v=e8d85e983d29" onerror="walletBoot.problem('Chưa tải được Ví. Kiểm tra kết nối.')"></script>
-<script type="module" src="./wallet-layout.js?v=e8d85e983d29"></script>
+<script type="module" src="app.js?v=c1a4f9cdfb94" onerror="walletBoot.problem('Chưa tải được Ví. Kiểm tra kết nối.')"></script>
+<script type="module" src="./wallet-layout.js?v=c1a4f9cdfb94"></script>
 </body>
 </html>

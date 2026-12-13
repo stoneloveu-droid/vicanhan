@@ -1,9 +1,9 @@
-import { badge, entryGlyph, glyph } from './entry-icons.js?v=e8d85e983d29';
-import { cardMode, cardDisplayName, feeRate } from './bank-catalog.js?v=e8d85e983d29';
-import { installmentRows } from './card-math.js?v=e8d85e983d29';
-import { bankMark, paintWalletCard, openDebt, dueRows, renderWalletDeck, renderDebtCalendar } from './wallet-ui.js?v=e8d85e983d29';
-import { renderBalanceBook } from './notebook-ui.js?v=e8d85e983d29';
-import { filterTransactions, isDebtActive, dueDate, isRecurringPlan, monthlyEntries, planRemaining, monthSummary, paymentAmount, escapeHTML, balanceEntries, recordedEntries, localDate } from './finance.js?v=e8d85e983d29';
+import { badge, entryGlyph, glyph } from './entry-icons.js?v=c1a4f9cdfb94';
+import { cardMode, cardDisplayName, feeRate } from './bank-catalog.js?v=c1a4f9cdfb94';
+import { installmentRows } from './card-math.js?v=c1a4f9cdfb94';
+import { bankMark, paintWalletCard, openDebt, debtDueDate, dueOrder, dueRows, renderWalletDeck, renderDebtCalendar } from './wallet-ui.js?v=c1a4f9cdfb94';
+import { renderBalanceBook } from './notebook-ui.js?v=c1a4f9cdfb94';
+import { filterTransactions, isDebtActive, isRecurringPlan, monthlyEntries, planRemaining, monthSummary, paymentAmount, escapeHTML, balanceEntries, recordedEntries, localDate } from './finance.js?v=c1a4f9cdfb94';
 // ── render.js ─────────────────────────────────────────────────
 // Tất cả hàm render UI: home, paid, cards, txn, settings,
 // tools, report, charts
@@ -11,8 +11,8 @@ import { filterTransactions, isDebtActive, dueDate, isRecurringPlan, monthlyEntr
 // ─────────────────────────────────────────────────────────────
 
 import { fmt, fmtNoUnit, getML,
-         tcGetMonthly, tcGetDebt, tcCurrentPayment, tcTotalInterest } from "./calc.js?v=e8d85e983d29";
-import { setInputFmt, showToast, setTheme } from "./ui-utils.js?v=e8d85e983d29";
+         tcGetMonthly, tcGetDebt, tcCurrentPayment, tcTotalInterest } from "./calc.js?v=c1a4f9cdfb94";
+import { setInputFmt, showToast, setTheme } from "./ui-utils.js?v=c1a4f9cdfb94";
 
 // ── SECTION / CARD HELPERS ────────────────────────────────────
 function addSec(list,txt){
@@ -22,16 +22,17 @@ function addSec(list,txt){
 function lastWrap(list){const ws=list.querySelectorAll('.cards');return ws[ws.length-1];}
 let showSettledCards=false;
 
-export function addCard2(wrap,d,ms,currentMonth){
+export function addCard2(wrap,d,ms,currentMonth,source='list'){
   const paid=!!ms[d.id], settled=!!d.settled, isCard=d.type==='td';
   const monthly=paymentAmount(d,ms[d.id]);
-  const date=d.payDay?dueDate(currentMonth,d.payDay):'';
+  const date=debtDueDate(d,currentMonth);
   const tone=paid?'paid':date&&date<localDate()?'late':'soon';
   const status=paid?'Đã trả':settled?'Tất toán':!date?'Chưa có ngày trả':tone==='late'?'Quá hạn':date===localDate()?'Đến hạn hôm nay':'Đến hạn';
   const term=d.installmentTerm?`Kỳ ${d.installmentTerm}/${d.installment.months}`:!isCard&&d.totalTerm?`Kỳ ${d.curTerm||0}/${d.totalTerm}`:'';
   const outstanding=isCard?Number(d.used)||0:tcGetDebt(d);
   const div=document.createElement('div');
-  div.className='dcard debt-stack-row'+(paid?' paid':'')+(settled?' settled':'');div.id='dc-'+d.id;div.dataset.debtId=d.id;
+  div.className='dcard debt-stack-row'+(paid?' paid':'')+(settled?' settled':'');div.id=(source==='list'?'':source+'-')+'dc-'+d.id;div.dataset.debtId=d.id;
+  const kind=isCard?'Thẻ tín dụng':'Khoản vay';
   const checkLabel=paid?'Hoàn tác thanh toán':'Đánh dấu đã trả';
   div.innerHTML=`
     <div class="dcard-top">
@@ -39,7 +40,7 @@ export function addCard2(wrap,d,ms,currentMonth){
         ${bankMark(d)}
         <span class="d-info">
           <span class="d-name">${escapeHTML(cardDisplayName(d))}</span>
-          <span class="d-sub"><span class="debt-state" data-tone="${tone}">${status}${date?' · '+date.slice(8)+'/'+date.slice(5,7):''}${term?' · '+term:''}</span><small class="debt-visible-outstanding">Dư nợ ${fmt(outstanding)}</small></span>
+          <span class="d-sub"><span class="debt-state" data-tone="${tone}">${status}${date?' · '+date.slice(8)+'/'+date.slice(5,7):''}${term?' · '+term:''}</span><small class="debt-visible-outstanding">${kind} · Dư nợ ${fmt(outstanding)}</small></span>
         </span>
         <span class="d-right"><span class="d-amt ${d.type}">${fmt(monthly)}</span><span class="d-unit">${paid?'Đã ghi':'Kỳ này'}</span></span>
       </button>
@@ -49,7 +50,7 @@ export function addCard2(wrap,d,ms,currentMonth){
   paintWalletCard(div,d);
   div.querySelector('.debt-row-open').onclick=()=>window.tapTop(d.id);
   const toggle=div.querySelector('.chk,.debt-plan-icon');
-  toggle.id='cb-'+d.id;toggle.onclick=()=>window.tapCheck(d.id);
+  toggle.id=(source==='list'?'':source+'-')+'cb-'+d.id;toggle.onclick=()=>window.tapCheck(d.id);
   wrap.appendChild(div);
 }
 
@@ -168,7 +169,7 @@ export function renderPaid(state){
   if(el('badge-unpaid')) el('badge-unpaid').textContent=unpaidCount;
   if(el('badge-paid2'))  el('badge-paid2').textContent=paidCount;
 
-  renderDebtCalendar(state);
+  renderDebtCalendar(state,addCard2);
   renderCards({debts, ticks, currentMonth, currentFilter});
   // A plan with a future first date or missed payments must remain reachable
   // even when this month has no new installment due.
@@ -212,8 +213,6 @@ export function renderCards({debts, ticks, currentMonth, currentFilter}){
   if(currentFilter==='paid2')  show=activeDebts.filter(d=>!!ms[d.id]);
   if(currentFilter==='td')     show=activeDebts.filter(d=>d.type==='td');
   if(currentFilter==='tc')     show=activeDebts.filter(d=>d.type==='tc');
-  const td=show.filter(d=>d.type==='td');
-  const tc=show.filter(d=>d.type==='tc');
   if(!debts.length){
     list.innerHTML=`<div class="empty-card">
       <div class="empty-ico">${badge('loan')}</div>
@@ -225,13 +224,14 @@ export function renderCards({debts, ticks, currentMonth, currentFilter}){
   }
   if(!show.length&&!settledDebts.length){list.innerHTML='<div class="empty">Không có khoản nợ theo bộ lọc</div>';return;}
   const addSection=(title,items)=>{
-    const lbl=document.createElement('div');lbl.className='slabel';lbl.textContent=title;list.appendChild(lbl);
+    if(title){const lbl=document.createElement('div');lbl.className='slabel';lbl.textContent=title;list.appendChild(lbl);}
     const wrap=document.createElement('div');wrap.className='cards-wrap';list.appendChild(wrap);
-    items.forEach(d=>addCard2(wrap,d,ms,currentMonth));
+    items.map(d=>({d,date:debtDueDate(d,currentMonth),paid:!!ms[d.id]})).sort(dueOrder)
+      .forEach(({d})=>addCard2(wrap,d,ms,currentMonth));
   };
-  if(td.length) addSection('Thẻ tín dụng',td);
-  if(tc.length) addSection('Khoản vay',tc);
-  if(settledDebts.length){
+  if(show.length) addSection('',show);
+  else if(activeDebts.length) list.innerHTML='<div class="empty">Không có khoản nợ theo bộ lọc</div>';
+  if(settledDebts.length&&currentFilter==='all'){
     const tog=document.createElement('div');
     tog.className='settled-toggle';
     tog.textContent=`🎉 ${showSettledCards?'Ẩn':'Hiện'} ${settledDebts.length} khoản đã tất toán ${showSettledCards?'▴':'▾'}`;
@@ -459,15 +459,10 @@ export function renderLoanBookList(items=[]){
 
 export function renderSchedule(state){
   const el=document.getElementById('schedule-list');if(!el)return;el.replaceChildren();
-  const today=localDate(),month=state.currentMonth;
-  const active=state.debts.filter(d=>!d.settled&&d.payDay&&!state.ticks[month]?.[d.id]);
-  if(!active.length){el.innerHTML='<div class="empty">Không còn khoản nợ đến hạn trong tháng này.</div>';return;}
-  for(const d of [...active].sort((a,b)=>a.payDay-b.payDay)){
-    const due=dueDate(month,d.payDay),isToday=due===today,isOverdue=due<today;
-    const row=document.createElement('div');row.className='sched-row';
-    row.innerHTML=bankMark(d)+'<div><div class="sched-name">'+escapeHTML(cardDisplayName(d))+'</div><div class="notebook-hint">'+due.split('-').reverse().join('/')+' · '+(isToday?'Hôm nay':isOverdue?'Quá hạn':'Sắp đến hạn')+'</div></div><div class="sched-amt">'+fmt(paymentAmount(d))+'</div>';
-    el.appendChild(row);
-  }
+  const month=state.currentMonth,rows=dueRows(state),marks=state.ticks[month]||{};
+  if(!rows.length){el.innerHTML='<div class="empty">Không có khoản nợ đến hạn trong tháng này.</div>';return;}
+  const stack=document.createElement('div');stack.className='cards-wrap';el.appendChild(stack);
+  for(const {d} of rows.sort(dueOrder))addCard2(stack,d,marks,month,'schedule');
 }
 
 export function renderAnalyze(state){
@@ -488,7 +483,7 @@ let reportDataKey='',reportChartKey='',reportGroupMonth=null,chartLoading=false;
 function requireReportChart(){
  if(typeof Chart!=='undefined'||chartLoading)return;
  chartLoading=true;
- const script=document.createElement('script');script.src='./chart.umd.js?v=e8d85e983d29';
+ const script=document.createElement('script');script.src='./chart.umd.js?v=c1a4f9cdfb94';
  script.onload=()=>document.dispatchEvent(new Event('wallet:report-chart-ready'));
  script.onerror=()=>{chartLoading=false;script.remove();};
  document.head.append(script);

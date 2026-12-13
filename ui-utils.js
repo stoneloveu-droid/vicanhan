@@ -1,11 +1,11 @@
-import { escapeHTML } from './finance.js?v=e8d85e983d29';
+import { escapeHTML } from './finance.js?v=c1a4f9cdfb94';
 // ── ui-utils.js ──────────────────────────────────────────────
 // DOM helpers, format inputs, toast, confirmAction, modals,
 // theme/accent, month picker, sync badge
 // Không import state — nhận dữ liệu qua tham số hoặc từ window.*
 // ─────────────────────────────────────────────────────────────
 
-import { fmt, fmtNoUnit } from "./calc.js?v=e8d85e983d29";
+import { fmt, fmtNoUnit } from "./calc.js?v=c1a4f9cdfb94";
 
 // ── FORMAT INPUT ──────────────────────────────────────────────
 // Whole Vietnamese đồng. Never guess the meaning of a pasted suffix,
@@ -141,13 +141,16 @@ window.setAccent=function(name){
   localStorage.setItem('vn_accent',name);
   const sub=document.getElementById('theme-sub');
   if(sub) sub.textContent=ACCENTS[name];
-  document.querySelectorAll('.tp-btn').forEach(b=>b.classList.remove('active'));
-  document.getElementById('tp-'+name)?.classList.add('active');
+  document.querySelectorAll('.tp-btn').forEach(b=>{
+    const selected=b.dataset.swatch===name;
+    b.classList.toggle('active',selected);
+    b.setAttribute('aria-pressed',String(selected));
+  });
   window.closeModal('modal-theme');
 };
 export function initAccent(){
   const saved=localStorage.getItem('vn_accent')||'green';
-  window.setAccent(saved);
+  window.setAccent(Object.hasOwn(ACCENTS,saved)?saved:'green');
 }
 
 // ── MONTH PICKER ──────────────────────────────────────────────

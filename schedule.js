@@ -1,5 +1,5 @@
-import {dueDate,localDate,plansForMonth,planRemaining,isPaymentMonth,paymentAmount} from './finance.js?v=e8d85e983d29';
-import {tcCurrentPayment} from './calc.js?v=e8d85e983d29';
+import {dueDate,localDate,plansForMonth,planRemaining,isPaymentMonth,paymentAmount} from './finance.js?v=c1a4f9cdfb94';
+import {tcCurrentPayment} from './calc.js?v=c1a4f9cdfb94';
 export function scheduleKey(month,kind,id){return month+'|'+kind+'|'+id;}
 export function applySchedule(input,today=localDate()){
  const s=structuredClone(input),current=today.slice(0,7);

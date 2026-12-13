@@ -1,8 +1,8 @@
-import { cardBankName, cardDisplayName, cardMode, feeRate } from './bank-catalog.js?v=e8d85e983d29';
+import { cardBankName, cardDisplayName, cardMode, feeRate } from './bank-catalog.js?v=c1a4f9cdfb94';
 // Presentation only. Values and due dates come from the shared ledger.
-import {fmt,getML,tcGetDebt} from './calc.js?v=e8d85e983d29';
-import {dueDate,escapeHTML,isDebtActive,isPaymentMonth,localDate,paymentAmount} from './finance.js?v=e8d85e983d29';
-import {showToast} from './ui-utils.js?v=e8d85e983d29';
+import {fmt,getML,tcGetDebt} from './calc.js?v=c1a4f9cdfb94';
+import {dueDate,escapeHTML,isDebtActive,isPaymentMonth,localDate,paymentAmount} from './finance.js?v=c1a4f9cdfb94';
+import {showToast} from './ui-utils.js?v=c1a4f9cdfb94';
 const brands={
  TPB:{name:'TPBank',word:'TP',color:'#5c2c9c',bg:'#f2ebff',shade:'#4a229f',light:'#a063dc',art:'<path d="M-1 37Q16 26 45 28V45H0Z" fill="#ff9b26"/><path d="M27 0h16v16z" fill="#8e5afb"/>'},
  VPB:{name:'VPBank',word:'VP',color:'#007950',bg:'#e7fff1',shade:'#00513e',light:'#24916d',art:'<path d="M0 29L16 36L42 29V42H0" fill="#1ebd77"/><circle cx="35" cy="8" r="3.3" fill="#f0574a"/>'},
@@ -69,26 +69,26 @@ function identity(item={}){
  return legacyBankName(item.name,item.type)||oldIds.get(item.id)||neutral;
 }
 function bankMark(item){return mark(identity(item));}
+function debtDueDate(debt,month){
+ const day=Number(debt.payDay||1);
+ return Number.isInteger(day)&&day>=1&&day<=31?dueDate(month,day):'';
+}
+const dueOrder=(a,b)=>Number(a.paid)-Number(b.paid)||
+ (a.date||'9999').localeCompare(b.date||'9999')||
+ String(cardDisplayName(a.d)).localeCompare(String(cardDisplayName(b.d)),'vi')||
+ String(a.d.id).localeCompare(String(b.d.id));
 function dueRows(state){
  const {currentMonth:month,ticks,debts}=state;
  const marks=ticks[month]||{};
- return debts.filter(d=>(marks[d.id]||(!d.settled&&isPaymentMonth(d,month)))&&Number.isInteger(+(d.payDay||1))&&+(d.payDay||1)>=1&&+(d.payDay||1)<=31)
-   .map(d=>({d,date:dueDate(month,d.payDay||1),paid:!!marks[d.id],amount:paymentAmount(d,marks[d.id])}))
+ return debts.filter(d=>marks[d.id]||(!d.settled&&isPaymentMonth(d,month)))
+   .map(d=>({d,date:debtDueDate(d,month),paid:!!marks[d.id],amount:paymentAmount(d,marks[d.id])}))
+   .filter(r=>r.date)
    .sort((a,b)=>a.date.localeCompare(b.date)||String(a.d.name).localeCompare(String(b.d.name),'vi'));
 }
 function openDebt(state,d,home){
  if(home&&state.walletHidden){showToast('Chạm biểu tượng mắt để hiện số tiền trước.');return;}
  if(home&&state.currentMonth!==localDate().slice(0,7)){window.switchPage('paid');return;}
  window.tapTop(d.id);
-}
-function makeRow(state,item,home){
- const {d,paid,date,amount}=item,hidden=home&&state.walletHidden;
- const b=document.createElement('button');b.type='button';b.className='wa-row';b.dataset.debtId=d.id;
- const when=date.slice(8)+'/'+date.slice(5,7);
- const status=paid?'Đã trả':date<localDate()?'Quá hạn':date===localDate()?'Đến hạn hôm nay':'Đến hạn';
- const tone=paid?'is-paid':date<=localDate()?'is-due':'';
- b.innerHTML=`${bankMark(d)}<span class="wa-info"><strong>${escapeHTML(cardDisplayName(d)||'Khoản nợ')}</strong><small class="${tone}">${status} · ${when}</small></span><strong class="wa-value">${hidden?'••••••':fmt(amount)}</strong>${icon('right')}`;
- b.onclick=()=>openDebt(state,d,home);return b;
 }
 function paintWalletCard(element,item){
  const id=identity(item),palette=bank(id);
@@ -143,20 +143,22 @@ function renderWalletDeck(state){
  makeStack(byId('wa-loans'),loans,tcGetDebt,d=>d.totalTerm?`Dư nợ · Kỳ ${d.curTerm||0}/${d.totalTerm}`:'Dư nợ khoản vay');
  byId('wa-loan-debt').textContent=display(loans.reduce((n,d)=>n+tcGetDebt(d),0));
 }
-function renderDebtCalendar(state){
+function renderDebtCalendar(state, appendDebtRow){
  const root=byId('wa-calendar');if(!root)return;
  const rows=dueRows(state),month=state.currentMonth,today=localDate();
+ let expanded=root.querySelector(".calendar-more[open]")?Number(root.dataset.selected):null;
  root.hidden=!rows.length;root.replaceChildren();if(!rows.length)return;
  const max=+dueDate(month,31).slice(8),day=n=>String(n).padStart(2,'0'),key=n=>month+'-'+day(n);
  const clamp=n=>Math.min(max-6,Math.max(1,n));
  const closest=rows.find(r=>!r.paid&&r.date>=today)||rows.filter(r=>!r.paid).at(-1)||rows[0];
  const same=root.dataset.period===month&&root.dataset.date===today;
+ if(!same)expanded=null;
  let picked=same?Number(root.dataset.selected):+closest.date.slice(8);
  let start=same?Number(root.dataset.start):clamp(picked-3);
  const monthLabel=getML(month);
  function draw(refocus){
   Object.assign(root.dataset,{period:month,date:today,selected:String(picked),start:String(start)});
-  root.innerHTML=`<div class="wa-section"><h2>Lịch thanh toán</h2><div class="wa-controls"><button data-step="-1" aria-label="Các ngày trước" ${start===1?'disabled':''}>${icon('left')}</button><button data-step="0" aria-label="Về hôm nay">${month===today.slice(0,7)?'Hôm nay':monthLabel}</button><button data-step="1" aria-label="Các ngày sau" ${start===max-6?'disabled':''}>${icon('right')}</button></div></div><div class="wa-days" role="group" aria-label="${monthLabel}"></div><div class="wa-panel wa-day-list" aria-live="polite"></div>`;
+  root.innerHTML=`<div class="wa-section"><h2>Lịch thanh toán</h2><div class="wa-controls"><button data-step="-1" aria-label="Các ngày trước" ${start===1?'disabled':''}>${icon('left')}</button><button data-step="0" aria-label="Về hôm nay">${month===today.slice(0,7)?'Hôm nay':monthLabel}</button><button data-step="1" aria-label="Các ngày sau" ${start===max-6?'disabled':''}>${icon('right')}</button></div></div><div class="wa-days" role="group" aria-label="${monthLabel}"></div><div class="wa-day-list" aria-live="polite"></div>`;
   const days=root.querySelector('.wa-days'),list=root.querySelector('.wa-day-list');
   for(let i=start;i<start+7;i++){
     const date=key(i),entries=rows.filter(r=>r.date===date),weekday=['CN','T2','T3','T4','T5','T6','T7'][new Date(date+'T12:00:00').getDay()];
@@ -169,17 +171,25 @@ function renderDebtCalendar(state){
     b.innerHTML=`<span>${weekday}</span><strong>${i}</strong><i></i>`;
     b.onclick=()=>{picked=i;draw(true)};days.appendChild(b);
   }
-  const matches=rows.filter(r=>r.date===key(picked));
+  const matches=rows.filter(r=>r.date===key(picked)).sort(dueOrder);
   if(!matches.length){
     const jump=document.createElement('button');jump.type='button';jump.className='wa-empty';
     jump.textContent=`${day(picked)}/${month.slice(5)} không có lịch · Xem ngày ${+closest.date.slice(8)}`;
     jump.onclick=()=>{picked=+closest.date.slice(8);start=clamp(picked-3);draw(true)};list.appendChild(jump);
   }
-  let target=list;
-  matches.forEach((r,k)=>{
-    if(k===2){target=document.createElement('details');target.innerHTML=`<summary>Thêm ${matches.length-2} khoản cùng ngày</summary>`;list.appendChild(target);}
-    target.appendChild(makeRow(state,r,false));
-  });
+  const addStack=(parent,items)=>{
+    const stack=document.createElement('div');stack.className='cards-wrap';
+    for(const r of items)appendDebtRow(stack,r.d,state.ticks[month]||{},month,'calendar');
+    parent.appendChild(stack);
+  };
+  if(matches.length)addStack(list,matches.slice(0,2));
+  if(matches.length>2){
+    const details=document.createElement('details');details.className='calendar-more';
+    details.innerHTML=`<summary>Thêm ${matches.length-2} khoản cùng ngày</summary>`;
+    details.open=expanded===picked;
+    details.addEventListener('toggle',()=>{if(details.isConnected)expanded=details.open?picked:null;});
+    addStack(details,matches.slice(2));list.appendChild(details);
+  }
   root.querySelectorAll('[data-step]').forEach(b=>{b.onclick=()=>{
     const delta=+b.dataset.step;
     if(delta){start=clamp(start+7*delta);picked=Math.max(start,Math.min(start+6,picked+delta*7));}
@@ -191,4 +201,4 @@ function renderDebtCalendar(state){
  draw(false);
 }
 
-export {bankMark, identity, paintWalletCard, buildWalletFace, openDebt, dueRows, renderWalletDeck, renderDebtCalendar};
+export {bankMark, identity, paintWalletCard, buildWalletFace, openDebt, debtDueDate, dueOrder, dueRows, renderWalletDeck, renderDebtCalendar};

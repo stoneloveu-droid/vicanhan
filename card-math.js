@@ -1,4 +1,4 @@
-// Whole-card plans are independent of payroll, loan math and bank connections.
+// Full or partial card plans are independent of payroll, loan math and bank connections.
 // A plan is an obligation, not an expense. Only an explicit receipt changes cash.
 const check=(ok,message='Dữ liệu trả góp không khớp. Hãy kiểm tra lại thẻ.')=>{if(!ok)throw Error(message);};
 const vnd=n=>Number.isSafeInteger(n)&&n>=0;
@@ -16,19 +16,33 @@ function due(first,offset,anchor){
   return d.toISOString().slice(0,10);
 }
 export function installmentRows(p){
-  check(p?.version===1&&idOK(p.id)&&validDate(p.createdDate)&&Array.isArray(p.receipts)&&
+  check((p?.version===1||p?.version===2)&&idOK(p.id)&&validDate(p.createdDate)&&Array.isArray(p.receipts)&&
     day(p.previousDay)&&vnd(p.previousMonthly),'Phiên bản hoặc dữ liệu lịch không hợp lệ.');
   const {principal,totalFee,months,firstDate}=p;
   check(Number.isInteger(months)&&months>=1&&months<=60,'Nhập số kỳ từ 1 đến 60.');
   check(vnd(principal)&&principal>=months,'Dư nợ không đủ để chia theo số kỳ.');
-  check(vnd(totalFee)&&vnd(principal+totalFee),'Nhập tổng phí và lãi bằng đồng. Nếu miễn, nhập 0.');
+  if(p.version===2){
+    check(vnd(p.outsidePrincipal)&&vnd(p.originalBalance)&&principal+p.outsidePrincipal===p.originalBalance);
+    check(vnd(p.monthlyPayment)&&p.monthlyPayment>0,'Nhập số tiền phải trả mỗi tháng.');
+    const total=p.monthlyPayment*months;
+    check(vnd(total),'Tổng tiền trả góp vượt mức tính chính xác.');
+    check(total>=principal,'Tổng tiền các kỳ chưa đủ trả gốc. Kiểm tra số kỳ và số tiền mỗi tháng.');
+    check(totalFee===total-principal);
+  }else{
+    // V1 agreements and past receipts retain the exact, original last-term rounding.
+    check(vnd(totalFee)&&vnd(principal+totalFee)&&p.outsidePrincipal===undefined&&p.monthlyPayment===undefined&&p.originalBalance===undefined);
+  }
   check(validDate(firstDate)&&firstDate>=p.createdDate&&day(p.day)&&due(firstDate,0,p.day)===firstDate,
     'Chọn ngày trả kỳ đầu từ hôm nay.');
   check(p.receipts.length<=months);
   const part=(value,i)=>Math.floor(value/months)+(i===months-1?value%months:0);
   let left=principal;
   return Array.from({length:months},(_,i)=>{
-    const base=part(principal,i),fee=part(totalFee,i);
+    // Equal principal rounded to whole đồng: distribute single đồng across the
+    // last remainder periods, never exceed the fixed payment even at zero interest.
+    const base=p.version===1?part(principal,i):
+      Math.floor(principal/months)+Number(i>=months-principal%months);
+    const fee=p.version===1?part(totalFee,i):p.monthlyPayment-base;
     left-=base;
     return {term:i+1,date:due(firstDate,i,p.day),principal:base,fee,amount:base+fee,left,receipt:p.receipts[i]||null};
   });
@@ -41,8 +55,13 @@ export function proposeCardPlan(s,id,terms,today,planId){
   check((!d.startMonth||d.startMonth<=current)&&
     Object.keys(d.activity||{}).filter(m=>m<=current).sort().map(m=>d.activity[m]).at(-1)!==false&&
     !Object.entries(d.activity||{}).some(([m,v])=>m>current&&!v),'Kiểm tra thời hạn theo dõi thẻ.');
-  const p={version:1,id:planId,createdDate:today,principal:d.used,months:terms.months,firstDate:terms.firstDate,
-    day:terms.day,totalFee:terms.totalFee,previousMonthly:d.monthly,previousDay:Number(d.payDay||1),receipts:[]};
+  const {principal,monthlyPayment,months,firstDate}=terms;
+  check(vnd(d.used)&&vnd(principal)&&principal>0&&principal<=d.used,'Số tiền chuyển phải lớn hơn 0 và không vượt dư nợ thẻ.');
+  check(vnd(monthlyPayment)&&monthlyPayment>0,'Nhập số tiền phải trả mỗi tháng.');
+  check(Number.isInteger(months)&&months>=1&&months<=60,'Nhập số kỳ từ 1 đến 60.');
+  const p={version:2,id:planId,createdDate:today,principal,months,firstDate,day:terms.day,
+    originalBalance:d.used,outsidePrincipal:d.used-principal,monthlyPayment,totalFee:monthlyPayment*months-principal,
+    previousMonthly:d.monthly,previousDay:Number(d.payDay||1),receipts:[]};
   const rows=installmentRows(p);
   const mark=s.ticks?.[current]?.[id];
   check(mark||due(today,0,p.previousDay)>=today||!p.previousMonthly||s.automation?.skips?.[current+'|debt|'+id],
@@ -81,7 +100,7 @@ export function assertPlanLedger(s){
       matched.add(t.id);
       remaining=row.left;last=r.date;
     }
-    check(d.used===remaining);
+    check(d.used===remaining+(p.outsidePrincipal??0));
   }
   check(!all.some(t=>t.installmentId&&!matched.has(t.id)));
 }
@@ -123,7 +142,7 @@ export function changeCardPlan(state,id,action,today){
       (s.txns[key] ||= []).push({id:action.txnId,date:today,name:'Trả góp: '+d.name+' · Kỳ '+row.term,
         amount:row.amount,type:'out',accountId:'main',debtId:id,installmentId:p.id,installmentTerm:row.term});
       p.receipts.push({date:today,txnId:action.txnId});
-      d.used=row.left;
+      d.used=row.left+(p.outsidePrincipal??0);
     }else if(action.kind==='undo'){
       const last=p.receipts.at(-1);
       check(last&&last.txnId===action.txnId&&month(last.date)===key,'Chỉ hoàn tác được lần ghi gần nhất trong tháng này.');
@@ -151,10 +170,10 @@ export function projectCardPlans(debts,ticks,currentMonth){
     if(!p)return d;
     const original=month(p.createdDate);
     if(currentMonth<original||currentMonth===original&&marks[d.id]&&!marks[d.id].installment)
-      return {...d,monthly:p.previousMonthly,payDay:p.previousDay,used:p.principal,legacyPeriod:true};
+      return {...d,monthly:p.previousMonthly,payDay:p.previousDay,used:p.originalBalance??p.principal,legacyPeriod:true};
     const rows=installmentRows(p),row=rows.find(r=>month(r.date)===currentMonth);
     const paid=rows.filter(r=>r.receipt&&month(r.receipt.date)<=currentMonth);
-    const used=paid.at(-1)?.left??p.principal;
+    const used=(paid.at(-1)?.left??p.principal)+(p.outsidePrincipal??0);
     if(row?.receipt)marks[d.id]={txnId:row.receipt.txnId,amount:row.amount,date:row.receipt.date,
       principal:row.principal,interest:row.fee,installment:true};
     return {...d,used,monthly:row?.amount||0,payDay:row?Number(row.date.slice(-2)):null,

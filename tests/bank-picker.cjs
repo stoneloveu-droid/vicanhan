@@ -54,8 +54,9 @@ try{
    await edit();await form();
    await logo('#md-bank-preview','TPB');
    assert.equal(await page.inputValue('#md-bank-code'),'TPB');
-   await choose('VPB');await logo('#md-bank-preview','VPB');
    assert.equal(await page.inputValue('#md-name'),'Thẻ gia đình');
+   await choose('VPB');await logo('#md-bank-preview','VPB');
+   assert.equal(await page.inputValue('#md-name'),'VPBank · Tín dụng');
    await snap('edit-'+width);
    await page.setViewportSize({width,height:Math.max(320,height-310)});
    await page.fill('#md-note-td','Kiểm tra bàn phím');
@@ -68,7 +69,7 @@ try{
  const codes=await page.locator('#md-bank-code option').evaluateAll(options=>options.map(o=>o.value));
  assert.equal(codes.length,14);
  for(const code of codes.filter(c=>c!=='OTHER')){await choose(code);await logo('#md-bank-preview',code)}
- await choose('VPB');await save();saved=await state();
+ await choose('VPB');await page.fill('#md-name','Thẻ gia đình');await save();saved=await state();
  assert.equal(saved.debts[0].bankCode,'VPB');assert.equal(saved.debts[0].name,'Thẻ gia đình');
  await page.reload();await wait();await logo('#wa-rail','VPB');await snap('bank-home');
  await tap('#wallet-eye');await tap('.wa-plastic');assert.equal(await page.locator('.modal-bg.open').count(),0);
@@ -81,8 +82,9 @@ try{
  assert.equal(saved.debts[0].bankCode,'OTHER');await page.reload();await wait();
  assert.equal(await page.locator('.wa-plastic').first().getAttribute('data-brand'),'CARD');
  await manage();await tap('#page-finance [onclick*="openDebtModal"][onclick*="td"]');await form();
- await choose('VIB');assert.equal(await page.inputValue('#md-name'),'VIB');
- await page.fill('#md-name','Du lịch');await choose('OCB');assert.equal(await page.inputValue('#md-name'),'Du lịch');
+ await choose('VIB');assert.equal(await page.inputValue('#md-name'),'VIB · Tín dụng');
+ await page.fill('#md-name','Du lịch');await choose('OCB');assert.equal(await page.inputValue('#md-name'),'OCB · Tín dụng');
+ await page.fill('#md-name','Du lịch');
  await page.fill('#md-payday','17');await page.fill('#md-limit','15000000');await page.fill('#md-used','4300000');await page.fill('#md-monthly-td','300000');await save();
  saved=await state();assert.equal(saved.debts.find(d=>d.name==='Du lịch').bankCode,'OCB');
  await page.reload();await wait();await logo('#wa-rail','OCB');

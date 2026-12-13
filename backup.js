@@ -1,8 +1,8 @@
-import { isBankCode } from './bank-catalog.js?v=7482fe62109b';
-import { assertPlanLedger } from './card-math.js?v=7482fe62109b';
-import { localDate } from './finance.js?v=7482fe62109b';
-import { normalizeData } from './data-schema.js?v=7482fe62109b';
-import { applySchedule } from './schedule.js?v=7482fe62109b';
+import { isBankCode, validRollover } from './bank-catalog.js?v=561053510f24';
+import { assertPlanLedger } from './card-math.js?v=561053510f24';
+import { localDate } from './finance.js?v=561053510f24';
+import { normalizeData } from './data-schema.js?v=561053510f24';
+import { applySchedule } from './schedule.js?v=561053510f24';
 
 // The original export was a bare persisted() object. Keep its shape so that
 // old files still work and new metadata never becomes a Firestore field.
@@ -64,6 +64,10 @@ function validate(state){
   plans(state);months(state.recurringPlans,plans);months(state.monthlyPlans,plans);
   rows(state.debts,d=>{
     check(!Object.hasOwn(d,'bankCode')||isBankCode(d.bankCode));
+    if(Object.hasOwn(d,'autoCardName'))check(d.type==='td'&&typeof d.autoCardName==='boolean');
+    // Historical rollover data can exceed today's remaining installment principal.
+    if(Object.hasOwn(d,'rollover'))check(d.type==='td'&&validRollover(d.rollover)&&
+      (!!d.installment||d.rollover.amount<=(d.used||0)));
     check(validDay(d.payDay)&&(!d.startMonth||month(d.startMonth))&&(!d.disburseDate||date(d.disburseDate)));
     if(d.activity)months(d.activity,v=>check(typeof v==='boolean'));
     if(d.type==='tc'){

@@ -1,5 +1,5 @@
-import { projectCardPlans } from './card-math.js?v=7482fe62109b';
-import { tcGetMonthly, tcGetDebt } from './calc.js?v=7482fe62109b';
+import { projectCardPlans } from './card-math.js?v=561053510f24';
+import { tcGetMonthly, tcGetDebt } from './calc.js?v=561053510f24';
 export const localDate = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
 export const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sum = list => list.reduce((total, item) => total + (Number(item.amount) || 0), 0);

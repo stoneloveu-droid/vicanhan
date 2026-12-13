@@ -23,11 +23,12 @@
 - Tiết kiệm là ghi chú riêng. Lịch sử chuyển tiền nội bộ vẫn được giữ; không tạo chuyển tiền mới.
 - Thanh toán nợ ghi chi, cập nhật tài khoản và kỳ vay cùng một lần; hoàn tác khôi phục các thay đổi đó.
 
-## Chọn ngân hàng và lập lịch trả góp cho thẻ
+## Theo dõi thẻ, phí đáo hạn và trả góp
 
-- Trong **Chỉnh sửa thẻ**, chọn ngân hàng phát hành để hiển thị logo. Tên hiển thị vẫn chỉnh độc lập, không liên kết thẻ hay tải sao kê từ ngân hàng. Chọn **Khác** nếu không có trong danh sách.
-- Chọn **Chuyển thành trả góp** trên một thẻ đã lưu. Nhập số kỳ, ngày đầu và tổng phí/lãi theo điều khoản đã xác nhận với ngân hàng. Gốc và phí chia đều theo kỳ; chênh lệch làm tròn nằm ở kỳ cuối. Sau xác nhận, Ví thay nghĩa vụ kỳ tới bằng lịch trên chính thẻ đó, không ghi chi hay tự chuyển tiền.
-- Chỉ dùng **Ghi đã trả** sau khi đã thanh toán tại ngân hàng. Ví ghi một lần cho từng kỳ và giữ lại lịch sử trước khi đổi. Sau khi xác nhận, số gốc còn lại phản ánh lịch đã theo dõi, không phải sao kê ngân hàng.
+- Trong **Chỉnh sửa thẻ**, chọn ngân hàng phát hành và hình thức theo dõi. Ví gợi ý tên theo hai lựa chọn; anh vẫn có thể gõ tên riêng. Logo tải từ gói ảnh cục bộ, không liên kết thẻ hay tải sao kê.
+- Chọn **Đáo hạn tài chính** để nhập số tiền đáo hạn và phí dịch vụ tháng. Tỷ lệ phí bằng **phí tháng ÷ số tiền đáo hạn**, không chia theo hạn mức hoặc toàn bộ dư nợ. Ví không tự tạo thêm khoản ghi chi cho phí đã nhập và phần phí không làm giảm gốc.
+- Với **Chuyển thành trả góp**, chọn toàn bộ hoặc một phần dư nợ, nhập số kỳ, ngày kỳ đầu và số tiền trả mỗi tháng. Tổng lãi/phí ước tính bằng tổng tiền các kỳ trừ số chuyển. Ví ước phân bổ gốc đều theo kỳ, giữ số tiền trả mỗi kỳ cố định và cân số lẻ theo đồng. Đây không phải bảng phân bổ do ngân hàng phát hành; chưa tính khoản thu riêng ngoài số tiền đã nhập.
+- Sau khi xác nhận, chỉ phần được chuyển mới có lịch trả. Phần chưa chuyển vẫn là dư nợ nhưng chưa nằm trong dự kiến thanh toán của lịch này. Ví chỉ ghi chi và giảm phần gốc tương ứng khi chọn **Ghi đã trả** cho đúng kỳ, không gửi lệnh đến ngân hàng. Lịch cũ đã lưu và biên nhận trước đây giữ nguyên cách tính.
 
 ## Dữ liệu và đồng bộ
 

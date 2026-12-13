@@ -1,8 +1,8 @@
-import { cardBankName } from './bank-catalog.js?v=7482fe62109b';
+import { cardBankName, cardDisplayName, cardMode, feeRate } from './bank-catalog.js?v=561053510f24';
 // Presentation only. Values and due dates come from the shared ledger.
-import {fmt,getML} from './calc.js?v=7482fe62109b';
-import {dueDate,escapeHTML,isDebtActive,isPaymentMonth,localDate,paymentAmount} from './finance.js?v=7482fe62109b';
-import {showToast} from './ui-utils.js?v=7482fe62109b';
+import {fmt,getML} from './calc.js?v=561053510f24';
+import {dueDate,escapeHTML,isDebtActive,isPaymentMonth,localDate,paymentAmount} from './finance.js?v=561053510f24';
+import {showToast} from './ui-utils.js?v=561053510f24';
 const brands={
  TPB:{name:'TPBank',word:'TP',color:'#5c2c9c',bg:'#f2ebff',shade:'#4a229f',light:'#a063dc',art:'<path d="M-1 37Q16 26 45 28V45H0Z" fill="#ff9b26"/><path d="M27 0h16v16z" fill="#8e5afb"/>'},
  VPB:{name:'VPBank',word:'VP',color:'#007950',bg:'#e7fff1',shade:'#00513e',light:'#24916d',art:'<path d="M0 29L16 36L42 29V42H0" fill="#1ebd77"/><circle cx="35" cy="8" r="3.3" fill="#f0574a"/>'},
@@ -82,7 +82,7 @@ function makeRow(state,item,home){
  const when=date.slice(8)+'/'+date.slice(5,7);
  const status=paid?'Đã trả':date<localDate()?'Quá hạn':date===localDate()?'Đến hạn hôm nay':'Đến hạn';
  const tone=paid?'is-paid':date<=localDate()?'is-due':'';
- b.innerHTML=`${bankMark(d)}<span class="wa-info"><strong>${escapeHTML(d.name||'Khoản nợ')}</strong><small class="${tone}">${status} · ${when}</small></span><strong class="wa-value">${hidden?'••••••':fmt(amount)}</strong>${icon('right')}`;
+ b.innerHTML=`${bankMark(d)}<span class="wa-info"><strong>${escapeHTML(cardDisplayName(d)||'Khoản nợ')}</strong><small class="${tone}">${status} · ${when}</small></span><strong class="wa-value">${hidden?'••••••':fmt(amount)}</strong>${icon('right')}`;
  b.onclick=()=>openDebt(state,d,home);return b;
 }
 function addStripCard(rail,id,name,label,amount,onOpen){
@@ -90,7 +90,7 @@ function addStripCard(rail,id,name,label,amount,onOpen){
  b.type='button';b.className='wa-plastic';b.dataset.brand=id;
  b.style.setProperty('--wa-light',palette.light);b.style.setProperty('--wa-shade',palette.shade);
  b.innerHTML=waves()+`<span class="wa-brand">${mark(id)}<span>${escapeHTML(name)}</span></span><span class="wa-caption">${label}</span><strong>${amount}</strong>`;
- b.onclick=onOpen;rail.appendChild(b);
+ b.onclick=onOpen;rail.appendChild(b);return b;
 }
 function renderWalletDeck(state,summary){
  const rail=byId('wa-rail');if(!rail)return;
@@ -100,7 +100,15 @@ function renderWalletDeck(state,summary){
  const old=rail.scrollLeft;
  rail.replaceChildren();
  for(const card of cards){
-   addStripCard(rail,identity(card),card.name||'Thẻ tín dụng',card.installment&&!card.legacyPeriod?'Gốc còn lại theo lịch':'Dư nợ thẻ hiện tại',display(Number(card.used)||0),()=>openDebt(state,card,true));
+   const mode=cardMode(card);
+   const caption=mode==='installment'?(card.installment.outsidePrincipal?'Tổng dư nợ còn lại':'Gốc còn lại theo lịch'):'Dư nợ thẻ hiện tại';
+   const el=addStripCard(rail,identity(card),cardDisplayName(card),caption,display(Number(card.used)||0),()=>openDebt(state,card,true));
+   if(card.autoCardName||mode==='installment')el.querySelector('.wa-brand').classList.add('wa-auto-name');
+   if(mode==='rollover'){
+     const fee=document.createElement('span');fee.className='wa-track-fee';
+     fee.textContent=hidden?'Phí ••••••':'Phí '+display(card.rollover.fee)+' · '+feeRate(card.rollover);
+     el.appendChild(fee);
+   }
  }
  // There is one ledger, not a set of bank deposits. Never split its balance.
  if(!cards.length){

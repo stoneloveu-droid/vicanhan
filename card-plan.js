@@ -1,6 +1,7 @@
-import { fmt } from './calc.js?v=7482fe62109b';
-import { fmtInput, parseDong, showToast } from './ui-utils.js?v=7482fe62109b';
-import { installmentRows, proposeCardPlan, canCancelCardPlan } from './card-math.js?v=7482fe62109b';
+import * as catalog from './bank-catalog.js?v=561053510f24';
+import { fmt } from './calc.js?v=561053510f24';
+import { fmtInput, parseDong, showToast } from './ui-utils.js?v=561053510f24';
+import { installmentRows, proposeCardPlan, canCancelCardPlan } from './card-math.js?v=561053510f24';
 
 const modal=document.getElementById('modal-card-plan');
 const el=id=>document.getElementById('cm-'+id);
@@ -24,8 +25,8 @@ export function clearPlanSheet(){
 }
 function reset(){
   session=null;
-  for(const id of ['name','mark','balance','rows','summary','payment','principal','fee','all','actions','error'])text(id,'');
-  for(const id of ['total','custom','first'])el(id).value='';
+  for(const id of ['name','mark','outside','balance','rows','summary','payment','principal','fee','all','actions','error'])text(id,'');
+  for(const id of ['portion','monthly','custom','first'])el(id).value='';
 }
 function top(){modal.querySelector('.msheet').scrollTop=0;}
 function message(value){
@@ -55,15 +56,24 @@ async function save(action){
     }
   }finally{current.busy=false;}
 }
+function showOutside(amount){
+  el('outside').hidden=!(amount>0);
+  text('outside',amount>0?'Còn '+fmt(amount)+' ngoài trả góp. Ví chưa theo dõi số phải trả phần này.':'');
+}
 function draw(){
   if(!session)return;
   const {source,id,today,card,stage,months,planId,action}=session;
   const editing=stage==='edit',saved=stage==='saved';
   message('');
   text('title',saved?'Lịch trả góp':editing?'Chuyển thành trả góp':'Kiểm tra lịch');
-  text('caption',saved?'Gốc hiện còn theo lịch':'Dư nợ toàn thẻ');
+  text('caption',saved?'Tổng dư nợ còn lại':'Dư nợ toàn thẻ');
   text('balance',fmt(card.used));
   el('inputs').hidden=!editing;
+  el('estimate').hidden=true;
+  el('whole').setAttribute('aria-pressed',String(!session.partial));
+  el('partial').setAttribute('aria-pressed',String(session.partial));
+  el('portion-field').hidden=!session.partial;
+  showOutside(0);
   el('results').hidden=true;
   el('rows').hidden=true;
   text('rows','');text('actions','');
@@ -79,20 +89,28 @@ function draw(){
     rows=installmentRows(plan);
   }else{
     text('summary','Chỉ lập lịch theo điều khoản bạn nhập. Không chuyển tiền hay gửi yêu cầu tới ngân hàng.');
+    const principal=session.partial?parseDong(el('portion').value):card.used;
+    if(!Number.isSafeInteger(principal)||principal<=0||principal>card.used){
+      message('Số tiền chuyển phải lớn hơn 0 và không vượt dư nợ thẻ.');return;
+    }
+    showOutside(card.used-principal);
     if(!months&&!el('custom').value)return;
-    const terms={months,firstDate:el('first').value,day:session.day,
-      totalFee:el('total').value.trim()?parseDong(el('total').value):NaN};
+    const terms={months,firstDate:el('first').value,day:session.day,principal,
+      monthlyPayment:parseDong(el('monthly').value)};
     try{({plan,rows}=proposeCardPlan(source,id,terms,today,planId));}
     catch(e){message(e.message);return;}
     if(editing){
       add('review','Xem lịch trả góp',()=>{session.stage='review';draw();top();});
     }else{
-      text('summary','Lịch này thay khoản trả hàng tháng từ hôm nay, không sửa lịch sử. Ngày, gốc và phí sẽ khóa sau xác nhận. Ví không tự ghi chi hay gửi yêu cầu đến ngân hàng.');
+      text('summary','Lịch này thay khoản trả cũ từ hôm nay, không sửa lịch sử. Ngày và số tiền sẽ khóa sau xác nhận. Ví không tự ghi chi hay gửi yêu cầu đến ngân hàng.');
       add('confirm','Xác nhận chuyển trả góp trong Ví',()=>save({kind:'start',planId,terms}));
       add('revise','Sửa thông số',back,true);
     }
   }
   el('results').hidden=false;
+  showOutside(plan.outsidePrincipal);
+  el('estimate').hidden=plan.version!==2;
+  text('fee-label',plan.version===2?'Tổng lãi và phí ước tính':'Tổng phí và lãi');
   const n=plan.receipts.length,next=rows[n],last=rows[n-1];
   const readOnly=saved&&session.selected!==today.slice(0,7);
   const focus=readOnly?rows.find(r=>r.date.startsWith(session.selected)):next;
@@ -102,7 +120,7 @@ function draw(){
   text('principal',fmt(plan.principal));text('fee',fmt(plan.totalFee));
   text('all',fmt(plan.principal+plan.totalFee));
   if(saved){
-    text('summary',next?'Đã ghi '+n+'/'+plan.months+' kỳ. Chỉ ghi sau khi bạn đã thanh toán. Ví không tự trừ tiền.':'Đã trả đủ gốc và phí theo lịch.');
+    text('summary',next?'Đã ghi '+n+'/'+plan.months+' kỳ. Chỉ ghi sau khi bạn đã thanh toán. Ví không tự trừ tiền.':'Đã ghi đủ các kỳ trả góp.');
     if(readOnly){
       text('summary','Đang xem lịch. Chọn tháng hiện tại để ghi nhận thanh toán.');
     }else if(action){
@@ -127,7 +145,8 @@ function draw(){
       const date=document.createElement('span'),paid=document.createElement('b'),detail=document.createElement('small');
       date.textContent='Kỳ '+r.term+' · '+dateLabel(r.date);
       paid.textContent=fmt(r.amount);
-      detail.textContent='Gốc '+fmt(r.principal)+' · Phí '+fmt(r.fee)+' · Còn '+fmt(r.left)+
+      detail.textContent='Gốc '+fmt(r.principal)+' · Lãi/phí '+fmt(r.fee)+' · Còn '+fmt(r.left)+
+        (plan.outsidePrincipal?' trong lịch · Tổng dư nợ '+fmt(r.left+plan.outsidePrincipal):'')+
         (r.receipt?' · Đã ghi '+dateLabel(r.receipt.date):r.date<today?' · Quá hạn':'');
       if(r===focus)li.setAttribute('aria-current','true');
       li.append(date,paid,detail);el('rows').append(li);
@@ -146,14 +165,15 @@ export function attachPlanEntry(content,d,getSession){
     }
     const paid=source.ticks[today.slice(0,7)]?.[card.id];
     session={...current,id:card.id,card,planId:card.installment?.id||crypto.randomUUID(),
-      stage:card.installment?'saved':'edit',months:0,day:0};
-    text('name',card.name);
+      stage:card.installment?'saved':'edit',partial:false,months:0,day:0};
+    text('name',catalog.cardDisplayName?.(card)||card.name);
     const badge=content.querySelector('.wa-mark');
     el('mark').replaceChildren(...(badge?[badge.cloneNode(true)]:[]));
     el('first').value='';
     const next=new Date(today+'T00:00:00Z');next.setUTCMonth(next.getUTCMonth()+1,1);
     el('first').min=paid?next.toISOString().slice(0,10):today;
-    el('custom').value='';el('total').value='';fmtInput(el('total'));
+    el('custom').value='';
+    for(const id of ['portion','monthly']){el(id).value='';fmtInput(el(id));}
     draw();
     window.closeModal(current.fromEdit?'modal-debt':'modal-debt-detail');
     modal.classList.add('open');top();
@@ -164,13 +184,20 @@ export function attachPlanEntry(content,d,getSession){
 }
 
 if(modal){
+  for(const id of ['whole','partial']){
+    el(id).onclick=()=>{
+      if(session?.stage!=='edit')return;
+      session.partial=id==='partial';draw();
+      if(session.partial)el('portion').focus({preventScroll:true});
+    };
+  }
   for(const n of [3,6,9,12]){
     const b=button(n+' kỳ','cm-term',()=>{if(session){session.months=n;el('custom').value='';draw();}});
     b.dataset.months=n;el('terms').insertBefore(b,el('custom-label'));
   }
   modal.addEventListener('input',e=>{
     if(!session||e.isComposing||session.stage!=='edit')return;
-    if(e.target===el('total'))fmtInput(e.target,e);
+    if(e.target===el('monthly')||e.target===el('portion'))fmtInput(e.target,e);
     if(e.target===el('custom'))session.months=/^\d+$/.test(e.target.value)?Number(e.target.value):0;
     if(e.target===el('first'))session.day=Number(e.target.value.slice(-2));
     draw();

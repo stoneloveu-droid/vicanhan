@@ -1,4 +1,4 @@
-/* Existing Ví sheet, scoped to the confirmed whole-card plan only. */
+/* Existing Ví sheet, scoped to the confirmed card plan only. */
 #modal-card-plan .msheet {
   background:var(--bg); color:var(--text); border-color:var(--border); padding:0 18px calc(var(--safe-b) + 18px);
   max-height:min(94dvh,calc(100dvh - var(--safe-t))); overscroll-behavior:contain; scrollbar-width:thin;
@@ -80,3 +80,16 @@
 
 #md-card-plan small { display:block; margin-bottom:8px; color:var(--sub); font-size:12px; line-height:1.45; }
 #cm-rows li[aria-current=true] b { color:var(--accent); }
+
+#modal-card-plan .cm-scope {
+  display:grid; grid-template-columns:1fr 1fr; gap:3px; padding:3px;
+  background:var(--surface2); border-radius:15px;
+}
+#modal-card-plan .cm-scope button:not([aria-pressed=true]) { background:transparent; color:var(--sub); }
+#modal-card-plan .cm-scope button { font-weight:600; padding:4px; }
+#cm-outside,#card-plan-links .cp-outside {
+  border:1px solid var(--orange); border-radius:13px; background:var(--surface);
+  padding:10px 12px; font-size:13px; line-height:1.45; overflow-wrap:anywhere; color:var(--text);
+}
+#card-plan-links .cp-outside { margin:10px 0; }
+#cm-portion-field { min-width:0; }

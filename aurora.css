@@ -321,3 +321,27 @@ input[aria-invalid=true] { border-color:var(--red); }
  #modal-debt .msheet{padding-inline:14px}
  #modal-debt .mbtn{font-size:13px}
 }
+
+/* Pair related amounts inside the existing sheet without moving its actions. */
+#modal-debt .md-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#modal-debt .md-pair .fg{min-width:0}
+#modal-debt .md-pair input,#modal-debt .md-pair select{min-width:0}
+#modal-debt .md-pair label{min-height:1.35em}
+#modal-debt .md-kind-pair{grid-template-columns:minmax(0,1.24fr) minmax(0,1fr)}
+#md-plan-status{padding:12px;border-radius:12px;background:var(--surface2);color:var(--accent);font-weight:600}
+#md-rollover{margin-bottom:13px}
+.md-roll-info,.wa-roll-info{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--sub)}
+#md-roll-rate,.wa-roll-info strong{color:var(--accent);font-weight:650}
+#md-roll-hint,.wa-track-hint{font-size:12px;line-height:1.45;margin:5px 0 0;color:var(--sub)}
+.wa-track-detail{margin-block:12px;padding:12px;background:var(--bg);border-radius:13px}
+.wa-roll-info+.wa-roll-info{margin-top:6px}
+.wa-track-detail strong{overflow-wrap:anywhere}
+.wa-plastic .wa-track-fee{font-size:12px;line-height:1.35;letter-spacing:-.1px;overflow-wrap:anywhere;max-width:100%}
+.wa-plastic .wa-brand.wa-auto-name>span:last-child{white-space:normal;line-height:1.22;font-size:15px;overflow-wrap:anywhere}
+@media(max-width:374px){
+ #modal-debt .md-kind-pair{grid-template-columns:1fr;gap:0}
+ #modal-debt .md-pair{column-gap:8px}
+ #modal-debt .md-pair input{padding-inline:9px}
+ #modal-debt .md-pair label{font-size:11px}
+ .md-roll-info,.wa-roll-info{font-size:12px}
+}

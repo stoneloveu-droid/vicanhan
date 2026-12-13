@@ -1,31 +1,31 @@
-import { cardBanks, isBankCode, automaticCardName, cardDisplayName, cardMode, validRollover, feeRate } from './bank-catalog.js?v=d260ae991c80';
-import { bankMark, identity } from './wallet-ui.js?v=d260ae991c80';
-import { changeCardPlan, assertPlanLedger, projectCardPlans } from './card-math.js?v=d260ae991c80';
-import { attachPlanEntry, clearPlanSheet } from './card-plan.js?v=d260ae991c80';
-import { MAX_FILE_BYTES, writeBackup, readBackup } from './backup.js?v=d260ae991c80';
-import { applySchedule, scheduleKey } from './schedule.js?v=d260ae991c80';
-import { normalizeData } from './data-schema.js?v=d260ae991c80';
+import { cardBanks, isBankCode, automaticCardName, cardDisplayName, cardMode, validRollover, feeRate } from './bank-catalog.js?v=e6c83b3d1e60';
+import { bankMark, identity } from './wallet-ui.js?v=e6c83b3d1e60';
+import { changeCardPlan, assertPlanLedger, projectCardPlans } from './card-math.js?v=e6c83b3d1e60';
+import { attachPlanEntry, clearPlanSheet } from './card-plan.js?v=e6c83b3d1e60';
+import { MAX_FILE_BYTES, writeBackup, readBackup } from './backup.js?v=e6c83b3d1e60';
+import { applySchedule, scheduleKey } from './schedule.js?v=e6c83b3d1e60';
+import { normalizeData } from './data-schema.js?v=e6c83b3d1e60';
 // ── app.js ────────────────────────────────────────────────────
 // State trung tâm, Firebase sync, auth, business logic,
 // tất cả window.* event handlers
 // ─────────────────────────────────────────────────────────────
 
-import { equal, isPaymentMonth, isDebtActive, recurringForMonth, plansForMonth, isRecurringPlan, changePlan, monthlyEntries, balanceSummary, accountEntries, planRemaining, monthSummary, paymentAmount, mergeState, escapeHTML, localDate, balanceEntries, recordedEntries } from './finance.js?v=d260ae991c80';
-import './experience.js?v=d260ae991c80';
-import { renderBalanceBook } from './notebook-ui.js?v=d260ae991c80';
+import { equal, isPaymentMonth, isDebtActive, recurringForMonth, plansForMonth, isRecurringPlan, changePlan, monthlyEntries, balanceSummary, accountEntries, planRemaining, monthSummary, paymentAmount, mergeState, escapeHTML, localDate, balanceEntries, recordedEntries } from './finance.js?v=e6c83b3d1e60';
+import './experience.js?v=e6c83b3d1e60';
+import { renderBalanceBook } from './notebook-ui.js?v=e6c83b3d1e60';
 import { auth, db, doc, onSnapshot, runTransaction, getDoc, linkWithPopup,
          GoogleAuthProvider, signInWithPopup, signInAnonymously,
-         onAuthStateChanged, signOut } from "./firebase.js?v=d260ae991c80";
+         onAuthStateChanged, signOut } from "./firebase.js?v=e6c83b3d1e60";
 import { fmt, fmtNoUnit, getML,
          tcCurrentPayment, tcBalance, tcGetMonthly, tcGetDebt,
-         tcTotalInterest, tcPaymentAtTerm, tcScheduleTable } from "./calc.js?v=d260ae991c80";
+         tcTotalInterest, tcPaymentAtTerm, tcScheduleTable } from "./calc.js?v=e6c83b3d1e60";
 import { fmtInput, getInputVal, setInputFmt,
          showToast, confirmAction, setSyncBadge,
          initTheme, setTheme, getCurrentTheme, initAccent,
-         setOnPickMonth } from "./ui-utils.js?v=d260ae991c80";
+         setOnPickMonth } from "./ui-utils.js?v=e6c83b3d1e60";
 import { renderHome, renderPaid, renderCards, renderTxnPage,
          renderSavingList, renderSettings, renderTools, renderSchedule,
-         renderReport, renderLoanBookList, renderAnalyze } from "./render.js?v=d260ae991c80";
+         renderReport, renderLoanBookList, renderAnalyze } from "./render.js?v=e6c83b3d1e60";
 
 // ── DEFAULTS ─────────────────────────────────────────────────
 const DEF_DEBTS = [];
@@ -76,13 +76,26 @@ function startRealtimeSync(){
   const sessionUid=uid;
   unsubSnap=onSnapshot(userDoc(),(snap)=>{
     if(uid!==sessionUid) return;
-    if(isSavingToFirestore){pendingSnapshot=snap;return;}
+    if(loaded&&isSavingToFirestore){pendingSnapshot=snap;return;}
     applyData(snap.exists()?snap.data():emptyData());
+    const first=!loaded;
     baseline=clone(persisted());loaded=true;
-    setSyncBadge('synced','Đã đồng bộ');renderAll();
+    setSyncBadge('synced','Đã đồng bộ');
+    if(first){
+      // Never paint a zero balance or start the 3D scene before this user's ledger.
+      document.getElementById('bnav').style.display='flex';
+      switchPage('home');updateDebtNavBadge();
+      window.walletBoot.done();
+    }else renderAll();
     if(!snap.exists()&&!window._onboardingDone) openOnboarding();
     if(snap.exists()&&automation?.enabled&&(snap.data()?.automation?.lastRun!==localDate()||snap.data()?.automation?.debtHistoryVersion!==2))saveToFirestore().catch(e=>showToast(e.message));
-  },(e)=>{setSyncBadge('error','Không thể tải dữ liệu');showToast('Không thể tải dữ liệu. Kiểm tra kết nối rồi thử lại.');console.error(e);});
+  },e=>{
+    if(uid!==sessionUid)return;
+    setSyncBadge('error','Không thể tải dữ liệu');
+    if(!loaded)window.walletBoot.problem('Chưa tải được dữ liệu. Kiểm tra kết nối.');
+    else showToast('Không thể tải dữ liệu. Kiểm tra kết nối rồi thử lại.');
+    console.error(e);
+  });
 }
 // A realtime snapshot can replace baseline while a form is still open.
 // Compare the original record both before mutation and inside every transaction retry.
@@ -169,24 +182,8 @@ window.doSignOut=function(){
   });
 };
 
-// Fallback: nếu Firebase không phản hồi sau 6s → hiện auth page
-const _authTimeout=setTimeout(()=>{
-  const overlay=document.getElementById("loading-overlay");
-  const authPage=document.getElementById("auth-page");
-  const bnav=document.getElementById("bnav");
-  if(overlay&&!overlay.classList.contains("hidden")){
-    overlay.classList.add("hidden");
-    setTimeout(()=>overlay.style.display="none",500);
-    if(bnav) bnav.style.display="none";
-    document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-    if(authPage) authPage.classList.add("active");
-    console.warn("Firebase auth timeout");
-  }
-},6000);
-
+window.walletBoot.wait('Đang kiểm tra đăng nhập…');
 onAuthStateChanged(auth,async(user)=>{
-  clearTimeout(_authTimeout);
-  const overlay =document.getElementById('loading-overlay');
   const authPage=document.getElementById('auth-page');
   const bnav    =document.getElementById('bnav');
   if(uid!==user?.uid){edits.clear();clearPlanSheet();}
@@ -211,25 +208,25 @@ onAuthStateChanged(auth,async(user)=>{
     };
     _setAvatar('sett-dd-avatar');
     setGoogleAvatar(user);
+    // A profile refresh for the same signed-in user must not close the current page.
+    if(loaded&&unsubSnap)return;
     authPage.classList.remove('active');
-    bnav.style.display='flex';
+    bnav.style.display='none';
+    document.querySelectorAll('.page.active').forEach(p=>p.classList.remove('active'));
+    window.walletBoot.wait('Đang tải dữ liệu Ví…');
     initMonth();syncMonthForPicker();
     setSyncBadge('syncing','Đang đồng bộ…');
     startRealtimeSync();
-    overlay.classList.add('hidden');
-    setTimeout(()=>overlay.style.display='none',500);
-    switchPage('home');
   } else {
     uid=null;loaded=false;baseline=null;applyData(emptyData());
     document.querySelectorAll('.modal-bg.open,.onboarding-overlay.open').forEach(el=>el.classList.remove('open'));
     if(unsubSnap){unsubSnap();unsubSnap=null;}
-    overlay.classList.add('hidden');
-    setTimeout(()=>overlay.style.display='none',500);
+    window.walletBoot.done();
     bnav.style.display='none';
     document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
     authPage.classList.add('active');
   }
-});
+},()=>window.walletBoot.problem('Không thể xác minh phiên đăng nhập.'));
 
 // ── RENDER ALL ────────────────────────────────────────────────
 function getState(){
@@ -477,8 +474,9 @@ window.shiftMonth=function(delta){
 window.showMonthlyReport=function(){window.switchPage('month-report');};
 document.addEventListener('wallet:report-chart-ready',()=>{if(currentPage==='month-report')renderReport(getState());});
 window.showRemainingExpenses=function(){
- const el=document.getElementById('remaining-details'), control=document.getElementById('preview-expense-toggle');
- el.hidden=!el.hidden;control.setAttribute('aria-expanded',String(!el.hidden));
+ const control=document.getElementById('preview-expense-toggle');
+ control.setAttribute('aria-expanded',String(control.getAttribute('aria-expanded')!=='true'));
+ renderHome(getState());
 };
 window.openMonthPickerApp=function(){
   window.openMonthPicker(currentMonth);

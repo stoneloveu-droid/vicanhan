@@ -35,7 +35,7 @@ const mock=fs.readFileSync(path.join(root,'tests/firebase.mock.js'),'utf8')+`
   await go('2027-01-02');
   assert.equal(await txt('#hero-reserved'),'1.100.000đ');
   if(process.env.EXPECT_OLD){
-    assert(!await p.isVisible('#home-installment-overdue'));
+    assert(!await p.isVisible('#remaining-items button[data-carryover]'));
     await go('2027-02-01');
     assert.equal(await txt('#hero-reserved'),'0đ');
     assert.match(await txt('#hero-breakdown'),/Đã trả đủ/);
@@ -44,21 +44,20 @@ const mock=fs.readFileSync(path.join(root,'tests/firebase.mock.js'),'utf8')+`
     console.log('REPRO: Jan skips one December unpaid installment; Feb reports zero and passes all-scheduled-paid despite two unpaid installments.');
     assert.deepEqual(errors,[]);return;
   }
-  assert.match(await txt('#home-installment-overdue'),/1 kỳ.*1\.100\.000đ/);
+  assert.match(await txt('#remaining-items button[data-carryover]'),/1 kỳ.*1\.100\.000đ/);
   assert.match(await txt('#wallet-status'),/Chưa gồm trả góp quá hạn/);
   await tap('#wallet-eye');
-  assert(!/1\.100\.000/.test(await txt('#home-installment-overdue')));
+  assert(!/1\.100\.000/.test(await txt('#remaining-items button[data-carryover]')));
   await tap('#wallet-eye');
   await go('2027-02-01');
   assert.equal(await txt('#hero-reserved'),'0đ');
   assert.equal(await p.locator('#hero-breakdown').count(),0);
-  await tap('#preview-expense-toggle');
   assert.doesNotMatch(await txt('#remaining-items'),/Đã thanh toán|Đã trả đủ/);
-  assert.match(await txt('#home-installment-overdue'),/2 kỳ.*2\.200\.000đ/);
+  assert.match(await txt('#remaining-items button[data-carryover]'),/2 kỳ.*2\.200\.000đ/);
   assert.match(await txt('#remaining-items'),/2\.200\.000đ/);
   assert.deepEqual((await ledger()).txns,{});
   await go('2027-01-02');
-  await tap('#home-installment-overdue');
+  await tap('#remaining-items button[data-carryover]');
   await p.waitForSelector('#page-paid.active');
   await tap('#card-plan-links button');
   await tap('#ddetail-content .card-plan-entry');
@@ -67,7 +66,7 @@ const mock=fs.readFileSync(path.join(root,'tests/firebase.mock.js'),'utf8')+`
   await p.waitForSelector('#modal-card-plan',{state:'hidden'});
   if(await p.isVisible('#modal-debt-detail'))await tap('#modal-debt-detail .mbtn-cancel');
   await tap('#nav-home');
-  assert(!await p.isVisible('#home-installment-overdue'));
+  assert(!await p.isVisible('#remaining-items button[data-carryover]'));
   assert.equal(await txt('#hero-reserved'),'1.100.000đ');
   await tap('#nav-txn');assert.equal(await txt('#txn-kpi-out'),'1.100.000đ');
   const d=await ledger();

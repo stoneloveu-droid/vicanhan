@@ -40,7 +40,7 @@ const files=new Set(['index.html','style.css','aurora.css','icon.png','app.js','
   await tap('#wallet-eye');await tap('.wallet-actions .notebook-add');
   assert(await has('#modal-balance-note'));await page.fill('#bn-amount','');await tap('#modal-balance-note .mbtn-save');assert(await has('#modal-balance-note'));
   await tap('#modal-balance-note .mbtn-cancel');
-  await tap('.quick-action:nth-child(2)');
+  await tap('.quick-action');
   await page.fill('#txn-name','Ăn trưa');
   assert.equal(await page.locator('#txn-date').inputValue(),await page.locator('#txn-date').getAttribute('max'));
   for(const bad of ['50k','50.00','1.234,05','9007199254740992']){
@@ -67,8 +67,8 @@ const files=new Set(['index.html','style.css','aurora.css','icon.png','app.js','
   await page.fill('#mf-name','Vé tháng');await page.fill('#mf-amount','75000');await tap('#modal-fin .mbtn-save');await waitHidden('#modal-fin');
   assert.equal((await ledger()).monthlyPlans[next].expense.find(e=>e.name==='Vé tháng').amount,75000);
   await tap('#page-txn .fin-fixed-btn');assert(await page.locator('#monthly-expense .note-link').first().isDisabled());
-  await tap('#nav-home');await expectText('#home-in-label','Dự thu');await expectText('#hero-balance','9.950.000đ');
-  await tap('.quick-action:first-child');await expectText('#mf-title','Thêm khoản dự thu');await tap('#modal-fin .mbtn-cancel');
+  await tap('#nav-home');await expectText('#home-out-label','Dự chi');await expectText('#hero-balance','9.950.000đ');
+  await tap('.quick-action:first-child');await expectText('#mf-title','Thêm khoản dự chi');await tap('#modal-fin .mbtn-cancel');
   await tap('#nav-txn');await tap('#past-month-banner button');await expectText('#txn-out-label','Chi');
   assert.equal(Object.values((await ledger()).txns).flat().length,1);
   console.log('PASS future-month one-off plan and return to current month; no ledger mutation');

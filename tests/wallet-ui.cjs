@@ -28,7 +28,7 @@ const banks=[
   return route.fulfill({path:path.join(root,file)});
  });
  const snap=async id=>{if(process.env.WA_SHOTS)await page.screenshot({path:path.join(process.env.WA_SHOTS,id+'.png')})};
- const load=async q=>{await page.goto(origin+'/?'+q);await page.waitForFunction(()=>document.querySelector('#hero-balance')?.textContent.includes('đ')&&document.querySelector('.wa-plastic'));if(await page.locator('.preview-holdings').isVisible())await page.locator('.preview-holdings summary').tap();};
+ const load=async q=>{await page.goto(origin+'/?'+q);await page.waitForFunction(()=>document.querySelector('#hero-balance')?.textContent.includes('đ'));};
  const ledger=()=>page.evaluate(()=>window.__previewData());
  const tap=selector=>page.locator(selector).first().tap();
  const txt=s=>page.locator(s).first().innerText();
@@ -40,8 +40,8 @@ const banks=[
  assert.deepEqual(await page.locator('.wa-plastic').evaluateAll(cards=>cards.map(b=>b.dataset.brand)),['TPB','VPB','VIB','OCB']);
  assert((await txt('.wa-plastic')).includes('8.600.000đ'));
  await tap('#wallet-eye');
- for(const sel of ['#wa-rail','#wa-upcoming','#wa-budget','#wa-debt'])assert(!/\d.*đ/i.test(await txt(sel)),sel);
- await tap('.wa-plastic');await tap('#wa-upcoming button');assert(!await page.locator('.modal-bg.open').count());
+ for(const sel of ['#wa-rail','#remaining-items','#hero-reserved','#wa-debt'])assert(!/\d.*đ/i.test(await txt(sel)),sel);
+ await tap('.wa-plastic');await tap('#remaining-items button');assert(!await page.locator('.modal-bg.open').count());
  await snap('wallet-mask');await tap('#wallet-eye');
  await tap('.wa-plastic');await page.locator('#modal-debt-detail.open .wa-mark').waitFor();
  await page.keyboard.press('Escape');

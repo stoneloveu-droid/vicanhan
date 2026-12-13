@@ -1,8 +1,8 @@
-import { cardBankName, cardDisplayName, cardMode, feeRate } from './bank-catalog.js?v=d260ae991c80';
+import { cardBankName, cardDisplayName, cardMode, feeRate } from './bank-catalog.js?v=e6c83b3d1e60';
 // Presentation only. Values and due dates come from the shared ledger.
-import {fmt,getML} from './calc.js?v=d260ae991c80';
-import {dueDate,escapeHTML,isDebtActive,isPaymentMonth,localDate,paymentAmount} from './finance.js?v=d260ae991c80';
-import {showToast} from './ui-utils.js?v=d260ae991c80';
+import {fmt,getML} from './calc.js?v=e6c83b3d1e60';
+import {dueDate,escapeHTML,isDebtActive,isPaymentMonth,localDate,paymentAmount} from './finance.js?v=e6c83b3d1e60';
+import {showToast} from './ui-utils.js?v=e6c83b3d1e60';
 const brands={
  TPB:{name:'TPBank',word:'TP',color:'#5c2c9c',bg:'#f2ebff',shade:'#4a229f',light:'#a063dc',art:'<path d="M-1 37Q16 26 45 28V45H0Z" fill="#ff9b26"/><path d="M27 0h16v16z" fill="#8e5afb"/>'},
  VPB:{name:'VPBank',word:'VP',color:'#007950',bg:'#e7fff1',shade:'#00513e',light:'#24916d',art:'<path d="M0 29L16 36L42 29V42H0" fill="#1ebd77"/><circle cx="35" cy="8" r="3.3" fill="#f0574a"/>'},
@@ -90,55 +90,23 @@ function makeRow(state,item,home){
  b.innerHTML=`${bankMark(d)}<span class="wa-info"><strong>${escapeHTML(cardDisplayName(d)||'Khoản nợ')}</strong><small class="${tone}">${status} · ${when}</small></span><strong class="wa-value">${hidden?'••••••':fmt(amount)}</strong>${icon('right')}`;
  b.onclick=()=>openDebt(state,d,home);return b;
 }
-function addStripCard(rail,id,name,label,amount,onOpen){
- const b=document.createElement('button'),palette=bank(id);
- b.type='button';b.className='wa-plastic';b.dataset.brand=id;
- b.style.setProperty('--wa-light',palette.light);b.style.setProperty('--wa-shade',palette.shade);
- b.innerHTML=waves()+`<span class="wa-brand">${mark(id)}<span>${escapeHTML(name)}</span></span><span class="wa-caption">${label}</span><strong>${amount}</strong>`;
- b.onclick=onOpen;rail.appendChild(b);return b;
-}
-function renderWalletDeck(state,summary){
+function renderWalletDeck(state){
  const rail=byId('wa-rail');if(!rail)return;
  const hidden=state.walletHidden,display=n=>hidden?'••••••':fmt(n);
  const current=localDate().slice(0,7);
  const cards=(state.managedDebts||state.debts).filter(d=>d.type==='td'&&isDebtActive(d,current)&&!d.settled);
- const old=rail.scrollLeft;
- const holdings=rail.closest('.preview-holdings');if(holdings)holdings.hidden=!cards.length;
+ rail.closest('.wallet-holdings').hidden=!cards.length;
  rail.replaceChildren();
  for(const card of cards){
-   const mode=cardMode(card);
-   const caption=mode==='installment'?(card.installment.outsidePrincipal?'Tổng dư nợ còn lại':'Gốc còn lại theo lịch'):'Dư nợ thẻ hiện tại';
-   const el=addStripCard(rail,identity(card),cardDisplayName(card),caption,display(Number(card.used)||0),()=>openDebt(state,card,true));
-   if(card.autoCardName||mode==='installment')el.querySelector('.wa-brand').classList.add('wa-auto-name');
-   if(mode==='rollover'){
-     const fee=document.createElement('span');fee.className='wa-track-fee';
-     fee.textContent=hidden?'Phí ••••••':'Phí '+display(card.rollover.fee)+' · '+feeRate(card.rollover);
-     el.appendChild(fee);
-   }
+   const id=identity(card),palette=bank(id),mode=cardMode(card);
+   const row=document.createElement('div');row.setAttribute('role','listitem');
+   const b=document.createElement('button');b.type='button';b.className='wa-plastic';b.dataset.brand=id;
+   b.style.setProperty('--wa-light',palette.light);b.style.setProperty('--wa-shade',palette.shade);
+   const caption=mode==='rollover'?(hidden?'Phí ••••••':'Phí '+display(card.rollover.fee)+' · '+feeRate(card.rollover)):mode==='installment'?'Trả góp':'Dư nợ thẻ';
+   b.innerHTML=waves()+`<span class="wallet-stack-head">${mark(id)}<span class="wallet-stack-name"><b>${escapeHTML(cardDisplayName(card)||'Thẻ tín dụng')}</b><small>${caption}</small></span><strong>${display(Number(card.used)||0)}</strong></span>`;
+   b.onclick=()=>openDebt(state,card,true);row.append(b);rail.append(row);
  }
- // There is one ledger, not a set of bank deposits. Never split its balance.
- if(!cards.length){
-   addStripCard(rail,'OTHER','Dự kiến · '+getML(state.currentMonth),'Dư tháng sau chi phí',display(summary.monthlyBudget),()=>window.showMonthlyReport());
-   addStripCard(rail,'CASH','Còn phải chi','Chi phí và nợ chưa trả',display(summary.reserved),()=>window.showRemainingExpenses());
- }
- if(cards.length===1)addStripCard(rail,'CASH','Còn phải chi','Kế hoạch · '+getML(state.currentMonth),display(summary.reserved),()=>window.showRemainingExpenses());
- rail.setAttribute('aria-label',cards.length?'Dư nợ thẻ, không phải số tiền trong ví':'Kế hoạch theo tháng');
- const dots=byId('wa-dots');dots.replaceChildren();
- for(let k=0;k<rail.children.length;k++)dots.appendChild(document.createElement('i'));
- function update(){
-  const step=(rail.firstElementChild?.offsetWidth||0)+12;
-  const index=rail.scrollWidth-rail.clientWidth-rail.scrollLeft<3?rail.children.length-1:Math.round(rail.scrollLeft/step);
-  [...dots.children].forEach((dot,k)=>dot.classList.toggle('active',k===index));
- }
- rail.onscroll=update;rail.scrollLeft=old;update();if(holdings)holdings.ontoggle=update;
- byId('wa-budget').textContent=display(summary.monthlyBudget);
  byId('wa-debt').textContent=display(cards.reduce((n,d)=>n+(Number(d.used)||0),0));
- byId('wa-card-total').hidden=!cards.length;
- const due=dueRows(state).filter(r=>!r.paid);
- const list=byId('wa-upcoming');list.replaceChildren();
- byId('wa-bills').hidden=due.length===0;
- due.slice(0,3).forEach(r=>list.appendChild(makeRow(state,r,true)));
-
 }
 function renderDebtCalendar(state){
  const root=byId('wa-calendar');if(!root)return;
@@ -188,4 +156,4 @@ function renderDebtCalendar(state){
  draw(false);
 }
 
-export {bankMark, identity, dueRows, renderWalletDeck, renderDebtCalendar};
+export {bankMark, identity, openDebt, dueRows, renderWalletDeck, renderDebtCalendar};

@@ -22,7 +22,6 @@ const root=path.resolve(__dirname,'..'),origin='https://debt-bank-sync.invalid';
   const tap=s=>p.locator(s).first().tap();
   const ledger=()=>p.evaluate(()=>window.__previewData());
   const logo=async(s,code)=>{
-    if(s==='#wa-rail'&&!await p.locator('.preview-holdings').evaluate(e=>e.open))await tap('.preview-holdings summary');
     const el=p.locator(s+' img[src$="/'+code+'.png"]').first();
     await el.waitFor({state:'visible'});
     await el.evaluate(r=>r.decode());

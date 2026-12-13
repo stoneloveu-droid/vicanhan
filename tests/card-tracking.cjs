@@ -24,7 +24,7 @@ try{
  const snap=async id=>{if(process.env.BANK_SHOTS)await page.screenshot({path:path.join(process.env.BANK_SHOTS,id+'.png')})};
  const tap=s=>page.locator(s).first().tap();
  const state=()=>page.evaluate(()=>window.__previewData());
- const wait=async()=>{await page.waitForSelector('#wa-rail .wa-plastic',{state:'attached'});if(!await page.locator('.preview-holdings').evaluate(e=>e.open))await page.locator('.preview-holdings summary').tap();};
+ const wait=async()=>{await page.waitForSelector('#wa-rail .wa-plastic',{state:'attached'});};
  const logo=async (scope,code)=>{
    const img=page.locator(scope+' .wa-logo img').first();
    await img.waitFor();

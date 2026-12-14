@@ -350,19 +350,19 @@
       <div class="sett-list">
         <div class="sett-row" onclick="resetAll()"><div class="sr-ico red"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg></div><span class="sr-lbl" style="color:var(--red)">Xóa toàn bộ dữ liệu</span><svg class="sr-chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></div>
       </div>
-      <div class="sett-sec-lbl">Chia sẻ &amp; Giới thiệu</div>
-      <div class="sett-list">
-        <div class="sett-row" onclick="showShareQR()"><div class="sr-ico" data-ui-icon="share" aria-hidden="true"></div><span class="sr-lbl">Chia sẻ ứng dụng</span><svg class="sr-chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></div>
-        <div class="sett-row" style="cursor:default"><div class="sr-ico" data-ui-icon="people" aria-hidden="true"></div>
-          <div style="flex:1"><div class="sr-lbl">Tác giả</div><div style="font-size:11px;color:var(--sub);font-weight:600">stoneloveu@gmail.com</div></div>
-        </div>
-      </div>
-
       <button class="signout-btn" onclick="doSignOut()">Đăng xuất</button>
       <button class="signout-btn" id="anon-login-btn" onclick="signInGoogle()" style="display:none;background:var(--accent);color:#0A0A0F;margin-top:8px">
         <svg width="16" height="16" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:6px"><path fill="#0A0A0F" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#0A0A0F" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/></svg>
         Đăng nhập để đồng bộ
       </button>
+    </div>
+
+    <div class="sett-sec-lbl">Chia sẻ &amp; Giới thiệu</div>
+    <div class="sett-list">
+      <button type="button" class="sett-row management-link" onclick="showShareQR()"><div class="sr-ico" data-ui-icon="share" aria-hidden="true"></div><span class="sr-lbl">Chia sẻ ứng dụng</span><svg class="sr-chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+      <div class="sett-row" style="cursor:default"><div class="sr-ico" data-ui-icon="people" aria-hidden="true"></div>
+        <div style="flex:1"><div class="sr-lbl">Tác giả</div><div style="font-size:11px;color:var(--sub);font-weight:600">stoneloveu@gmail.com</div></div>
+      </div>
     </div>
 
     <div class="sett-sec-lbl">Tự động theo lịch</div><div class="sett-list"><div class="sett-row"><span class="sr-ico" data-ui-icon="calendar" aria-hidden="true"></span><span class="sr-lbl">Ghi thu, chi và trả nợ<small class="automation-help">Tự ghi theo ngày đã đặt. Hoàn tác chỉ bỏ qua kỳ đó.</small></span><label class="tog"><input id="automation-toggle" type="checkbox" onchange="toggleAutomation(this.checked)" aria-label="Tự động ghi nhận theo lịch"><span class="tog-sl"></span></label></div></div><p id="history-estimate-note" class="notebook-hint" hidden></p>

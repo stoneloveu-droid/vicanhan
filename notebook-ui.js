@@ -1,6 +1,6 @@
 
-import { fmt } from './calc.js?v=4c8435c52cea';
-import { balanceEntries,balanceSummary } from './finance.js?v=4c8435c52cea';
+import { fmt } from './calc.js?v=3fd6f62efc9e';
+import { balanceEntries,balanceSummary } from './finance.js?v=3fd6f62efc9e';
 const dateLabel=date=>date?new Date(date+'T12:00:00').toLocaleDateString('vi-VN'):'Chưa có ngày đối chiếu';
 export function renderBalanceBook(notes,walletBase,hidden=false,txns={},asOf,computedAccounts){
   const summary=balanceSummary(notes,walletBase,txns,asOf);

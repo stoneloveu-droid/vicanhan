@@ -12,7 +12,7 @@ const {chromium}=require('./browser.cjs');
   const position=()=>page.evaluate(()=>{
    const nav=document.querySelector('#bnav'), wheel=nav.querySelector('.tab-wheel');
    const rect=wheel.getBoundingClientRect(), to=nav.querySelector('.ni[aria-current="page"]').getBoundingClientRect();
-   return {x:rect.left+rect.width/2,y:rect.top,angle:parseFloat(nav.style.getPropertyValue('--wheel-angle')),dest:to.left+to.width/2,shown:nav.querySelector('.tab-wheel__glyph svg')?.innerHTML,active:nav.querySelector('.ni[aria-current="page"] .ni-ico svg')?.innerHTML};
+   return {x:rect.left+rect.width/2,y:rect.top,angle:parseFloat(wheel.style.getPropertyValue('--wheel-angle')),dest:to.left+to.width/2,shown:nav.querySelector('.tab-wheel__glyph svg')?.innerHTML,active:nav.querySelector('.ni[aria-current="page"] .ni-ico svg')?.innerHTML};
   });
   const snap=async()=>{
    await page.waitForFunction(()=>{
@@ -27,8 +27,8 @@ const {chromium}=require('./browser.cjs');
    await page.evaluate(()=>{
     window.samples=[];
     function sample(){
-     const nav=document.querySelector('#bnav');
-     window.samples.push([parseFloat(nav.style.getPropertyValue('--wheel-x')),parseFloat(nav.style.getPropertyValue('--wheel-angle'))]);
+     const nav=document.querySelector('#bnav'),wheel=nav.querySelector('.tab-wheel');
+     window.samples.push([parseFloat(wheel.style.getPropertyValue('--wheel-x')),parseFloat(wheel.style.getPropertyValue('--wheel-angle')),nav.querySelector('.tab-wheel__edge').getAttribute('d')]);
      if(window.samples.length<37)requestAnimationFrame(sample);
     }
     requestAnimationFrame(sample);
@@ -39,6 +39,7 @@ const {chromium}=require('./browser.cjs');
    const frames=await page.evaluate(()=>window.samples);
    const count=new Set(frames.map(t=>Math.round(t[0]))).size;
    assert(count>6,JSON.stringify(frames));
+   assert(new Set(frames.map(t=>t[2])).size>6,'rail must follow wheel during the roll');
    assert(frames.some(([x,a])=>Math.min(first.x,dest)+20<x && x<Math.max(first.x,dest)-20 && Math.sign(a-first.angle)===dir),JSON.stringify(frames));
    return snap();
   };
@@ -61,6 +62,11 @@ const {chromium}=require('./browser.cjs');
    for(const name of ['home','paid','txn','report','settings']){
     await page.locator('#nav-'+name).tap();
     const s=await snap(); assert(s.x>=29 && s.x<=width-29,name+' wheel clipped');
+    const clear=await page.locator('#bnav .tab-wheel').evaluate(el=>{
+     const box=el.getBoundingClientRect();
+     return box.top>=el.closest('nav').getBoundingClientRect().top && box.bottom<=document.querySelector('.ni[aria-current="page"] .ni-lbl').getBoundingClientRect().top;
+    });
+    assert(clear,name+' wheel must not cover its label or scroll content');
    }
   }
   await page.setViewportSize({width:390,height:844});
@@ -70,9 +76,11 @@ const {chromium}=require('./browser.cjs');
   await page.screenshot({path:'artifacts/nav-wheel-mobile.png'});
   await page.evaluate(()=>setTheme('dark'));
   await page.screenshot({path:'artifacts/nav-wheel-dark.png'});
+  await page.locator('#nav-home').tap(); await snap();
+  await page.screenshot({path:'artifacts/nav-wheel-edge.png'});
   await page.setViewportSize({width:1150,height:850});
   await page.waitForSelector('#bnav .tab-wheel',{state:'hidden'});
-  assert.equal(await page.locator('#nav-txn').getAttribute('aria-current'),'page');
+  assert.equal(await page.locator('#nav-home').getAttribute('aria-current'),'page');
   assert.deepEqual(errors,[]);
   console.log('PASS 5 routing tabs, rolling both ways, rapid retarget, reduced motion, responsive centering, desktop.');
  } finally {await browser.close();}

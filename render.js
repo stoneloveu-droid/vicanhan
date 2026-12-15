@@ -1,9 +1,9 @@
-import { badge, entryGlyph, glyph } from './entry-icons.js?v=4c8435c52cea';
-import { cardMode, cardDisplayName, feeRate } from './bank-catalog.js?v=4c8435c52cea';
-import { installmentRows } from './card-math.js?v=4c8435c52cea';
-import { bankMark, paintWalletCard, openDebt, debtDueDate, dueOrder, dueRows, renderWalletDeck, renderDebtCalendar } from './wallet-ui.js?v=4c8435c52cea';
-import { renderBalanceBook } from './notebook-ui.js?v=4c8435c52cea';
-import { filterTransactions, isDebtActive, isRecurringPlan, monthlyEntries, planRemaining, monthSummary, paymentAmount, escapeHTML, balanceEntries, recordedEntries, localDate } from './finance.js?v=4c8435c52cea';
+import { badge, entryGlyph, glyph } from './entry-icons.js?v=3fd6f62efc9e';
+import { cardMode, cardDisplayName, feeRate } from './bank-catalog.js?v=3fd6f62efc9e';
+import { installmentRows } from './card-math.js?v=3fd6f62efc9e';
+import { bankMark, paintWalletCard, openDebt, debtDueDate, dueOrder, dueRows, renderWalletDeck, renderDebtCalendar } from './wallet-ui.js?v=3fd6f62efc9e';
+import { renderBalanceBook } from './notebook-ui.js?v=3fd6f62efc9e';
+import { filterTransactions, isDebtActive, isRecurringPlan, monthlyEntries, planRemaining, monthSummary, paymentAmount, escapeHTML, balanceEntries, recordedEntries, localDate } from './finance.js?v=3fd6f62efc9e';
 // ── render.js ─────────────────────────────────────────────────
 // Tất cả hàm render UI: home, paid, cards, txn, settings,
 // tools, report, charts
@@ -11,8 +11,8 @@ import { filterTransactions, isDebtActive, isRecurringPlan, monthlyEntries, plan
 // ─────────────────────────────────────────────────────────────
 
 import { fmt, fmtNoUnit, getML,
-         tcGetMonthly, tcGetDebt, tcCurrentPayment, tcTotalInterest } from "./calc.js?v=4c8435c52cea";
-import { setInputFmt, showToast, setTheme } from "./ui-utils.js?v=4c8435c52cea";
+         tcGetMonthly, tcGetDebt, tcCurrentPayment, tcTotalInterest } from "./calc.js?v=3fd6f62efc9e";
+import { setInputFmt, showToast, setTheme } from "./ui-utils.js?v=3fd6f62efc9e";
 
 // ── SECTION / CARD HELPERS ────────────────────────────────────
 function addSec(list,txt){
@@ -483,7 +483,7 @@ let reportDataKey='',reportChartKey='',reportGroupMonth=null,chartLoading=false;
 function requireReportChart(){
  if(typeof Chart!=='undefined'||chartLoading)return;
  chartLoading=true;
- const script=document.createElement('script');script.src='./chart.umd.js?v=4c8435c52cea';
+ const script=document.createElement('script');script.src='./chart.umd.js?v=3fd6f62efc9e';
  script.onload=()=>document.dispatchEvent(new Event('wallet:report-chart-ready'));
  script.onerror=()=>{chartLoading=false;script.remove();};
  document.head.append(script);

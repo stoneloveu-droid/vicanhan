@@ -15,34 +15,34 @@
 <link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js">
 <link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js">
 <link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js">
-<script type="module" async src="./firebase.js?v=4c8435c52cea"></script>
-<link rel="modulepreload" href="./app.js?v=4c8435c52cea">
+<script type="module" async src="./firebase.js?v=3fd6f62efc9e"></script>
+<link rel="modulepreload" href="./app.js?v=3fd6f62efc9e">
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-<link rel="stylesheet" href="style.css?v=4c8435c52cea">
-<link rel="stylesheet" href="aurora.css?v=4c8435c52cea">
-<link rel="stylesheet" href="wallet-ui.0028ca67be34.css?v=4c8435c52cea">
-<link rel="stylesheet" href="card-plan.css?v=4c8435c52cea">
-<link rel="stylesheet" href="./wallet-layout.css?v=4c8435c52cea">
-<link rel="stylesheet" href="./tab-wheel.css?v=4c8435c52cea">
-<script type="module" src="./tab-wheel.js?v=4c8435c52cea"></script>
+<link rel="stylesheet" href="style.css?v=3fd6f62efc9e">
+<link rel="stylesheet" href="aurora.css?v=3fd6f62efc9e">
+<link rel="stylesheet" href="wallet-ui.0028ca67be34.css?v=3fd6f62efc9e">
+<link rel="stylesheet" href="card-plan.css?v=3fd6f62efc9e">
+<link rel="stylesheet" href="./wallet-layout.css?v=3fd6f62efc9e">
+<link rel="stylesheet" href="./tab-wheel.css?v=3fd6f62efc9e">
+<script type="module" src="./tab-wheel.js?v=3fd6f62efc9e"></script>
 <!-- Only required first-screen modules. Do not preload the 3D scene or charts. -->
-<link rel="modulepreload" href="./render.js?v=4c8435c52cea">
-<link rel="modulepreload" href="./wallet-ui.js?v=4c8435c52cea">
-<link rel="modulepreload" href="./finance.js?v=4c8435c52cea">
-<link rel="modulepreload" href="./calc.js?v=4c8435c52cea">
-<link rel="modulepreload" href="./ui-utils.js?v=4c8435c52cea">
-<link rel="modulepreload" href="./entry-icons.js?v=4c8435c52cea">
-<link rel="modulepreload" href="./bank-catalog.js?v=4c8435c52cea">
-<link rel="modulepreload" href="./card-math.js?v=4c8435c52cea">
-<link rel="modulepreload" href="./card-plan.js?v=4c8435c52cea">
-<link rel="modulepreload" href="./backup.js?v=4c8435c52cea">
-<link rel="modulepreload" href="./data-schema.js?v=4c8435c52cea">
-<link rel="modulepreload" href="./schedule.js?v=4c8435c52cea">
-<link rel="modulepreload" href="./experience.js?v=4c8435c52cea">
-<link rel="modulepreload" href="./notebook-ui.js?v=4c8435c52cea">
+<link rel="modulepreload" href="./render.js?v=3fd6f62efc9e">
+<link rel="modulepreload" href="./wallet-ui.js?v=3fd6f62efc9e">
+<link rel="modulepreload" href="./finance.js?v=3fd6f62efc9e">
+<link rel="modulepreload" href="./calc.js?v=3fd6f62efc9e">
+<link rel="modulepreload" href="./ui-utils.js?v=3fd6f62efc9e">
+<link rel="modulepreload" href="./entry-icons.js?v=3fd6f62efc9e">
+<link rel="modulepreload" href="./bank-catalog.js?v=3fd6f62efc9e">
+<link rel="modulepreload" href="./card-math.js?v=3fd6f62efc9e">
+<link rel="modulepreload" href="./card-plan.js?v=3fd6f62efc9e">
+<link rel="modulepreload" href="./backup.js?v=3fd6f62efc9e">
+<link rel="modulepreload" href="./data-schema.js?v=3fd6f62efc9e">
+<link rel="modulepreload" href="./schedule.js?v=3fd6f62efc9e">
+<link rel="modulepreload" href="./experience.js?v=3fd6f62efc9e">
+<link rel="modulepreload" href="./notebook-ui.js?v=3fd6f62efc9e">
 </head>
 <body>
 <div class="loading-overlay" id="loading-overlay">
@@ -390,6 +390,7 @@
 <nav class="bnav" id="bnav" style="display:none" aria-label="Điều hướng chính">
   <div class="nav-brand"><span class="brand-mark" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="4"/><path d="M3 9h18M16 14h5M7 5V3h10v2"/></svg></span><span>Ví của tôi<small>Tài chính trong tầm tay</small></span></div>
   <div class="nav-section-label">Điều hướng</div>
+  <svg class="tab-wheel__rail" aria-hidden="true" focusable="false"><path class="tab-wheel__surface"/><path class="tab-wheel__edge"/></svg>
   <span class="tab-wheel" aria-hidden="true"><span class="tab-wheel__rim"></span><span class="tab-wheel__glyph"></span></span>
   <button type="button" class="ni active" id="nav-home" onclick="switchPage('home')"><span class="ni-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H5a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg></span><span class="ni-lbl">Tổng quan</span></button>
   <button type="button" class="ni" id="nav-paid" onclick="switchPage('paid')"><span class="ni-ico" style="position:relative"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg><span class="nav-debt-badge" id="nav-debt-badge" style="display:none;position:absolute;top:-4px;right:-6px;background:var(--red);color:#fff;font-size:9px;font-weight:900;min-width:16px;height:16px;border-radius:8px;display:none;align-items:center;justify-content:center;padding:0 4px"></span></span><span class="ni-lbl">Nợ</span></button>
@@ -633,7 +634,7 @@
 <div class="modal-bg" id="modal-wallet" onclick="closeMBg('modal-wallet',event)"><div class="msheet"><div class="mhandle"></div><div class="mtitle">Lịch sử số dư</div><p class="notebook-hint">Mỗi lần kiểm tra và cập nhật số dư được lưu tại đây. Chọn một dòng để sửa thông tin.</p><div id="balance-history"></div><div class="mbtns"><button class="mbtn mbtn-cancel" onclick="closeModal('modal-wallet')">Đóng</button><button class="mbtn mbtn-save" onclick="openBalanceNote()">+ Cập nhật số dư</button></div></div></div>
 <div class="modal-bg" id="modal-balance-note" onclick="closeMBg('modal-balance-note',event)"><div class="msheet"><div class="mhandle"></div><div class="mtitle">Cập nhật số dư</div><div class="fg"><label for="bn-amount">Số dư (đ)</label><input id="bn-amount" inputmode="numeric" oninput="fmtInput(this,event)" placeholder="0"></div><p class="notebook-hint">Nhập tổng số tiền bạn đang có. Các khoản thu và chi tiếp theo sẽ được cộng hoặc trừ từ số dư này.</p><div class="fg"><label for="bn-date">Ngày cập nhật</label><input id="bn-date" type="date"></div><div class="fg"><label for="bn-note">Ghi chú thêm</label><input id="bn-note" placeholder="Không bắt buộc" maxlength="300"></div><div class="mbtns"><button class="mbtn mbtn-cancel" onclick="closeModal('modal-balance-note')">Đóng</button><button class="mbtn mbtn-del" id="bn-del" onclick="deleteBalanceNote()">Xoá</button><button class="mbtn mbtn-save" onclick="saveBalanceNote()">Lưu</button></div></div></div>
 <div class="settings-footer" hidden id="sync-status-text" role="status"></div>
-<script type="module" src="app.js?v=4c8435c52cea" onerror="walletBoot.problem('Chưa tải được Ví. Kiểm tra kết nối.')"></script>
-<script type="module" src="./wallet-layout.js?v=4c8435c52cea"></script>
+<script type="module" src="app.js?v=3fd6f62efc9e" onerror="walletBoot.problem('Chưa tải được Ví. Kiểm tra kết nối.')"></script>
+<script type="module" src="./wallet-layout.js?v=3fd6f62efc9e"></script>
 </body>
 </html>

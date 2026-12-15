@@ -9,7 +9,7 @@ const assert=require('assert/strict');
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.goto('http://127.0.0.1:4173/');
  await p.waitForFunction(()=>document.querySelector('#hero-balance').textContent==='30.000.000đ');
- const manage=async()=>{await p.click('#nav-settings');await p.click('.management-link');};
+ const manage=async()=>{await p.click('#nav-settings');await p.click('#page-settings [onclick*="finance"]');};
  const toggle=async()=>{await p.locator('#list-td .manage-edit-row').click();await p.click('#md-card-details summary');await p.click('#md-del');await p.click('#ca-ok');await p.waitForSelector('#modal-debt',{state:'hidden'});};
  await p.click('#nav-paid');await p.click('#cb-demo-card');await p.waitForFunction(()=>Object.values(window.__previewData().ticks).some(m=>m['demo-card']));
  const paid=await p.evaluate(()=>window.__previewData());

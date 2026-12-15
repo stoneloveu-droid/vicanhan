@@ -123,7 +123,7 @@ html,body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);
 .prog-card-info{flex:1;min-width:0}
 .pci-title{font-size:11px;font-weight:700;margin-bottom:8px}
 .pci-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
-.pci-row span:first-child{font-size:10px;font-weight:500;color:var(--sub)}
+.pci-row>span:first-child{font-size:10px;font-weight:500;color:var(--sub)}
 .pci-val{font-size:11px;font-weight:800}
 .pci-val.green{color:var(--green)}
 

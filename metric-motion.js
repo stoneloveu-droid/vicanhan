@@ -53,10 +53,16 @@ if(typeof MutationObserver==='function'&&typeof document!=='undefined'){
     lastPage=page;
     for(const el of jobs.keys())if(!page?.contains(el))finish(el);
     if(!page||reduced())return;
-    for(const el of page.querySelectorAll('[data-metric-motion]')){
+    // Read geometry before writing reels, and skip clipped/under-dock values.
+    const scroll=page.querySelector('.scroll')?.getBoundingClientRect();
+    const dock=document.querySelector('#bnav')?.getBoundingClientRect();
+    const floor=matchMedia('(max-width: 1023px)').matches&&dock?.height?dock.top:innerHeight;
+    const visible=Array.from(page.querySelectorAll('[data-metric-motion]')).filter(el=>{
       const rect=el.getBoundingClientRect();
-      if(rect.height&&rect.top<innerHeight&&rect.bottom>0)roll(el,el.textContent);
-    }
+      return isAmount(el.textContent)&&rect.height&&rect.top<Math.min(scroll?.bottom??innerHeight,floor)
+        &&rect.bottom>Math.max(0,scroll?.top??0);
+    }).slice(0,11);
+    for(const el of visible)roll(el,el.textContent);
   });
 }
 export function setMetric(id,text){

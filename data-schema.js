@@ -1,4 +1,4 @@
-import { paymentAmount } from './finance.js?v=c7cd24c5422d';
+import { paymentAmount } from './finance.js?v=85755ee894e4';
 
 function resolvePlanDebt(plan,debts,ticks) {
  const name=String(plan.name||'').trim().toLocaleLowerCase('vi-VN').replace(/\s+/g,' ');

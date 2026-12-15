@@ -476,3 +476,18 @@
 .metric-clock-cell:not([data-punctuation])::before {visibility:hidden}
 .metric-clock-reel {position:absolute;inset:0;height:100%}
 .metric-clock-glyph {display:block;height:100%}
+
+/* Scope the digit reels against generic card styles on every route. */
+.page [data-metric-motion] .metric-clock,
+.page [data-metric-motion] .metric-clock span {
+ color:inherit;font-size:inherit;font-weight:inherit;line-height:inherit;margin:0
+}
+#analyze-content .analyze-item {
+ display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+ padding:12px 14px;background:var(--surface);border:1px solid var(--border)
+}
+#analyze-content .analyze-item+.analyze-item {border-top:0}
+#analyze-content .analyze-item:first-child {border-radius:14px 14px 0 0}
+#analyze-content .analyze-item:nth-last-child(2) {border-radius:0 0 14px 14px}
+#analyze-content .analyze-val {flex:none;font-variant-numeric:tabular-nums}
+#analyze-content>.notebook-hint {padding:8px 2px}

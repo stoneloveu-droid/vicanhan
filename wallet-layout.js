@@ -1,4 +1,4 @@
-import { glyph } from './entry-icons.js?v=c7cd24c5422d';
+import { glyph } from './entry-icons.js?v=85755ee894e4';
 const stage=document.querySelector('#wallet-stage');
 const home=document.querySelector('#page-home');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -16,7 +16,7 @@ const syncScene=async()=>{
   if(pending||failed)return;
   pending=true;const current=++mountSerial;
   try{
-    const {mountWallet}=await import('./wallet-scene.js?v=c7cd24c5422d');
+    const {mountWallet}=await import('./wallet-scene.js?v=85755ee894e4');
     if(current===mountSerial&&show()&&canMove())activeRuntime=mountWallet(stage,()=>show()&&canMove());
   }catch{
     stage.dataset.scene='fallback';failed=true;
@@ -57,7 +57,10 @@ if(scroller){
      if('group-'+b.dataset.jump===current.id)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');
    });
  };
- scroller.addEventListener('scroll',activate,{passive:true});
+ let positionFrame=0;
+ scroller.addEventListener('scroll',()=>{
+   if(!positionFrame)positionFrame=requestAnimationFrame(()=>{positionFrame=0;activate();});
+ },{passive:true});
  document.addEventListener('wallet:render',()=>{if(document.getElementById('page-finance').classList.contains('active'))activate();});
 }
 

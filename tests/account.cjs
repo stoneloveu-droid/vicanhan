@@ -52,7 +52,7 @@ const assert=require('node:assert/strict');
     assert.equal(await panel.isVisible(),true);
     await page.keyboard.press('Space');
     assert.equal(await panel.isVisible(),false);
-    assert.equal(await page.locator('.management-link').isVisible(),true);
+    assert.equal(await page.locator('#page-settings [onclick*="finance"]').isVisible(),true);
     assert.deepEqual(errors,[]);
     console.log('PASS account touch/keyboard expansion, unclipped settings, theme picker, balance history and JSON download at mobile/desktop sizes.');
   }finally{await browser.close();}

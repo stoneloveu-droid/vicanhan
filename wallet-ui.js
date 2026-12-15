@@ -1,9 +1,9 @@
-import { setMetric } from './metric-motion.js?v=ab26a6add7ff';
-import { cardBankName, cardDisplayName, cardMode, feeRate } from './bank-catalog.js?v=ab26a6add7ff';
+import { setMetric } from './metric-motion.js?v=c7cd24c5422d';
+import { cardBankName, cardDisplayName, cardMode, feeRate } from './bank-catalog.js?v=c7cd24c5422d';
 // Presentation only. Values and due dates come from the shared ledger.
-import {fmt,getML,tcGetDebt} from './calc.js?v=ab26a6add7ff';
-import {dueDate,escapeHTML,isDebtActive,isPaymentMonth,localDate,paymentAmount} from './finance.js?v=ab26a6add7ff';
-import {showToast} from './ui-utils.js?v=ab26a6add7ff';
+import {fmt,getML,tcGetDebt} from './calc.js?v=c7cd24c5422d';
+import {dueDate,escapeHTML,isDebtActive,isPaymentMonth,localDate,paymentAmount} from './finance.js?v=c7cd24c5422d';
+import {showToast} from './ui-utils.js?v=c7cd24c5422d';
 const brands={
  TPB:{name:'TPBank',word:'TP',color:'#5c2c9c',bg:'#f2ebff',shade:'#4a229f',light:'#a063dc',art:'<path d="M-1 37Q16 26 45 28V45H0Z" fill="#ff9b26"/><path d="M27 0h16v16z" fill="#8e5afb"/>'},
  VPB:{name:'VPBank',word:'VP',color:'#007950',bg:'#e7fff1',shade:'#00513e',light:'#24916d',art:'<path d="M0 29L16 36L42 29V42H0" fill="#1ebd77"/><circle cx="35" cy="8" r="3.3" fill="#f0574a"/>'},
@@ -103,7 +103,7 @@ function buildWalletFace(item,label,value){
  face.className='wa-plastic debt-wallet-face';
  paintWalletCard(face,item);
  const name=escapeHTML(cardDisplayName(item)||(item.type==='td'?'Thẻ tín dụng':'Khoản vay'));
- face.innerHTML+=`<div class="wallet-face-title">${bankMark(item)}<strong>${name}</strong></div><div class="wallet-face-value"><small>${escapeHTML(label)}</small><strong>${fmt(value)}</strong></div>`;
+ face.innerHTML+=`<div class="wallet-face-title">${bankMark(item)}<strong>${name}</strong></div><div class="wallet-face-value"><small>${escapeHTML(label)}</small><strong data-metric-motion>${fmt(value)}</strong></div>`;
  return face;
 }
 function renderWalletDeck(state){
@@ -123,7 +123,7 @@ function renderWalletDeck(state){
      const b=document.createElement('button');b.type='button';b.className='wa-plastic';
      paintWalletCard(b,item);
      const n=value(item);
-     b.insertAdjacentHTML('beforeend',`<span class="wallet-stack-head">${bankMark(item)}<span class="wallet-stack-name"><b>${escapeHTML(cardDisplayName(item)||(item.type==='td'?'Thẻ tín dụng':'Khoản vay'))}</b><small>${caption(item,n)}</small></span><strong>${n===null?'—':display(n)}</strong></span>`);
+     b.insertAdjacentHTML('beforeend',`<span class="wallet-stack-head">${bankMark(item)}<span class="wallet-stack-name"><b>${escapeHTML(cardDisplayName(item)||(item.type==='td'?'Thẻ tín dụng':'Khoản vay'))}</b><small>${caption(item,n)}</small></span><strong data-metric-motion>${n===null?'—':display(n)}</strong></span>`);
      b.onclick=()=>openDebt(state,item,true);row.append(b);el.append(row);
    }
  };

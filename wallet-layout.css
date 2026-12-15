@@ -466,3 +466,13 @@
  box-shadow:inset 0 0 0 1px var(--border),inset 0 2px 7px #00000013;
 }
 .preview-debt-progress .circ-bg {stroke:var(--border)}
+
+/* Each digit is a short, clipped reel; the plain final value stays accessible. */
+.metric-clock {display:inline-block;position:relative;white-space:nowrap;font-kerning:none}
+.metric-clock-face {opacity:0}
+.metric-clock-tape {position:absolute;inset:0;display:flex;align-items:stretch;pointer-events:none;user-select:none}
+.metric-clock-cell {position:relative;display:inline-block;flex:none;overflow:hidden}
+.metric-clock-cell::before,.metric-clock-glyph::before {content:attr(data-glyph)}
+.metric-clock-cell:not([data-punctuation])::before {visibility:hidden}
+.metric-clock-reel {position:absolute;inset:0;height:100%}
+.metric-clock-glyph {display:block;height:100%}

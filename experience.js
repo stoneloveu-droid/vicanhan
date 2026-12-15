@@ -1,4 +1,4 @@
-import { confirmAction } from './ui-utils.js?v=ab26a6add7ff';
+import { confirmAction } from './ui-utils.js?v=c7cd24c5422d';
 
 /* Motion and accessible interactions; no financial state lives here. */
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.motion==='off';

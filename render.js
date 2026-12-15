@@ -1,10 +1,10 @@
-import { setMetric } from './metric-motion.js?v=ab26a6add7ff';
-import { badge, entryGlyph, glyph } from './entry-icons.js?v=ab26a6add7ff';
-import { cardMode, cardDisplayName, feeRate } from './bank-catalog.js?v=ab26a6add7ff';
-import { installmentRows } from './card-math.js?v=ab26a6add7ff';
-import { bankMark, paintWalletCard, openDebt, debtDueDate, dueOrder, dueRows, renderWalletDeck, renderDebtCalendar } from './wallet-ui.js?v=ab26a6add7ff';
-import { renderBalanceBook } from './notebook-ui.js?v=ab26a6add7ff';
-import { filterTransactions, isDebtActive, isRecurringPlan, monthlyEntries, planRemaining, monthSummary, paymentAmount, escapeHTML, balanceEntries, recordedEntries, localDate } from './finance.js?v=ab26a6add7ff';
+import { setMetric } from './metric-motion.js?v=c7cd24c5422d';
+import { badge, entryGlyph, glyph } from './entry-icons.js?v=c7cd24c5422d';
+import { cardMode, cardDisplayName, feeRate } from './bank-catalog.js?v=c7cd24c5422d';
+import { installmentRows } from './card-math.js?v=c7cd24c5422d';
+import { bankMark, paintWalletCard, openDebt, debtDueDate, dueOrder, dueRows, renderWalletDeck, renderDebtCalendar } from './wallet-ui.js?v=c7cd24c5422d';
+import { renderBalanceBook } from './notebook-ui.js?v=c7cd24c5422d';
+import { filterTransactions, isDebtActive, isRecurringPlan, monthlyEntries, planRemaining, monthSummary, paymentAmount, escapeHTML, balanceEntries, recordedEntries, localDate } from './finance.js?v=c7cd24c5422d';
 // ── render.js ─────────────────────────────────────────────────
 // Tất cả hàm render UI: home, paid, cards, txn, settings,
 // tools, report, charts
@@ -12,8 +12,8 @@ import { filterTransactions, isDebtActive, isRecurringPlan, monthlyEntries, plan
 // ─────────────────────────────────────────────────────────────
 
 import { fmt, fmtNoUnit, getML,
-         tcGetMonthly, tcGetDebt, tcCurrentPayment, tcTotalInterest } from "./calc.js?v=ab26a6add7ff";
-import { setInputFmt, showToast, setTheme } from "./ui-utils.js?v=ab26a6add7ff";
+         tcGetMonthly, tcGetDebt, tcCurrentPayment, tcTotalInterest } from "./calc.js?v=c7cd24c5422d";
+import { setInputFmt, showToast, setTheme } from "./ui-utils.js?v=c7cd24c5422d";
 
 // ── SECTION / CARD HELPERS ────────────────────────────────────
 function addSec(list,txt){
@@ -43,7 +43,7 @@ export function addCard2(wrap,d,ms,currentMonth,source='list'){
           <span class="d-name">${escapeHTML(cardDisplayName(d))}</span>
           <span class="d-sub"><span class="debt-state" data-tone="${tone}">${status}${date?' · '+date.slice(8)+'/'+date.slice(5,7):''}${term?' · '+term:''}</span><small class="debt-visible-outstanding">${kind} · Dư nợ ${fmt(outstanding)}</small></span>
         </span>
-        <span class="d-right"><span class="d-amt ${d.type}">${fmt(monthly)}</span><span class="d-unit">${paid?'Đã ghi':'Kỳ này'}</span></span>
+        <span class="d-right"><span class="d-amt ${d.type}" data-metric-motion>${fmt(monthly)}</span><span class="d-unit">${paid?'Đã ghi':'Kỳ này'}</span></span>
       </button>
       ${d.installment?`<button type="button" class="debt-plan-icon" aria-label="Xem lịch trả góp" title="Xem lịch trả góp">${glyph('calendar')}</button>`:
         `<button type="button" class="chk${paid?' checked':''}" aria-pressed="${paid}" aria-label="${checkLabel}" title="${checkLabel}" ${settled&&!paid?'disabled':''}>${glyph('check')}</button>`}
@@ -484,7 +484,7 @@ let reportDataKey='',reportChartKey='',reportGroupMonth=null,chartLoading=false;
 function requireReportChart(){
  if(typeof Chart!=='undefined'||chartLoading)return;
  chartLoading=true;
- const script=document.createElement('script');script.src='./chart.umd.js?v=ab26a6add7ff';
+ const script=document.createElement('script');script.src='./chart.umd.js?v=c7cd24c5422d';
  script.onload=()=>document.dispatchEvent(new Event('wallet:report-chart-ready'));
  script.onerror=()=>{chartLoading=false;script.remove();};
  document.head.append(script);

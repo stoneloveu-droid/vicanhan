@@ -77,6 +77,13 @@ const {chromium}=require('./browser.cjs');
   await page.evaluate(()=>setTheme('dark'));
   await page.screenshot({path:'artifacts/nav-wheel-dark.png'});
   await page.locator('#nav-home').tap(); await snap();
+  const band=await page.evaluate(()=>{
+    const nav=document.querySelector('#bnav'),area=nav.getBoundingClientRect();
+    const scroll=document.querySelector('.page.active .scroll').getBoundingClientRect();
+    const node=document.elementFromPoint(area.right-26,area.top+9);
+    return {overlap:scroll.bottom-area.top,overflows:nav.contains(node),fill:getComputedStyle(nav).backgroundColor};
+  });
+  assert(band.overlap>=23&&band.overlap<=25&&band.overflows===false&&band.fill==='rgba(0, 0, 0, 0)',JSON.stringify(band));
   await page.screenshot({path:'artifacts/nav-wheel-edge.png'});
   await page.setViewportSize({width:1150,height:850});
   await page.waitForSelector('#bnav .tab-wheel',{state:'hidden'});

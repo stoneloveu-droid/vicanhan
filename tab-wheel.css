@@ -7,6 +7,8 @@
     --wheel-y:calc(var(--rail-top) + 9px);
     height:calc(var(--bnav-h) + var(--safe-b) + var(--rail-top));
     padding-top:calc(8px + var(--rail-top));
+    margin-top:calc(-1 * var(--rail-top));
+    pointer-events:none;
     background:transparent;
     border-top:0;
     box-shadow:none;
@@ -17,11 +19,11 @@
   .bnav[data-wheel-ready] .tab-wheel__rail {
     display:block; position:absolute; inset:0; width:100%; height:100%; pointer-events:none;
     overflow:visible;
-    filter:drop-shadow(0 -3px 7px #0001);
+
   }
-  .tab-wheel__surface { fill:var(--surface); }
+  .tab-wheel__surface { fill:var(--surface); fill:color-mix(in srgb,var(--surface) 83%,transparent); }
   .tab-wheel__edge { fill:none; stroke:var(--border); stroke-width:1; }
-  #bnav[data-wheel-ready] .ni { flex:1 1 0; z-index:2; gap:3px; min-height:52px; }
+  #bnav[data-wheel-ready] .ni { pointer-events:auto; flex:1 1 0; z-index:2; gap:3px; min-height:52px; }
   #bnav[data-wheel-ready] .ni .ni-ico { width:36px; height:27px; border-radius:0; background:transparent; }
   #bnav[data-wheel-ready] .ni .ni-ico svg { stroke:var(--sub); }
   #bnav[data-wheel-ready] .ni.active .ni-ico svg { opacity:0; }
@@ -46,6 +48,7 @@
   .tab-wheel__rim::after { border-bottom-color:currentColor; opacity:.33; transform:rotate(18deg); }
   .tab-wheel__glyph { z-index:1; display:grid; place-items:center; }
   .tab-wheel__glyph svg { width:24px; height:24px; }
+  body:has(#bnav[data-wheel-ready]) :is(#page-home,#page-paid)>.scroll { padding-bottom:44px; }
   body[data-page="txn"] .txn-fab-actions { margin-bottom:21px; }
 }
 @media (prefers-reduced-motion:reduce) {

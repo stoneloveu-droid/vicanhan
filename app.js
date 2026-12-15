@@ -1,31 +1,31 @@
-import { cardBanks, isBankCode, automaticCardName, cardDisplayName, cardMode, validRollover, feeRate } from './bank-catalog.js?v=c1a4f9cdfb94';
-import { bankMark, buildWalletFace, identity } from './wallet-ui.js?v=c1a4f9cdfb94';
-import { changeCardPlan, assertPlanLedger, projectCardPlans } from './card-math.js?v=c1a4f9cdfb94';
-import { attachPlanEntry, clearPlanSheet } from './card-plan.js?v=c1a4f9cdfb94';
-import { MAX_FILE_BYTES, writeBackup, readBackup } from './backup.js?v=c1a4f9cdfb94';
-import { applySchedule, scheduleKey } from './schedule.js?v=c1a4f9cdfb94';
-import { normalizeData } from './data-schema.js?v=c1a4f9cdfb94';
+import { cardBanks, isBankCode, automaticCardName, cardDisplayName, cardMode, validRollover, feeRate } from './bank-catalog.js?v=4c8435c52cea';
+import { bankMark, buildWalletFace, identity } from './wallet-ui.js?v=4c8435c52cea';
+import { changeCardPlan, assertPlanLedger, projectCardPlans } from './card-math.js?v=4c8435c52cea';
+import { attachPlanEntry, clearPlanSheet } from './card-plan.js?v=4c8435c52cea';
+import { MAX_FILE_BYTES, writeBackup, readBackup } from './backup.js?v=4c8435c52cea';
+import { applySchedule, scheduleKey } from './schedule.js?v=4c8435c52cea';
+import { normalizeData } from './data-schema.js?v=4c8435c52cea';
 // ── app.js ────────────────────────────────────────────────────
 // State trung tâm, Firebase sync, auth, business logic,
 // tất cả window.* event handlers
 // ─────────────────────────────────────────────────────────────
 
-import { equal, isPaymentMonth, isDebtActive, recurringForMonth, plansForMonth, isRecurringPlan, changePlan, monthlyEntries, balanceSummary, accountEntries, planRemaining, monthSummary, paymentAmount, mergeState, escapeHTML, localDate, balanceEntries, recordedEntries } from './finance.js?v=c1a4f9cdfb94';
-import './experience.js?v=c1a4f9cdfb94';
-import { renderBalanceBook } from './notebook-ui.js?v=c1a4f9cdfb94';
+import { equal, isPaymentMonth, isDebtActive, recurringForMonth, plansForMonth, isRecurringPlan, changePlan, monthlyEntries, balanceSummary, accountEntries, planRemaining, monthSummary, paymentAmount, mergeState, escapeHTML, localDate, balanceEntries, recordedEntries } from './finance.js?v=4c8435c52cea';
+import './experience.js?v=4c8435c52cea';
+import { renderBalanceBook } from './notebook-ui.js?v=4c8435c52cea';
 import { auth, db, doc, onSnapshot, runTransaction, getDoc, linkWithPopup,
          GoogleAuthProvider, signInWithPopup, signInAnonymously,
-         onAuthStateChanged, signOut } from "./firebase.js?v=c1a4f9cdfb94";
+         onAuthStateChanged, signOut } from "./firebase.js?v=4c8435c52cea";
 import { fmt, fmtNoUnit, getML,
          tcCurrentPayment, tcBalance, tcGetMonthly, tcGetDebt,
-         tcTotalInterest, tcPaymentAtTerm, tcScheduleTable } from "./calc.js?v=c1a4f9cdfb94";
+         tcTotalInterest, tcPaymentAtTerm, tcScheduleTable } from "./calc.js?v=4c8435c52cea";
 import { fmtInput, getInputVal, setInputFmt,
          showToast, confirmAction, setSyncBadge,
          initTheme, setTheme, getCurrentTheme, initAccent,
-         setOnPickMonth } from "./ui-utils.js?v=c1a4f9cdfb94";
+         setOnPickMonth } from "./ui-utils.js?v=4c8435c52cea";
 import { renderHome, renderPaid, renderCards, renderTxnPage,
          renderSavingList, renderSettings, renderTools, renderSchedule,
-         renderReport, renderLoanBookList, renderAnalyze } from "./render.js?v=c1a4f9cdfb94";
+         renderReport, renderLoanBookList, renderAnalyze } from "./render.js?v=4c8435c52cea";
 
 // ── DEFAULTS ─────────────────────────────────────────────────
 const DEF_DEBTS = [];

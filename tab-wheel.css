@@ -1,0 +1,51 @@
+/* The rail stays in layout; only the selected disk rolls across it. */
+.tab-wheel { display:none; }
+@media (max-width:1023px) {
+  .bnav[data-wheel-ready] {
+    --wheel-diameter:clamp(45px, 13.4vw, 58px);
+    --wheel-gap:5px;
+    --wheel-rim:calc(var(--wheel-diameter) / 2 + var(--wheel-gap));
+    --wheel-y:9px;
+    background:radial-gradient(circle at var(--wheel-x, 50%) var(--wheel-y),
+      transparent calc(var(--wheel-rim) - .7px), var(--surface) calc(var(--wheel-rim) + .45px));
+    border-top:0;
+    border-radius:17px 17px 0 0;
+    box-shadow:none;
+    isolation:isolate;
+    justify-content:space-between;
+    gap:0;
+  }
+  .bnav[data-wheel-ready]::before {
+    content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    border-top:1px solid var(--border);
+    mask-image:radial-gradient(circle at var(--wheel-x, 50%) var(--wheel-y),transparent var(--wheel-rim),#000 calc(var(--wheel-rim) + 1px));
+  }
+  #bnav[data-wheel-ready] .ni { flex:1 1 0; z-index:1; gap:3px; min-height:52px; }
+  #bnav[data-wheel-ready] .ni .ni-ico { width:36px; height:27px; border-radius:0; background:transparent; }
+  #bnav[data-wheel-ready] .ni .ni-ico svg { stroke:var(--sub); }
+  #bnav[data-wheel-ready] .ni.active .ni-ico svg { opacity:0; }
+  #bnav[data-wheel-ready] .ni.active .ni-lbl { color:var(--text); font-weight:700; }
+  #bnav[data-wheel-ready] .ni.active .nav-debt-badge { transform:translate(4px,-15px); }
+  #bnav[data-wheel-ready] .ni:focus-visible { outline:2px solid var(--accent); outline-offset:-3px; }
+  .bnav[data-wheel-ready] .tab-wheel {
+    display:grid; place-items:center; position:absolute; top:var(--wheel-y); left:0;
+    width:var(--wheel-diameter); height:var(--wheel-diameter); border-radius:50%;
+    pointer-events:none; z-index:0; color:var(--accent-ink); will-change:transform;
+    transform:translate3d(calc(var(--wheel-x, 50%) - var(--wheel-diameter) / 2),-50%,0);
+  }
+  .tab-wheel__rim {
+    position:absolute; inset:0; border-radius:inherit; background:var(--accent);
+    box-shadow:inset 0 0 0 1px #ffffff44, 0 4px 9px #0003;
+    transform:rotate(var(--wheel-angle, 0deg)); will-change:transform;
+  }
+  .tab-wheel__rim::after {
+    content:""; position:absolute; width:11px; height:2px; border-radius:2px;
+    left:50%; top:5px; translate:-50% 0; background:currentColor; opacity:.65;
+  }
+  .tab-wheel__glyph { z-index:1; display:grid; place-items:center; }
+  .tab-wheel__glyph svg { width:23px; height:23px; }
+  body[data-page="txn"] .txn-fab-actions { margin-bottom:12px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .tab-wheel,.tab-wheel__rim { will-change:auto!important; }
+}

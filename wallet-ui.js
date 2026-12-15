@@ -1,8 +1,8 @@
-import { cardBankName, cardDisplayName, cardMode, feeRate } from './bank-catalog.js?v=c1a4f9cdfb94';
+import { cardBankName, cardDisplayName, cardMode, feeRate } from './bank-catalog.js?v=4c8435c52cea';
 // Presentation only. Values and due dates come from the shared ledger.
-import {fmt,getML,tcGetDebt} from './calc.js?v=c1a4f9cdfb94';
-import {dueDate,escapeHTML,isDebtActive,isPaymentMonth,localDate,paymentAmount} from './finance.js?v=c1a4f9cdfb94';
-import {showToast} from './ui-utils.js?v=c1a4f9cdfb94';
+import {fmt,getML,tcGetDebt} from './calc.js?v=4c8435c52cea';
+import {dueDate,escapeHTML,isDebtActive,isPaymentMonth,localDate,paymentAmount} from './finance.js?v=4c8435c52cea';
+import {showToast} from './ui-utils.js?v=4c8435c52cea';
 const brands={
  TPB:{name:'TPBank',word:'TP',color:'#5c2c9c',bg:'#f2ebff',shade:'#4a229f',light:'#a063dc',art:'<path d="M-1 37Q16 26 45 28V45H0Z" fill="#ff9b26"/><path d="M27 0h16v16z" fill="#8e5afb"/>'},
  VPB:{name:'VPBank',word:'VP',color:'#007950',bg:'#e7fff1',shade:'#00513e',light:'#24916d',art:'<path d="M0 29L16 36L42 29V42H0" fill="#1ebd77"/><circle cx="35" cy="8" r="3.3" fill="#f0574a"/>'},

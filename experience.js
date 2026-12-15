@@ -1,4 +1,4 @@
-import { confirmAction } from './ui-utils.js?v=3fd6f62efc9e';
+import { confirmAction } from './ui-utils.js?v=ab26a6add7ff';
 
 /* Motion and accessible interactions; no financial state lives here. */
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.motion==='off';
@@ -78,6 +78,7 @@ const previous=new Map();
 document.addEventListener('wallet:render',()=>{
   accessibleControls();
   document.querySelectorAll('.wc-amount,.available-card strong,.tk3-val,.dsr-val').forEach(el=>{
+    if(el.hasAttribute('data-metric-motion'))return;
     const value=el.textContent;if(previous.get(el.id)!==value&&!reduced()){
       el.classList.remove('number-refresh');void el.offsetWidth;el.classList.add('number-refresh');
     }

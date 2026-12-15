@@ -15,9 +15,9 @@ if(wheel&&rail){
     // The bezier shoulders are horizontal at the rail and tangent to the arc.
     const dx=.90*r,dy=Math.sqrt(r*r-dx*dx),joinY=centerY+dy;
     const L=left-dx,R=left+dx;
-    const spanL=Math.min(r+13,left-1.5),spanR=Math.min(r+13,width-left-1.5);
+    const spanL=Math.min(r+17,left-1.5),spanR=Math.min(r+17,width-left-1.5);
     const a=left-spanL,b=left+spanR;
-    const legL=Math.min(7,(L-a)*.6),legR=Math.min(7,(b-R)*.6);
+    const legL=Math.min(9,(L-a)*.6),legR=Math.min(9,(b-R)*.6);
     const roundL=Math.min(14,a*.75),roundR=Math.min(14,(width-b)*.75);
     const d='M '+point(.5,roundL+top)+' Q '+point(.5,top)+' '+point(roundL+.5,top)
       +' H '+a.toFixed(2)+' C '+point(a+(L-a)*.48,top)+' '+point(L-legL,joinY-legL*dx/dy)+' '+point(L,joinY)
@@ -53,7 +53,7 @@ if(wheel&&rail){
     radius=wheel.getBoundingClientRect().width/2;
     centerY=parseFloat(getComputedStyle(wheel).top)||9;
     const dest=box.left+box.width/2-base.left;
-    const roll=animate&&target&&wasReady&&!reduced.matches&&Math.abs(dest-x)>.5;
+    const roll=animate&&target&&wasReady&&!reduced.matches&&document.documentElement.dataset.motion!=='off'&&Math.abs(dest-x)>.5;
     target=button;stop();
     if(!roll){draw(dest,angle%360);show(button);return;}
     const startX=x,startAngle=angle%360,dist=dest-x;
@@ -73,6 +73,7 @@ if(wheel&&rail){
   document.addEventListener('wallet:render',()=>position(true));
   mobile.addEventListener('change',()=>position());
   reduced.addEventListener('change',()=>position());
+  new MutationObserver(()=>{if(document.documentElement.dataset.motion==='off')position();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
   new ResizeObserver(()=>position()).observe(nav);
   position();
 }

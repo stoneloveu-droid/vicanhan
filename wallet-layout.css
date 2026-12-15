@@ -453,3 +453,16 @@
 #wa-calendar .wa-empty{border:1px solid var(--border);border-radius:12px;background:var(--surface)}
 #wa-calendar .cards-wrap,#page-tool-schedule .cards-wrap{padding-inline:0}
 #page-tool-schedule .cards-wrap{margin-top:8px}
+
+/* Soft UI reference: steady numerals and a recessed progress track, not extra cards. */
+[data-metric-motion],#hero-balance,.wallet-month-metric strong,
+.transaction-summary strong,.prog-card .pci-val,.circ-pct {
+ font-variant-numeric:tabular-nums lining-nums;
+}
+#wa-debt,#wa-loan-debt { display:inline-block; }
+.preview-debt-progress .prog-circ-wrap {
+ background:var(--surface2);
+ border-radius:50%;
+ box-shadow:inset 0 0 0 1px var(--border),inset 0 2px 7px #00000013;
+}
+.preview-debt-progress .circ-bg {stroke:var(--border)}

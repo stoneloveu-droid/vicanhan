@@ -1,9 +1,10 @@
-import { badge, entryGlyph, glyph } from './entry-icons.js?v=3fd6f62efc9e';
-import { cardMode, cardDisplayName, feeRate } from './bank-catalog.js?v=3fd6f62efc9e';
-import { installmentRows } from './card-math.js?v=3fd6f62efc9e';
-import { bankMark, paintWalletCard, openDebt, debtDueDate, dueOrder, dueRows, renderWalletDeck, renderDebtCalendar } from './wallet-ui.js?v=3fd6f62efc9e';
-import { renderBalanceBook } from './notebook-ui.js?v=3fd6f62efc9e';
-import { filterTransactions, isDebtActive, isRecurringPlan, monthlyEntries, planRemaining, monthSummary, paymentAmount, escapeHTML, balanceEntries, recordedEntries, localDate } from './finance.js?v=3fd6f62efc9e';
+import { setMetric } from './metric-motion.js?v=ab26a6add7ff';
+import { badge, entryGlyph, glyph } from './entry-icons.js?v=ab26a6add7ff';
+import { cardMode, cardDisplayName, feeRate } from './bank-catalog.js?v=ab26a6add7ff';
+import { installmentRows } from './card-math.js?v=ab26a6add7ff';
+import { bankMark, paintWalletCard, openDebt, debtDueDate, dueOrder, dueRows, renderWalletDeck, renderDebtCalendar } from './wallet-ui.js?v=ab26a6add7ff';
+import { renderBalanceBook } from './notebook-ui.js?v=ab26a6add7ff';
+import { filterTransactions, isDebtActive, isRecurringPlan, monthlyEntries, planRemaining, monthSummary, paymentAmount, escapeHTML, balanceEntries, recordedEntries, localDate } from './finance.js?v=ab26a6add7ff';
 // ── render.js ─────────────────────────────────────────────────
 // Tất cả hàm render UI: home, paid, cards, txn, settings,
 // tools, report, charts
@@ -11,8 +12,8 @@ import { filterTransactions, isDebtActive, isRecurringPlan, monthlyEntries, plan
 // ─────────────────────────────────────────────────────────────
 
 import { fmt, fmtNoUnit, getML,
-         tcGetMonthly, tcGetDebt, tcCurrentPayment, tcTotalInterest } from "./calc.js?v=3fd6f62efc9e";
-import { setInputFmt, showToast, setTheme } from "./ui-utils.js?v=3fd6f62efc9e";
+         tcGetMonthly, tcGetDebt, tcCurrentPayment, tcTotalInterest } from "./calc.js?v=ab26a6add7ff";
+import { setInputFmt, showToast, setTheme } from "./ui-utils.js?v=ab26a6add7ff";
 
 // ── SECTION / CARD HELPERS ────────────────────────────────────
 function addSec(list,txt){
@@ -69,16 +70,16 @@ export function renderHome(state){
   if(track){track.hidden=walletHidden;track.setAttribute('aria-valuenow',String(progress));}
   const fill=document.getElementById('budget-progress-fill');if(fill)fill.style.width=progress+'%';
 
-  set('kpi-wallet',walletHidden?'••••••':fmt(summary.monthlyBudget));
+  setMetric('kpi-wallet',walletHidden?'••••••':fmt(summary.monthlyBudget));
   set('available-amount',walletHidden?'••••••':fmt(summary.reserved));
   set('available-detail',walletHidden?'Sinh hoạt và trả nợ':'Sinh hoạt '+fmt(summary.remainingExpense)+' · Nợ '+fmt(summary.unpaidDebt));
   set('hero-planned',walletHidden?'••••••':fmt(summary.plannedExpense));
   set('hero-paid-planned',walletHidden?'••••••':fmt(summary.paidPlanned));
   const past=currentMonth<actualMonth;
   set('hero-balance-label',past?'Số dư cuối tháng':'Số dư hiện tại');
-  set('hero-balance',walletHidden?'••••••':fmt(summary.balanceTotal));
+  setMetric('hero-balance',walletHidden?'••••••':fmt(summary.balanceTotal));
   set('wallet-balance-status',past?'Theo ghi chép đến hết '+getML(currentMonth):'Theo ghi chép đến hôm nay');
-  set('wallet-net-booked',walletHidden?'••••••':fmt(summary.net));
+  setMetric('wallet-net-booked',walletHidden?'••••••':fmt(summary.net));
   renderWalletDeck(state);
   const hasOutside=(state.managedDebts||state.debts).some(d=>d.installment?.outsidePrincipal>0&&
     d.installment.createdDate.slice(0,7)<=currentMonth&&isDebtActive(d,currentMonth));
@@ -122,7 +123,7 @@ export function renderHome(state){
       remainingList.append(empty);
     }
   }
-  set('hero-reserved',walletHidden?'••••••':fmt(summary.reserved));
+  setMetric('hero-reserved',walletHidden?'••••••':fmt(summary.reserved));
   const status=overdueCount?'Chưa gồm trả góp quá hạn từ tháng trước.':hasOutside?'Chưa gồm phần dư nợ ngoài trả góp chưa có lịch.':'';
   set('wallet-status',status);
   document.getElementById('wallet-status').hidden=!status;
@@ -151,15 +152,15 @@ export function renderPaid(state){
   const paidAmt=summary.paidDebt;
   const pct=totalPay?Math.round(paidAmt/totalPay*100):0;
 
-  if(el('prog-pct')) el('prog-pct').textContent=pct+'%';
+  setMetric('prog-pct',pct+'%');
  if(el('circ-fill')) el('circ-fill').style.strokeDashoffset=201*(1-pct/100);
- if(el('prog-paid-amt')) el('prog-paid-amt').textContent=fmt(paidAmt);
- if(el('prog-total-amt')) el('prog-total-amt').textContent=fmt(totalPay);
- if(el('kpi-debt-total')) el('kpi-debt-total').textContent=fmt(summary.debtLeft);
+ setMetric('prog-paid-amt',fmt(paidAmt));
+ setMetric('prog-total-amt',fmt(totalPay));
+ setMetric('kpi-debt-total',fmt(summary.debtLeft));
  if(el('debt-month-label')) el('debt-month-label').textContent=getML(currentMonth);
  if(el('ps-total-debt')) el('ps-total-debt').textContent=fmt(totalPay);
   if(el('ps-paid'))       el('ps-paid').textContent=fmt(paidAmt);
-  if(el('ps-unpaid-amt')) el('ps-unpaid-amt').textContent=fmt(totalPay-paidAmt);
+  setMetric('ps-unpaid-amt',fmt(totalPay-paidAmt));
   if(el('debt-prog-fill')) el('debt-prog-fill').style.width=pct+'%';
   if(el('debt-prog-pct'))  el('debt-prog-pct').textContent=pct+'%';
 
@@ -261,10 +262,10 @@ export function renderTxnPage(state){
   if(status){status.hidden=!filtering;status.textContent=`Tìm thấy ${filteredTxns.length} / ${monthTxns.length} giao dịch trong tháng`;}
   const {txnIn,txnOut,net:txnRemain,accounts}=summary;
   const accountName=id=>'Số dư chung';
-  if(el('txn-kpi-in'))  el('txn-kpi-in').textContent=fmt(txnIn);
-  if(el('txn-kpi-out')) el('txn-kpi-out').textContent=fmt(txnOut);
+  setMetric('txn-kpi-in',fmt(txnIn));
+  setMetric('txn-kpi-out',fmt(txnOut));
   if(el('txn-kpi-remain')){
-    el('txn-kpi-remain').textContent=txnRemain>=0?fmt(txnRemain):'-'+fmt(Math.abs(txnRemain));
+    setMetric('txn-kpi-remain',fmt(txnRemain));
     el('txn-kpi-remain').style.color=txnRemain>=0?'var(--teal)':'var(--red)';
   }
   const list=el('txn-list');
@@ -483,7 +484,7 @@ let reportDataKey='',reportChartKey='',reportGroupMonth=null,chartLoading=false;
 function requireReportChart(){
  if(typeof Chart!=='undefined'||chartLoading)return;
  chartLoading=true;
- const script=document.createElement('script');script.src='./chart.umd.js?v=3fd6f62efc9e';
+ const script=document.createElement('script');script.src='./chart.umd.js?v=ab26a6add7ff';
  script.onload=()=>document.dispatchEvent(new Event('wallet:report-chart-ready'));
  script.onerror=()=>{chartLoading=false;script.remove();};
  document.head.append(script);
@@ -495,9 +496,9 @@ export function renderReport(state,visible=true){
   set('available-amount',fmt(s.reserved));
   const remainder=document.getElementById('available-detail');
   if(remainder)remainder.textContent=state.walletHidden?'Sinh hoạt và trả nợ':'Sinh hoạt '+fmt(s.remainingExpense)+' · Nợ '+fmt(s.unpaidDebt);
-  set('rpt-income',fmt(s.totalIn));set('rpt-expense',fmt(s.totalOut));
-  set('rpt-expense-fixed',fmt(s.expectedExpense));set('rpt-expense-extra',fmt(s.expectedIncome));
-  set('rpt-debt-pay',fmt(s.paidDebt));set('rpt-saving',fmt(s.net));
+  setMetric('rpt-income',state.walletHidden?'••••••':fmt(s.totalIn));setMetric('rpt-expense',state.walletHidden?'••••••':fmt(s.totalOut));
+  setMetric('rpt-expense-fixed',state.walletHidden?'••••••':fmt(s.expectedExpense));setMetric('rpt-expense-extra',state.walletHidden?'••••••':fmt(s.expectedIncome));
+  setMetric('rpt-debt-pay',state.walletHidden?'••••••':fmt(s.paidDebt));setMetric('rpt-saving',state.walletHidden?'••••••':fmt(s.net));
   const remain=document.getElementById('rpt-saving');if(remain)remain.style.color=s.net>=0?'var(--purple)':'var(--red)';
   for(const card of document.querySelectorAll('#monthly-report .report-card'))card.hidden=state.walletHidden;
   const notice=document.getElementById('report-privacy');if(notice)notice.hidden=!state.walletHidden;

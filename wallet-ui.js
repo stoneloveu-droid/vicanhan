@@ -1,8 +1,9 @@
-import { cardBankName, cardDisplayName, cardMode, feeRate } from './bank-catalog.js?v=3fd6f62efc9e';
+import { setMetric } from './metric-motion.js?v=ab26a6add7ff';
+import { cardBankName, cardDisplayName, cardMode, feeRate } from './bank-catalog.js?v=ab26a6add7ff';
 // Presentation only. Values and due dates come from the shared ledger.
-import {fmt,getML,tcGetDebt} from './calc.js?v=3fd6f62efc9e';
-import {dueDate,escapeHTML,isDebtActive,isPaymentMonth,localDate,paymentAmount} from './finance.js?v=3fd6f62efc9e';
-import {showToast} from './ui-utils.js?v=3fd6f62efc9e';
+import {fmt,getML,tcGetDebt} from './calc.js?v=ab26a6add7ff';
+import {dueDate,escapeHTML,isDebtActive,isPaymentMonth,localDate,paymentAmount} from './finance.js?v=ab26a6add7ff';
+import {showToast} from './ui-utils.js?v=ab26a6add7ff';
 const brands={
  TPB:{name:'TPBank',word:'TP',color:'#5c2c9c',bg:'#f2ebff',shade:'#4a229f',light:'#a063dc',art:'<path d="M-1 37Q16 26 45 28V45H0Z" fill="#ff9b26"/><path d="M27 0h16v16z" fill="#8e5afb"/>'},
  VPB:{name:'VPBank',word:'VP',color:'#007950',bg:'#e7fff1',shade:'#00513e',light:'#24916d',art:'<path d="M0 29L16 36L42 29V42H0" fill="#1ebd77"/><circle cx="35" cy="8" r="3.3" fill="#f0574a"/>'},
@@ -135,13 +136,13 @@ function renderWalletDeck(state){
  const known=cards.map(amount).filter(n=>n!==null);
  byId('wa-card-total-label').textContent=available?'Còn ước tính':'Tổng dư nợ';
  byId('wa-card-total').hidden=available&&known.length!==cards.length;
- byId('wa-debt').textContent=display(known.reduce((n,d)=>n+d,0));
+ setMetric('wa-debt',display(known.reduce((n,d)=>n+d,0)));
  if(control)for(const b of control.querySelectorAll('button'))b.onclick=()=>{
    for(const x of control.querySelectorAll('button'))x.setAttribute('aria-pressed',String(x===b));
    renderWalletDeck(state);
  };
  makeStack(byId('wa-loans'),loans,tcGetDebt,d=>d.totalTerm?`Dư nợ · Kỳ ${d.curTerm||0}/${d.totalTerm}`:'Dư nợ khoản vay');
- byId('wa-loan-debt').textContent=display(loans.reduce((n,d)=>n+tcGetDebt(d),0));
+ setMetric('wa-loan-debt',display(loans.reduce((n,d)=>n+tcGetDebt(d),0)));
 }
 function renderDebtCalendar(state, appendDebtRow){
  const root=byId('wa-calendar');if(!root)return;

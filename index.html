@@ -15,34 +15,34 @@
 <link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js">
 <link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js">
 <link rel="modulepreload" crossorigin href="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js">
-<script type="module" async src="./firebase.js?v=85755ee894e4"></script>
-<link rel="modulepreload" href="./app.js?v=85755ee894e4">
+<script type="module" async src="./firebase.js?v=55b00c8ab85e"></script>
+<link rel="modulepreload" href="./app.js?v=55b00c8ab85e">
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-<link rel="stylesheet" href="style.css?v=85755ee894e4">
-<link rel="stylesheet" href="aurora.css?v=85755ee894e4">
-<link rel="stylesheet" href="wallet-ui.0028ca67be34.css?v=85755ee894e4">
-<link rel="stylesheet" href="card-plan.css?v=85755ee894e4">
-<link rel="stylesheet" href="./wallet-layout.css?v=85755ee894e4">
-<link rel="stylesheet" href="./tab-wheel.css?v=85755ee894e4">
-<script type="module" src="./tab-wheel.js?v=85755ee894e4"></script>
+<link rel="stylesheet" href="style.css?v=55b00c8ab85e">
+<link rel="stylesheet" href="aurora.css?v=55b00c8ab85e">
+<link rel="stylesheet" href="wallet-ui.0028ca67be34.css?v=55b00c8ab85e">
+<link rel="stylesheet" href="card-plan.css?v=55b00c8ab85e">
+<link rel="stylesheet" href="./wallet-layout.css?v=55b00c8ab85e">
+<link rel="stylesheet" href="./tab-wheel.css?v=55b00c8ab85e">
+<script type="module" src="./tab-wheel.js?v=55b00c8ab85e"></script>
 <!-- Only required first-screen modules. Do not preload the 3D scene or charts. -->
-<link rel="modulepreload" href="./render.js?v=85755ee894e4">
-<link rel="modulepreload" href="./wallet-ui.js?v=85755ee894e4">
-<link rel="modulepreload" href="./finance.js?v=85755ee894e4">
-<link rel="modulepreload" href="./calc.js?v=85755ee894e4">
-<link rel="modulepreload" href="./ui-utils.js?v=85755ee894e4">
-<link rel="modulepreload" href="./entry-icons.js?v=85755ee894e4">
-<link rel="modulepreload" href="./bank-catalog.js?v=85755ee894e4">
-<link rel="modulepreload" href="./card-math.js?v=85755ee894e4">
-<link rel="modulepreload" href="./card-plan.js?v=85755ee894e4">
-<link rel="modulepreload" href="./backup.js?v=85755ee894e4">
-<link rel="modulepreload" href="./data-schema.js?v=85755ee894e4">
-<link rel="modulepreload" href="./schedule.js?v=85755ee894e4">
-<link rel="modulepreload" href="./experience.js?v=85755ee894e4">
-<link rel="modulepreload" href="./notebook-ui.js?v=85755ee894e4">
+<link rel="modulepreload" href="./render.js?v=55b00c8ab85e">
+<link rel="modulepreload" href="./wallet-ui.js?v=55b00c8ab85e">
+<link rel="modulepreload" href="./finance.js?v=55b00c8ab85e">
+<link rel="modulepreload" href="./calc.js?v=55b00c8ab85e">
+<link rel="modulepreload" href="./ui-utils.js?v=55b00c8ab85e">
+<link rel="modulepreload" href="./entry-icons.js?v=55b00c8ab85e">
+<link rel="modulepreload" href="./bank-catalog.js?v=55b00c8ab85e">
+<link rel="modulepreload" href="./card-math.js?v=55b00c8ab85e">
+<link rel="modulepreload" href="./card-plan.js?v=55b00c8ab85e">
+<link rel="modulepreload" href="./backup.js?v=55b00c8ab85e">
+<link rel="modulepreload" href="./data-schema.js?v=55b00c8ab85e">
+<link rel="modulepreload" href="./schedule.js?v=55b00c8ab85e">
+<link rel="modulepreload" href="./experience.js?v=55b00c8ab85e">
+<link rel="modulepreload" href="./notebook-ui.js?v=55b00c8ab85e">
 </head>
 <body>
 <div class="loading-overlay" id="loading-overlay">
@@ -264,9 +264,17 @@
 <!-- TAB 4: TIỆN ÍCH -->
 <div class="page" id="page-report">
   <div class="page-header">
-    <h1 class="ph-title">Công cụ</h1>
+    <h1 class="ph-title">Quản lý tài sản</h1>
   </div>
   <div class="scroll">
+    <section class="asset-board" aria-label="Tài sản đang theo dõi">
+      <div class="asset-hero"><div class="asset-section"><span class="asset-kicker">Tổng tài sản đang theo dõi</span><button type="button" id="asset-eye" onclick="toggleAssetVis()">Ẩn số tiền</button></div><strong id="asset-total" class="asset-number"></strong><div class="asset-key"><span>Tiền trong ví</span><span>Tài sản khác</span></div><div class="asset-bar" aria-hidden="true"><i id="asset-share"></i></div><p>Giá trị ước tính, chưa trừ nợ.</p></div>
+      <button type="button" class="asset-source" onclick="openBalanceBook()"><span><b>Tiền trong ví</b><small>Số dư đến hôm nay từ các tài khoản</small></span><strong id="asset-cash"></strong><span aria-hidden="true">›</span></button>
+      <div class="asset-section"><h2>Tài sản khác</h2><button type="button" id="asset-add" onclick="openAsset()">＋ Thêm tài sản</button></div>
+      <div id="asset-list"></div>
+      <p class="asset-note">Chỉ ghi giá trị chưa nằm trong số dư ví. Ghi chú tiết kiệm và sổ cho vay không tự cộng vào tổng.</p>
+    </section>
+    <div class="asset-utils"><h2>Tiện ích</h2></div>
     <div class="sett-list">
       <button type="button" class="sett-row" onclick="switchPage('tool-loanbook')"><span class="tool-ico sr-ico" style="background:rgba(255,179,71,.15);border-radius:12px;font-size:18px;width:36px;height:36px;display:flex;align-items:center;justify-content:center"><svg class="ui-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18H5z M8 7h8 M8 11h8 M8 15h5"/></svg></span><span style="flex:1"><span class="sr-lbl">Khoản cho vay</span><span style="font-size:11px;color:var(--sub);font-weight:600">Theo dõi người vay và tình trạng thu hồi</span></span><svg class="sr-chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
       <button type="button" class="sett-row" onclick="switchPage('tool-interest')"><span class="tool-ico sr-ico" style="background:rgba(87,200,255,.15);border-radius:12px;font-size:18px;width:36px;height:36px;display:flex;align-items:center;justify-content:center"><svg class="ui-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18H5z M8 7h8 M8 11h1 M12 11h1 M16 11h1 M8 15h1 M12 15h1 M16 15h1"/></svg></span><span style="flex:1"><span class="sr-lbl">Tính lãi vay</span><span style="font-size:11px;color:var(--sub);font-weight:600">Ước tính lịch trả gốc và lãi</span></span><svg class="sr-chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
@@ -284,7 +292,7 @@
 
 <!-- TOOL PAGES -->
 <div class="page" id="page-tool-loanbook">
-  <div class="page-header"><button class="icon-btn" onclick="switchPage('report')" aria-label="Về Công cụ"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button><div class="ph-title" style="margin-left:8px"><svg class="ui-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18H5z M8 7h8 M8 11h8 M8 15h5"/></svg> Khoản cho vay</div></div>
+  <div class="page-header"><button class="icon-btn" onclick="switchPage('report')" aria-label="Về Quản lý tài sản"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button><div class="ph-title" style="margin-left:8px"><svg class="ui-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18H5z M8 7h8 M8 11h8 M8 15h5"/></svg> Khoản cho vay</div></div>
   <div class="scroll"><div style="padding:0 16px">
     <p class="notebook-hint">Theo dõi các khoản bạn cho vay. Khi giải ngân hoặc nhận lại tiền, ghi khoản chi hoặc thu tương ứng trong Thu chi.</p><div id="loanbook-list"></div>
     <button type="button" class="add-row standalone-add" onclick="openLoanBookModal()" style="margin-left:0;margin-right:0"><span data-ui-icon="plus" aria-hidden="true"></span>Thêm khoản cho vay</button>
@@ -292,7 +300,7 @@
 </div>
 
 <div class="page" id="page-tool-interest">
-  <div class="page-header"><button class="icon-btn" onclick="switchPage('report')" aria-label="Về Công cụ"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button><div class="ph-title" style="margin-left:8px"><svg class="ui-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18H5z M8 7h8 M8 11h1 M12 11h1 M16 11h1 M8 15h1 M12 15h1 M16 15h1"/></svg> Tính lãi vay</div></div>
+  <div class="page-header"><button class="icon-btn" onclick="switchPage('report')" aria-label="Về Quản lý tài sản"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button><div class="ph-title" style="margin-left:8px"><svg class="ui-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18H5z M8 7h8 M8 11h1 M12 11h1 M16 11h1 M8 15h1 M12 15h1 M16 15h1"/></svg> Tính lãi vay</div></div>
   <div class="scroll"><div style="padding:0 16px">
     <div class="fg" style="margin-top:16px"><label>Phương pháp</label><select id="ti-method" class="fg-sel"><option value="reducing_balance">Dư nợ giảm dần (trả đều)</option><option value="fixed_principal">Gốc cố định (lãi giảm dần)</option></select></div>
     <div class="fg"><label>Số tiền vay (đ)</label><input id="ti-principal" type="text" inputmode="numeric" oninput="fmtInput(this,event)" placeholder="Ví dụ: 50.000.000"></div>
@@ -304,7 +312,7 @@
 </div>
 
 <div class="page" id="page-tool-saving-calc">
-  <div class="page-header"><button class="icon-btn" onclick="switchPage('report')" aria-label="Về Công cụ"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button><div class="ph-title" style="margin-left:8px"><svg class="ui-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v17h17 M7 15l5-5 4 3 5-7"/></svg> Lãi kép tiết kiệm</div></div>
+  <div class="page-header"><button class="icon-btn" onclick="switchPage('report')" aria-label="Về Quản lý tài sản"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button><div class="ph-title" style="margin-left:8px"><svg class="ui-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v17h17 M7 15l5-5 4 3 5-7"/></svg> Lãi kép tiết kiệm</div></div>
   <div class="scroll"><div style="padding:0 16px">
     <div class="fg" style="margin-top:16px"><label>Mục tiêu (đ)</label><input id="sc-goal" type="text" inputmode="numeric" oninput="fmtInput(this,event)" placeholder="Ví dụ: 100.000.000"></div>
     <div class="fg"><label>Lãi suất (%/năm)</label><input id="sc-rate" type="number" inputmode="decimal" placeholder="Ví dụ: 6"></div>
@@ -315,12 +323,12 @@
 </div>
 
 <div class="page" id="page-tool-schedule">
-  <div class="page-header"><button class="icon-btn" onclick="switchPage('report')" aria-label="Về Công cụ"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button><div class="ph-title" style="margin-left:8px"><svg class="ui-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v16H4z M8 3v4 M16 3v4 M4 10h16"/></svg> Lịch đến hạn</div></div>
+  <div class="page-header"><button class="icon-btn" onclick="switchPage('report')" aria-label="Về Quản lý tài sản"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button><div class="ph-title" style="margin-left:8px"><svg class="ui-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v16H4z M8 3v4 M16 3v4 M4 10h16"/></svg> Lịch đến hạn</div></div>
   <div class="scroll"><div style="padding:0 16px" id="schedule-list"></div><div style="height:8px"></div></div>
 </div>
 
 <div class="page" id="page-tool-analyze">
-  <div class="page-header"><button class="icon-btn" onclick="switchPage('report')" aria-label="Về Công cụ"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button><div class="ph-title" style="margin-left:8px"><svg class="ui-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6 M9 21h6 M8 14a7 7 0 1 1 8 0l-1 2H9z"/></svg> Cân đối thu chi</div></div>
+  <div class="page-header"><button class="icon-btn" onclick="switchPage('report')" aria-label="Về Quản lý tài sản"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button><div class="ph-title" style="margin-left:8px"><svg class="ui-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6 M9 21h6 M8 14a7 7 0 1 1 8 0l-1 2H9z"/></svg> Cân đối thu chi</div></div>
   <div class="scroll"><div style="padding:0 16px" id="analyze-content"></div><div style="height:8px"></div></div>
 </div>
 
@@ -395,7 +403,7 @@
   <button type="button" class="ni active" id="nav-home" onclick="switchPage('home')"><span class="ni-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H5a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg></span><span class="ni-lbl">Tổng quan</span></button>
   <button type="button" class="ni" id="nav-paid" onclick="switchPage('paid')"><span class="ni-ico" style="position:relative"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg><span class="nav-debt-badge" id="nav-debt-badge" style="display:none;position:absolute;top:-4px;right:-6px;background:var(--red);color:#fff;font-size:9px;font-weight:900;min-width:16px;height:16px;border-radius:8px;display:none;align-items:center;justify-content:center;padding:0 4px"></span></span><span class="ni-lbl">Nợ</span></button>
   <button type="button" class="ni" id="nav-txn" onclick="switchPage('txn')"><span class="ni-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span><span class="ni-lbl">Thu chi</span></button>
-  <button type="button" class="ni" id="nav-report" onclick="switchPage('report')"><span class="ni-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.3-3.3a5.5 5.5 0 01-7.25 7.25L7.1 19.3a2.1 2.1 0 01-3-3l6.65-6.65A5.5 5.5 0 0118 2.4l-3.3 3.9z"/></svg></span><span class="ni-lbl">Công cụ</span></button>
+  <button type="button" class="ni" id="nav-report" onclick="switchPage('report')"><span class="ni-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18 M5 16v-5h3v5z M11 16V7h3v9z M17 16V3h3v13z"/></svg></span><span class="ni-lbl">Tài sản</span></button>
   <button type="button" class="ni" id="nav-settings" onclick="switchPage('settings')"><span class="ni-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.34 1.88l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.88-.34 1.7 1.7 0 00-1 1.55V21a2 2 0 01-4 0v-.09a1.7 1.7 0 00-1-1.55 1.7 1.7 0 00-1.88.34l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.7 1.7 0 004.6 15a1.7 1.7 0 00-1.55-1H3a2 2 0 010-4h.09a1.7 1.7 0 001.55-1 1.7 1.7 0 00-.34-1.88l-.06-.06a2 2 0 012.83-2.83l.06.06A1.7 1.7 0 009 4.6a1.7 1.7 0 001-1.55V3a2 2 0 014 0v.09a1.7 1.7 0 001 1.55 1.7 1.7 0 001.88-.34l.06-.06a2 2 0 012.83 2.83l-.06.06A1.7 1.7 0 0019.4 9a1.7 1.7 0 001.55 1H21a2 2 0 010 4h-.09a1.7 1.7 0 00-1.51 1z"/></svg></span><span class="ni-lbl">Cài đặt</span></button>
 </nav>
 
@@ -448,6 +456,12 @@
   <div class="txn-sheet-body" aria-label="Nội dung giao dịch" tabindex="0"><div class="type-toggle"><div class="tt-btn" id="tt-in" onclick="setTxnType('in')"><svg class="ui-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v17h17 M7 15l5-5 4 3 5-7"/></svg> Thu nhập</div><div class="tt-btn active-out" id="tt-out" onclick="setTxnType('out')"><svg class="ui-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v17h17 M7 6l5 5 4-3 5 7"/></svg> Chi tiêu</div></div><div class="fg" id="txn-plan-field"><label for="txn-plan">Khoản đã dự tính (nếu có)</label><select id="txn-plan" class="fg-sel" onchange="chooseTxnPlan()"></select></div><div class="suggest-wrap" id="txn-chips"></div><div class="fg"><label for="txn-date">Ngày giao dịch</label><input id="txn-date" type="date" class="fg-sel" style="color-scheme:inherit"></div><div class="fg"><label for="txn-name">Nội dung</label><input id="txn-name" type="text" placeholder="Ví dụ: Thưởng dự án"></div><div class="fg"><label for="txn-amount">Số tiền (đ)</label><input id="txn-amount" type="text" inputmode="numeric" oninput="fmtInput(this,event)" placeholder="Ví dụ: 500.000"></div></div>
   <div class="mbtns txn-sheet-foot"><button class="mbtn mbtn-cancel" onclick="closeModal('modal-txn')">Huỷ</button><button class="mbtn mbtn-del" id="txn-del" onclick="deleteTxn()">Xoá</button><button class="mbtn mbtn-save" id="txn-save" onclick="saveTxn()">Lưu</button></div></div></div>
 
+<div class="modal-bg" id="modal-asset" onclick="closeMBg('modal-asset',event)"><div class="msheet" role="dialog" aria-modal="true" aria-labelledby="asset-title"><div class="mhandle"></div><div class="mtitle" id="asset-title">Thêm tài sản</div>
+<div class="fg"><label for="asset-name">Tên tài sản</label><input id="asset-name" type="text" maxlength="80" placeholder="Ví dụ: Xe gia đình"></div>
+<div class="fg"><label for="asset-kind">Loại tài sản</label><select id="asset-kind" class="fg-sel"><option value="property">Bất động sản</option><option value="vehicle">Phương tiện</option><option value="gold">Vàng</option><option value="investment">Đầu tư</option><option value="other" selected>Khác</option></select></div>
+<div class="fg"><label for="asset-value">Giá trị ước tính (đ)</label><input id="asset-value" type="text" inputmode="numeric" oninput="fmtInput(this,event)" placeholder="0"></div>
+<div class="fg"><label for="asset-date">Ngày định giá</label><input id="asset-date" type="date"></div>
+<p class="notebook-hint">Cập nhật giá trị không tạo giao dịch thu chi.</p><div class="mbtns"><button class="mbtn mbtn-cancel" onclick="closeModal('modal-asset')">Đóng</button><button class="mbtn mbtn-del" id="asset-delete" onclick="deleteAsset()">Xóa</button><button class="mbtn mbtn-save" onclick="saveAsset()">Lưu</button></div></div></div>
 <div class="modal-bg" id="modal-saving" onclick="closeMBg('modal-saving',event)"><div class="msheet"><div class="mhandle"></div><div class="mtitle">Ghi chú tiết kiệm</div><p class="notebook-hint">Dành cho mục tiêu hoặc số tiền bạn đã để riêng. Theo dõi số tiền hiện có tại mục Tiền trong ví.</p><div class="fg"><label for="sv-date">Ngày ghi chú</label><input id="sv-date" type="date"></div><div class="fg"><label>Ghi chú</label><input id="sv-name" type="text" placeholder="Ví dụ: Tiết kiệm tháng 6"></div><div class="fg"><label>Số tiền (đ)</label><input id="sv-amount" type="text" inputmode="numeric" oninput="fmtInput(this,event)" placeholder="Ví dụ: 1.000.000"></div><div class="mbtns"><button class="mbtn mbtn-cancel" onclick="closeModal('modal-saving')">Huỷ</button><button class="mbtn mbtn-save" onclick="saveSaving()">Lưu</button></div></div></div>
 
 <div class="modal-bg" id="modal-share-qr" onclick="closeMBg('modal-share-qr',event)"><div class="msheet"><div class="mhandle"></div>
@@ -634,7 +648,7 @@
 <div class="modal-bg" id="modal-wallet" onclick="closeMBg('modal-wallet',event)"><div class="msheet"><div class="mhandle"></div><div class="mtitle">Lịch sử số dư</div><p class="notebook-hint">Mỗi lần kiểm tra và cập nhật số dư được lưu tại đây. Chọn một dòng để sửa thông tin.</p><div id="balance-history"></div><div class="mbtns"><button class="mbtn mbtn-cancel" onclick="closeModal('modal-wallet')">Đóng</button><button class="mbtn mbtn-save" onclick="openBalanceNote()">+ Cập nhật số dư</button></div></div></div>
 <div class="modal-bg" id="modal-balance-note" onclick="closeMBg('modal-balance-note',event)"><div class="msheet"><div class="mhandle"></div><div class="mtitle">Cập nhật số dư</div><div class="fg"><label for="bn-amount">Số dư (đ)</label><input id="bn-amount" inputmode="numeric" oninput="fmtInput(this,event)" placeholder="0"></div><p class="notebook-hint">Nhập tổng số tiền bạn đang có. Các khoản thu và chi tiếp theo sẽ được cộng hoặc trừ từ số dư này.</p><div class="fg"><label for="bn-date">Ngày cập nhật</label><input id="bn-date" type="date"></div><div class="fg"><label for="bn-note">Ghi chú thêm</label><input id="bn-note" placeholder="Không bắt buộc" maxlength="300"></div><div class="mbtns"><button class="mbtn mbtn-cancel" onclick="closeModal('modal-balance-note')">Đóng</button><button class="mbtn mbtn-del" id="bn-del" onclick="deleteBalanceNote()">Xoá</button><button class="mbtn mbtn-save" onclick="saveBalanceNote()">Lưu</button></div></div></div>
 <div class="settings-footer" hidden id="sync-status-text" role="status"></div>
-<script type="module" src="app.js?v=85755ee894e4" onerror="walletBoot.problem('Chưa tải được Ví. Kiểm tra kết nối.')"></script>
-<script type="module" src="./wallet-layout.js?v=85755ee894e4"></script>
+<script type="module" src="app.js?v=55b00c8ab85e" onerror="walletBoot.problem('Chưa tải được Ví. Kiểm tra kết nối.')"></script>
+<script type="module" src="./wallet-layout.js?v=55b00c8ab85e"></script>
 </body>
 </html>

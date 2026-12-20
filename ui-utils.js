@@ -1,11 +1,11 @@
-import { escapeHTML } from './finance.js?v=85755ee894e4';
+import { escapeHTML } from './finance.js?v=55b00c8ab85e';
 // ── ui-utils.js ──────────────────────────────────────────────
 // DOM helpers, format inputs, toast, confirmAction, modals,
 // theme/accent, month picker, sync badge
 // Không import state — nhận dữ liệu qua tham số hoặc từ window.*
 // ─────────────────────────────────────────────────────────────
 
-import { fmt, fmtNoUnit } from "./calc.js?v=85755ee894e4";
+import { fmt, fmtNoUnit } from "./calc.js?v=55b00c8ab85e";
 
 // ── FORMAT INPUT ──────────────────────────────────────────────
 // Whole Vietnamese đồng. Never guess the meaning of a pasted suffix,

@@ -1,31 +1,32 @@
-import { cardBanks, isBankCode, automaticCardName, cardDisplayName, cardMode, validRollover, feeRate } from './bank-catalog.js?v=85755ee894e4';
-import { bankMark, buildWalletFace, identity } from './wallet-ui.js?v=85755ee894e4';
-import { changeCardPlan, assertPlanLedger, projectCardPlans } from './card-math.js?v=85755ee894e4';
-import { attachPlanEntry, clearPlanSheet } from './card-plan.js?v=85755ee894e4';
-import { MAX_FILE_BYTES, writeBackup, readBackup } from './backup.js?v=85755ee894e4';
-import { applySchedule, scheduleKey } from './schedule.js?v=85755ee894e4';
-import { normalizeData } from './data-schema.js?v=85755ee894e4';
+import { assetKinds, validAsset, renderAssets } from './assets.js?v=55b00c8ab85e';
+import { cardBanks, isBankCode, automaticCardName, cardDisplayName, cardMode, validRollover, feeRate } from './bank-catalog.js?v=55b00c8ab85e';
+import { bankMark, buildWalletFace, identity } from './wallet-ui.js?v=55b00c8ab85e';
+import { changeCardPlan, assertPlanLedger, projectCardPlans } from './card-math.js?v=55b00c8ab85e';
+import { attachPlanEntry, clearPlanSheet } from './card-plan.js?v=55b00c8ab85e';
+import { MAX_FILE_BYTES, writeBackup, readBackup } from './backup.js?v=55b00c8ab85e';
+import { applySchedule, scheduleKey } from './schedule.js?v=55b00c8ab85e';
+import { normalizeData } from './data-schema.js?v=55b00c8ab85e';
 // ── app.js ────────────────────────────────────────────────────
 // State trung tâm, Firebase sync, auth, business logic,
 // tất cả window.* event handlers
 // ─────────────────────────────────────────────────────────────
 
-import { equal, isPaymentMonth, isDebtActive, recurringForMonth, plansForMonth, isRecurringPlan, changePlan, monthlyEntries, balanceSummary, accountEntries, planRemaining, monthSummary, paymentAmount, mergeState, escapeHTML, localDate, balanceEntries, recordedEntries } from './finance.js?v=85755ee894e4';
-import './experience.js?v=85755ee894e4';
-import { renderBalanceBook } from './notebook-ui.js?v=85755ee894e4';
+import { equal, isPaymentMonth, isDebtActive, recurringForMonth, plansForMonth, isRecurringPlan, changePlan, monthlyEntries, balanceSummary, accountEntries, planRemaining, monthSummary, paymentAmount, mergeState, escapeHTML, localDate, balanceEntries, recordedEntries } from './finance.js?v=55b00c8ab85e';
+import './experience.js?v=55b00c8ab85e';
+import { renderBalanceBook } from './notebook-ui.js?v=55b00c8ab85e';
 import { auth, db, doc, onSnapshot, runTransaction, getDoc, linkWithPopup,
          GoogleAuthProvider, signInWithPopup, signInAnonymously,
-         onAuthStateChanged, signOut } from "./firebase.js?v=85755ee894e4";
+         onAuthStateChanged, signOut } from "./firebase.js?v=55b00c8ab85e";
 import { fmt, fmtNoUnit, getML,
          tcCurrentPayment, tcBalance, tcGetMonthly, tcGetDebt,
-         tcTotalInterest, tcPaymentAtTerm, tcScheduleTable } from "./calc.js?v=85755ee894e4";
+         tcTotalInterest, tcPaymentAtTerm, tcScheduleTable } from "./calc.js?v=55b00c8ab85e";
 import { fmtInput, getInputVal, setInputFmt,
          showToast, confirmAction, setSyncBadge,
          initTheme, setTheme, getCurrentTheme, initAccent,
-         setOnPickMonth } from "./ui-utils.js?v=85755ee894e4";
+         setOnPickMonth } from "./ui-utils.js?v=55b00c8ab85e";
 import { renderHome, renderPaid, renderCards, renderTxnPage,
          renderSavingList, renderSettings, renderTools, renderSchedule,
-         renderReport, renderLoanBookList, renderAnalyze } from "./render.js?v=85755ee894e4";
+         renderReport, renderLoanBookList, renderAnalyze } from "./render.js?v=55b00c8ab85e";
 
 // ── DEFAULTS ─────────────────────────────────────────────────
 const DEF_DEBTS = [];
@@ -37,6 +38,7 @@ const SUGGEST_OUT = ['Ăn uống','Di chuyển','Mua sắm','Y tế','Sửa ch�
 // ── STATE ─────────────────────────────────────────────────────
 let debts=[], income=[], expense=[], ticks={};
 let txns={}, savings=[], loanBook=[], walletBase=0, lastAutoMonth='';
+let assets=[], activeAsset=null;
 let balanceNotes=null, monthlyPlans={}, recurringPlans={};
 let currentMonth='', currentFilter='all', openDetail=null;
 let editDebtId=null, editFinId=null, finMode='income';
@@ -50,8 +52,8 @@ let isSavingToFirestore=false;
 let loaded=false, baseline=null, pendingSnapshot=null;
 let automation=null;
 const emptyData=()=>({debts:[],income:[],expense:[],ticks:{},txns:{},savings:[],loanBook:[],walletBase:0,lastAutoMonth:'',automation:null,balanceNotes:null,monthlyPlans:{},recurringPlans:{}});
-function persisted(){return {debts,income,expense,ticks,txns,savings,loanBook,walletBase,lastAutoMonth,automation,balanceNotes,monthlyPlans,recurringPlans};}
-function applyData(data){ ({debts,income,expense,ticks,txns,savings,loanBook,walletBase,lastAutoMonth,automation,balanceNotes,monthlyPlans,recurringPlans}=applySchedule(normalizeData({...emptyData(),...data}))); }
+function persisted(){return {...(assets.length?{assets}:{}),debts,income,expense,ticks,txns,savings,loanBook,walletBase,lastAutoMonth,automation,balanceNotes,monthlyPlans,recurringPlans};}
+function applyData(data){ ({assets=[],debts,income,expense,ticks,txns,savings,loanBook,walletBase,lastAutoMonth,automation,balanceNotes,monthlyPlans,recurringPlans}=applySchedule(normalizeData({...emptyData(),...data}))); }
 
 let onboardingStep=1;
 let currentPage = 'home'; // track trang đang hiển thị
@@ -306,7 +308,7 @@ function renderPage(name,s){
     case 'paid':return renderPaid(s);
     case 'txn':return renderTxnPage(s);
     case 'settings':case 'finance':case 'monthly':return renderSettings(s,name);
-    case 'report':return renderTools(s);
+    case 'report':renderTools(s);document.getElementById('asset-eye').textContent=walletHidden?'Hiện số tiền':'Ẩn số tiền';if(walletHidden){document.getElementById('saving-total').textContent='••••••';document.getElementById('saving-hist').replaceChildren();}renderAssets({assets,cash:balanceSummary(balanceNotes,walletBase,txns,localDate()).total,hidden:walletHidden,format:fmt,onEdit:openAsset});return;
     case 'tool-loanbook':return renderLoanBookList(s.loanBook||[]);
     case 'tool-schedule':return renderSchedulePage(s);
     case 'tool-analyze':return renderAnalyzePage(s);
@@ -775,6 +777,35 @@ function validNoteDate(value){
   return Number.isFinite(d.getTime())&&localDate(d)===value;
 }
 window.toggleWalletVis=function(){walletHidden=!walletHidden;const state=getState();renderHome(state);if(walletHidden)renderReport(state,false);document.getElementById('wallet-eye')?.setAttribute('aria-label',walletHidden?'Hiện số tiền':'Ẩn số tiền');};
+window.toggleAssetVis=function(){toggleWalletVis();renderPage('report',getState());};
+window.openAsset=function(id=null){
+  if(!canShowWallet())return;
+  const a=id?assets.find(x=>x.id===id):null;if(id&&!a)return;
+  activeAsset=a?.id||null;
+  const fid=activeAsset;captureEdit('asset',state=>(state.assets||[]).find(x=>x.id===fid)||null);
+  const el=id=>document.getElementById(id);
+  el('asset-title').textContent=a?'Sửa tài sản':'Thêm tài sản';
+  el('asset-name').value=a?.name||'';el('asset-kind').value=a?.kind||'other';
+  setInputFmt('asset-value',a?.amount||0);
+  el('asset-date').value=a?.date||localDate();el('asset-date').max=localDate();
+  el('asset-delete').style.display=a?'block':'none';
+  el('modal-asset').classList.add('open');
+};
+window.saveAsset=async function(){
+  const verify=guardEdit('asset',activeAsset||'new'),v=id=>document.getElementById(id).value;
+  const id=activeAsset||'asset-'+crypto.randomUUID();
+  const a={id,name:v('asset-name').trim(),kind:v('asset-kind'),amount:getInputVal('asset-value'),date:v('asset-date')};
+  if(!v('asset-value').trim()||!validAsset(a)||a.date>localDate()){showToast('Kiểm tra tên, giá trị và ngày định giá.');return;}
+  if(activeAsset){assets=assets.map(x=>x.id===id?a:x);}else{assets=[...assets,a];}
+  await saveToFirestore({verify});closeModal('modal-asset');renderAll();showToast('Đã lưu tài sản');
+};
+window.deleteAsset=function(){
+  const id=activeAsset;if(!id)return;
+  confirmAction('Xóa tài sản này khỏi danh sách? Số dư và giao dịch không thay đổi.',async()=>{
+    const verify=guardEdit('asset',id);assets=assets.filter(x=>x.id!==id);
+    await saveToFirestore({verify});closeModal('modal-asset');renderAll();showToast('Đã xóa tài sản');
+  });
+};
 window.openSavingModal=function(id){
   if(id)captureEdit('saving',s=>s.savings.find(item=>item.id===id));
   editSavingId=id||null;
@@ -1456,7 +1487,7 @@ window.previewRestore=async function(input){
   };
   const restore=readBackup(await file.text(),today);
   const describe=s=>fmt(balanceSummary(s.balanceNotes,s.walletBase,s.txns,today).total)+
-    ', '+Object.values(s.txns).flat().length+' giao dịch, '+s.debts.length+' khoản nợ';
+    ', '+Object.values(s.txns).flat().length+' giao dịch, '+s.debts.length+' khoản nợ, '+(s.assets?.length||0)+' tài sản khác';
   verify(persisted());
   if(equal(before,restore)){showToast('Bản sao trùng với ví hiện tại. Không cần khôi phục.');return;}
   const preview='Ví hiện tại: '+describe(before)+'. Sau khôi phục: '+describe(restore)+'. '+
@@ -1477,12 +1508,12 @@ window.previewRestore=async function(input){
 // Reset — thêm bước xác nhận thứ hai (UX fix)
 window.resetAll=function(){
   confirmAction(
-    'Xóa toàn bộ số dư, giao dịch, kế hoạch, khoản nợ và ghi chú? Bạn không thể khôi phục sau khi xóa.',
+    'Xóa toàn bộ tài sản, số dư, giao dịch, kế hoạch, khoản nợ và ghi chú? Bạn không thể khôi phục sau khi xóa.',
     ()=>confirmAction(
       'Xác nhận xóa toàn bộ dữ liệu tài chính?',
       async()=>{
         debts=clone(DEF_DEBTS);income=clone(DEF_INCOME);expense=clone(DEF_EXPENSE);
-        ticks={};txns={};savings=[];loanBook=[];walletBase=0;lastAutoMonth='';balanceNotes=[];monthlyPlans={};recurringPlans={};
+        ticks={};txns={};savings=[];loanBook=[];assets=[];walletBase=0;lastAutoMonth='';balanceNotes=[];monthlyPlans={};recurringPlans={};
         await saveToFirestore();renderAll();showToast('Đã xóa toàn bộ dữ liệu');
       }
     )
@@ -1592,6 +1623,7 @@ window.exportCSV=function(){
   expense.forEach(x=>rows.push(['Cố định ban đầu','Dự chi',x.name,x.amount,'',x.note||'']));
   balanceEntries(balanceNotes,walletBase).forEach(x=>rows.push(['Toàn sổ',x.kind==='bank'?'Ngân hàng':x.kind==='cash'?'Tiền mặt':'Ghi chép tiền',x.name,x.amount,x.date||'',x.note||'']));
   savings.forEach(x=>rows.push(['Tích lũy','Tiết kiệm',x.name,x.amount,x.dateISO||x.date||'','']));
+  assets.forEach(x=>rows.push(['Tài sản',assetKinds[x.kind],x.name,x.amount,x.date,'Giá trị ước tính','','','','']));
   const csv=rows.map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\n');
   const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
   const link=document.createElement('a');link.href=url;link.download='so-tai-chinh-'+currentMonth+'.csv';link.click();URL.revokeObjectURL(url);

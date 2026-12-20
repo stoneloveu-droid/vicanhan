@@ -1,10 +1,10 @@
-import { setMetric } from './metric-motion.js?v=85755ee894e4';
-import { badge, entryGlyph, glyph } from './entry-icons.js?v=85755ee894e4';
-import { cardMode, cardDisplayName, feeRate } from './bank-catalog.js?v=85755ee894e4';
-import { installmentRows } from './card-math.js?v=85755ee894e4';
-import { bankMark, paintWalletCard, openDebt, debtDueDate, dueOrder, dueRows, renderWalletDeck, renderDebtCalendar } from './wallet-ui.js?v=85755ee894e4';
-import { renderBalanceBook } from './notebook-ui.js?v=85755ee894e4';
-import { filterTransactions, isDebtActive, isRecurringPlan, monthlyEntries, planRemaining, monthSummary, paymentAmount, escapeHTML, balanceEntries, recordedEntries, localDate } from './finance.js?v=85755ee894e4';
+import { setMetric } from './metric-motion.js?v=55b00c8ab85e';
+import { badge, entryGlyph, glyph } from './entry-icons.js?v=55b00c8ab85e';
+import { cardMode, cardDisplayName, feeRate } from './bank-catalog.js?v=55b00c8ab85e';
+import { installmentRows } from './card-math.js?v=55b00c8ab85e';
+import { bankMark, paintWalletCard, openDebt, debtDueDate, dueOrder, dueRows, renderWalletDeck, renderDebtCalendar } from './wallet-ui.js?v=55b00c8ab85e';
+import { renderBalanceBook } from './notebook-ui.js?v=55b00c8ab85e';
+import { filterTransactions, isDebtActive, isRecurringPlan, monthlyEntries, planRemaining, monthSummary, paymentAmount, escapeHTML, balanceEntries, recordedEntries, localDate } from './finance.js?v=55b00c8ab85e';
 // ── render.js ─────────────────────────────────────────────────
 // Tất cả hàm render UI: home, paid, cards, txn, settings,
 // tools, report, charts
@@ -12,8 +12,8 @@ import { filterTransactions, isDebtActive, isRecurringPlan, monthlyEntries, plan
 // ─────────────────────────────────────────────────────────────
 
 import { fmt, fmtNoUnit, getML,
-         tcGetMonthly, tcGetDebt, tcCurrentPayment, tcTotalInterest } from "./calc.js?v=85755ee894e4";
-import { setInputFmt, showToast } from "./ui-utils.js?v=85755ee894e4";
+         tcGetMonthly, tcGetDebt, tcCurrentPayment, tcTotalInterest } from "./calc.js?v=55b00c8ab85e";
+import { setInputFmt, showToast } from "./ui-utils.js?v=55b00c8ab85e";
 
 // ── SECTION / CARD HELPERS ────────────────────────────────────
 function addSec(list,txt){
@@ -480,7 +480,7 @@ let reportDataKey='',reportChartKey='',reportGroupMonth=null,chartLoading=false;
 function requireReportChart(){
  if(typeof Chart!=='undefined'||chartLoading)return;
  chartLoading=true;
- const script=document.createElement('script');script.src='./chart.umd.js?v=85755ee894e4';
+ const script=document.createElement('script');script.src='./chart.umd.js?v=55b00c8ab85e';
  script.onload=()=>document.dispatchEvent(new Event('wallet:report-chart-ready'));
  script.onerror=()=>{chartLoading=false;script.remove();};
  document.head.append(script);

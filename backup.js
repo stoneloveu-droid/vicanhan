@@ -1,15 +1,16 @@
-import { isBankCode, validRollover } from './bank-catalog.js?v=85755ee894e4';
-import { assertPlanLedger } from './card-math.js?v=85755ee894e4';
-import { localDate } from './finance.js?v=85755ee894e4';
-import { normalizeData } from './data-schema.js?v=85755ee894e4';
-import { applySchedule } from './schedule.js?v=85755ee894e4';
+import {validAsset} from './assets.js?v=55b00c8ab85e';
+import { isBankCode, validRollover } from './bank-catalog.js?v=55b00c8ab85e';
+import { assertPlanLedger } from './card-math.js?v=55b00c8ab85e';
+import { localDate } from './finance.js?v=55b00c8ab85e';
+import { normalizeData } from './data-schema.js?v=55b00c8ab85e';
+import { applySchedule } from './schedule.js?v=55b00c8ab85e';
 
 // The original export was a bare persisted() object. Keep its shape so that
 // old files still work and new metadata never becomes a Firestore field.
 const fields='debts income expense ticks txns savings loanBook walletBase lastAutoMonth automation balanceNotes monthlyPlans recurringPlans'.split(' ');
 export const MAX_FILE_BYTES=4*1024*1024;
 export function writeBackup(state){
-  return JSON.stringify({...state,backupVersion:1,exportedAt:new Date().toISOString()},null,2);
+  return JSON.stringify({...state,backupVersion:state.assets?.length?2:1,exportedAt:new Date().toISOString()},null,2);
 }
 
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
@@ -58,7 +59,7 @@ function plans(group){
   }
 }
 function validate(state){
-  check(fields.every(key=>Object.hasOwn(state,key))&&Object.keys(state).length===fields.length);
+  check(fields.every(key=>Object.hasOwn(state,key))&&Object.keys(state).every(k=>fields.includes(k)||k==='assets'));
   check(Number.isSafeInteger(state.walletBase)&&typeof state.lastAutoMonth==='string');
   check(Array.isArray(state.income)&&Array.isArray(state.expense));
   plans(state);months(state.recurringPlans,plans);months(state.monthlyPlans,plans);
@@ -76,6 +77,7 @@ function validate(state){
         Number.isInteger(d.curTerm)&&d.curTerm>=0&&d.curTerm<=d.totalTerm);
     }else check(d.type==='td'&&money(d.monthly)&&money(d.used??0)&&money(d.limit??0));
   });
+  if(Object.hasOwn(state,'assets'))rows(state.assets,x=>check(validAsset(x)));
   rows(state.savings,x=>check(money(x.amount)&&(!x.dateISO||date(x.dateISO))));
   rows(state.loanBook,x=>check(money(x.amount)));
   rows(state.balanceNotes,n=>check(Number.isSafeInteger(n.amount)&&(!n.date||date(n.date))&&
@@ -107,7 +109,9 @@ export function readBackup(raw,today=localDate()){
   try{file=JSON.parse(raw);}catch{throw new Error('Không đọc được JSON. Hãy chọn lại bản sao.');}
   check(object(file));inspect(file);
   if(Object.hasOwn(file,'backupVersion')){
-    if(file.backupVersion!==1)throw new Error('Phiên bản bản sao chưa được hỗ trợ.');
+    if(file.backupVersion!==1&&file.backupVersion!==2)throw new Error('Phiên bản bản sao chưa được hỗ trợ.');
+    check(file.backupVersion!==2 || Array.isArray(file.assets));
+    check(file.backupVersion!==1 || !file.assets?.length);
     check(typeof file.exportedAt==='string'&&Number.isFinite(Date.parse(file.exportedAt)));
     delete file.backupVersion;delete file.exportedAt;
   }
